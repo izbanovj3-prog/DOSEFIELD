@@ -2,7 +2,7 @@
 
 Internal preparation document (in the repo, deliberately not linked from the site UI).
 Every number below is either computed by this repo's code (reproducible via the commands in
-README §Run it) or carries a citation. If a claim here ever drifts from what the code
+README §Run locally) or carries a citation. If a claim here ever drifts from what the code
 computes, the code wins — rerun it.
 
 ---

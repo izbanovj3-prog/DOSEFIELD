@@ -33,7 +33,8 @@ measured on its way to Mars (MSL/RAD).
 
 ## Run locally
 
-Node.js 22 (the version CI uses; `package.json` has no `engines` field). No environment variables.
+Node.js 22 — the version CI uses, pinned in `package.json` (`engines`) and `.nvmrc`. No
+environment variables.
 
 ```bash
 npm ci
@@ -43,11 +44,17 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test               # 190 unit tests (vitest)
+npm test                  # 190 unit tests (vitest)
 npm run typecheck
-npm run validate:phase1   # through validate:phase5, headless physics checks
-npm run build          # runs the tests first and rewrites src/ui/buildInfo.ts, then builds dist/
-npx tsx scripts/reproduce_paper1.ts out.json   # recomputes the numbers in the paper
+npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
+npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
+npm run validate:phase3   # shielding sweep + poly<Al trend
+npm run validate:phase4   # model vs measured MSL/RAD cruise dose
+npm run validate:phase5   # simplified fragmentation → movement toward RAD
+npm run verify:deployed   # UI compute path vs frozen published values
+npm run report            # regenerate report/ (markdown + 4 PNG plots)
+npm run build             # runs the tests first and rewrites src/ui/buildInfo.ts, then builds dist/
+npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into paper1_results.json (git-ignored)
 ```
 
 ## How it works
@@ -394,19 +401,7 @@ data/
 test/               vitest regression lock (physics + phase2..5)
 ```
 
-## Run it
-
-```bash
-npm install
-npm run dev               # interactive dosimeter UI (Vite)
-npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
-npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report
-npm run validate:phase3   # shielding sweep + poly<Al trend
-npm run validate:phase4   # model vs measured MSL/RAD cruise dose
-npm run validate:phase5   # simplified fragmentation → movement toward RAD
-npm run report            # auto-generate report/ (markdown + 4 PNG plots)
-npm test                  # vitest regression lock (physics + validation phases)
-```
+How to install and run everything is in [Run locally](#run-locally) at the top of this file.
 
 ## Data sources
 
