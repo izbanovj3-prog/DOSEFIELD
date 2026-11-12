@@ -164,6 +164,11 @@ export const W_CRUISE_LEGACY_HIGH = 45;
  * Equation transcribed verbatim from the reference implementation.
  */
 export function differentialFluxMatthia(Z: number, E_n_MeV: number, W: number): number {
+  // Stated validity of the model is 0 ≤ W ≤ 200 (header). Outside it, W < 0 made Math.pow(W, 1.45)
+  // NaN and every dose silently NaN (audit 2026-11); refuse instead.
+  if (!(W >= 0 && W <= 200)) {
+    throw new RangeError(`differentialFluxMatthia: W = ${W} is outside the model's validity 0 ≤ W ≤ 200`);
+  }
   const sp = getGcrSpecies(Z);
   const A = sp.A;
   // rest energy per nucleon in GeV/n (model uses 0.938 for protons, 0.939 for Z>1)

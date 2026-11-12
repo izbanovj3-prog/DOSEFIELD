@@ -28,8 +28,21 @@ export interface IonStoppingResult {
   massStopping: number;
 }
 
+/**
+ * The rest mass below is m_p for Z = 1 and A·u otherwise, with T = E_n·A. That is right only if a
+ * Z = 1 projectile has A = 1: for a deuteron (Z = 1, A = 2) it would use m_p with T = 2·E_n and
+ * return a wrong β (0.566 instead of 0.430 at 100 MeV/n). No caller does this today (audit
+ * 2026-11), so refuse it loudly instead of returning a wrong number.
+ */
+function assertProtonIsA1(Z: number, A: number): void {
+  if (Z === 1 && A !== 1) {
+    throw new Error(`ionStopping: Z = 1 is modelled as a proton (A = 1); got A = ${A}`);
+  }
+}
+
 /** β = v/c for an ion at kinetic energy per nucleon E_n [MeV/n]. */
 export function betaFromEnergyPerNucleon(E_n_MeV: number, Z: number, A: number): number {
+  assertProtonIsA1(Z, A);
   const restMass = Z === 1 ? M_P_C2 : A * M_U_C2;
   const { beta2 } = kinematics(E_n_MeV * A, restMass);
   return Math.sqrt(beta2);
@@ -39,6 +52,7 @@ export function betaFromEnergyPerNucleon(E_n_MeV: number, Z: number, A: number):
  * Electronic mass stopping power [MeV·cm²/g] of ion (Z, A) at energy/nucleon E_n in `mat`.
  */
 export function ionStopping(E_n_MeV: number, Z: number, A: number, mat: Material): IonStoppingResult {
+  assertProtonIsA1(Z, A);
   const restMass = Z === 1 ? M_P_C2 : A * M_U_C2;
   const T_total = E_n_MeV * A;
   const { beta2 } = kinematics(T_total, restMass);

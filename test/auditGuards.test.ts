@@ -19,10 +19,13 @@ import { maxEnergyTransfer, kinematics } from '../src/physics/stoppingPower.js';
 import { interactionMFP } from '../src/physics/fragmentation.js';
 import { MATERIALS } from '../src/physics/materials.js';
 import { M_P_C2 } from '../src/physics/constants.js';
+import { getRangeTable } from '../src/physics/ionRange.js';
+import { ionStopping, betaFromEnergyPerNucleon } from '../src/physics/ionStopping.js';
 import { PSTAR_DATASETS } from '../data/pstar/index.js';
 import {
   GCR_SPECIES,
   W_CRUISE_2012,
+  differentialFluxMatthia,
   wFromOuluCountsPerMinute,
   OULU_MEAN_ZEITLIN_WINDOW_SEP_MASKED_PER_MIN,
 } from '../data/gcr/matthia2013.js';
@@ -121,6 +124,29 @@ describe('INVARIANT — must hold by construction, no fitted number involved', (
     const free = computeFreeSpaceDose(0).doseEquivalent_mSv_day;
     expect(rel(computeShieldedDose('aluminum', 0, 0).doseEquivalent_mSv_day, free)).toBeLessThan(1e-3);
     expect(rel(computeFragmentedDose('aluminum', 0, 0).doseEquivalent_mSv_day, free)).toBeLessThan(1e-3);
+  });
+});
+
+describe('INPUT GUARDS — latent bugs found by the audit fail loudly instead of returning a wrong number', () => {
+  it('range tables are cached per (material, Z, A), not per (material, Z)', () => {
+    const he4 = getRangeTable(2, 4, MATERIALS.water!);
+    const he3 = getRangeTable(2, 3, MATERIALS.water!);
+    expect(he3).not.toBe(he4);
+    expect(he3.A).toBe(3);
+    expect(he4.A).toBe(4);
+    expect(getRangeTable(2, 4, MATERIALS.water!)).toBe(he4); // the cache still works
+  });
+  it('Z = 1 with A ≠ 1 is refused (the proton rest mass would be wrong)', () => {
+    expect(() => ionStopping(100, 1, 2, MATERIALS.water!)).toThrow();
+    expect(() => betaFromEnergyPerNucleon(100, 1, 2)).toThrow();
+    expect(ionStopping(100, 1, 1, MATERIALS.water!).massStopping).toBeGreaterThan(0);
+  });
+  it('W outside the stated validity 0 ≤ W ≤ 200 is refused instead of returning NaN', () => {
+    expect(() => differentialFluxMatthia(1, 1000, -1)).toThrow(RangeError);
+    expect(() => differentialFluxMatthia(1, 1000, 201)).toThrow(RangeError);
+    expect(() => computeFreeSpaceDose(-1)).toThrow(RangeError);
+    expect(differentialFluxMatthia(1, 1000, 0)).toBeGreaterThan(0);
+    expect(differentialFluxMatthia(1, 1000, 200)).toBeGreaterThan(0);
   });
 });
 
