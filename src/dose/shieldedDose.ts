@@ -1,6 +1,7 @@
 /**
- * Phase-3 shielded dose: transport the GCR spectrum through a slab of shield material
- * (areal density t [g/cm²]) via CSDA, then deposit in a thin tissue (water) target behind it.
+ * Phase-3 shielded dose: transport the GCR spectrum through a uniform spherical shell of shield
+ * material (the same areal density t [g/cm²] along every ray — one layer per ray) via CSDA, then
+ * deposit in a thin tissue (water) target at the centre.
  *
  * Transport (primaries only, straight-ahead CSDA):
  *   An ion entering the shield with energy/nucleon E_in has range R_shield(E_in).

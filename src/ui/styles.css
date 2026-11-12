@@ -246,8 +246,9 @@ html, body {
 
 /* ---- model geometry schematic ----------------------------------------------
    A drawing of the thing being computed, at the top of the panel that configures it:
-   beam in, slab, scoring point. Deliberately flat and 2-D — the model is a 1-D slab,
-   and a perspective box would claim geometry this project does not have. */
+   beam in, shield layers along one ray, scoring point. Deliberately flat and 2-D — the model
+   is 1-D (a uniform spherical shell: the same areal density along every ray), and a
+   perspective box would claim geometry this project does not have. */
 .geom { margin: 0 0 16px; padding: 0 0 11px; border-bottom: 1px solid var(--edge); }
 .geom svg { display: block; width: 100%; height: auto; }
 .geom figcaption { font-size: 9px; color: var(--dim); letter-spacing: 0.04em; margin-top: 6px; }

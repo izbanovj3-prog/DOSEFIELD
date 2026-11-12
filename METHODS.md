@@ -33,7 +33,7 @@ a thin water target.
 | Heavy ions (Z = 1…28) | effective-charge z_eff²(β) scaling of the proton engine | `src/physics/effectiveCharge.ts`, `src/physics/ionStopping.ts` |
 | Radiation quality | ICRP-60 Q(L), three-branch, on LET in water | `src/physics/qualityFactor.ts` |
 | GCR spectrum | Matthiä et al. 2013 parametric fit, solar modulation via W ∈ [0, 130] | `data/gcr/matthia2013.ts` |
-| Slab transport | CSDA slowing-down, integrated in **residual** energy so the exit-LET spike cancels | `src/dose/shieldedDose.ts` |
+| Shield transport (uniform spherical shell, along each ray) | CSDA slowing-down, integrated in **residual** energy so the exit-LET spike cancels | `src/dose/shieldedDose.ts` |
 | Layered shields | sequential application of the same engine | `src/dose/multiLayerDose.ts` |
 | Projectile fragmentation (optional mode) | Bradt–Peters charge-changing cross-section → interaction mean free path → single-collision, charge- and mass-conserving fragment yield | `src/physics/fragmentation.ts`, `src/dose/fragmentedDose.ts` |
 
@@ -142,8 +142,11 @@ ICRP-60 quality factor (`qualityFactor.ts`): Q = 1 (L < 10); 0.32·L − 2.2 (10
 
 ## 7. Shielded dose and fragmentation (`src/dose/shieldedDose.ts` — Phase 3, `fragmentation.ts` — Phase 5)
 
-Slab transport in the continuous-slowing-down approximation, integrated in RESIDUAL-energy
-space: a particle entering with E_in exits a slab of areal density t with
+Geometry: a uniform spherical shell — every ray from the dose point crosses the same areal
+density t. Along one ray the shield is a single layer ("slab" below means only this one-layer
+step, not a planar geometry). Transport is in the continuous-slowing-down approximation,
+integrated in RESIDUAL-energy space: a particle entering with E_in exits a layer of areal
+density t with
 
     E_out = R⁻¹( R(E_in) − t ),   stops if R(E_in) ≤ t
 

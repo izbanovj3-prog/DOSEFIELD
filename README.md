@@ -111,7 +111,9 @@ model sits relative to published work &nbsp;·&nbsp; plots:
 [RAD comparison](report/plots/rad_comparison.png) ·
 [fragmentation](report/plots/phase5_quality.png)
 
-> **Scope — read this first.** A *tractable deterministic 1-D slab model*, **not** a reimplementation
+> **Scope — read this first.** A *tractable deterministic one-dimensional model* — a uniform
+> spherical shell (the same areal density in every direction), with transport along each ray in the
+> continuous-slowing-down approximation — **not** a reimplementation
 > of HZETRN/OLTARIS. Every approximation is labeled in the code and the report; the credibility is
 > the validation number, not the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
 > NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise dose-equivalent ratio of **0.75** (primaries only, at the
@@ -180,7 +182,8 @@ thin target (no self-shielding), `z_eff²` heavy-ion scaling (omits Barkas z³/B
 
 ### Phase 3 — shielding transport + interactive dosimeter UI
 
-- **CSDA slab transport** — ion range tables per shield material with range↔energy
+- **Straight-ahead CSDA transport through a uniform spherical shell** (each ray crosses the same
+  areal density t; the one-layer maths along a ray is the familiar "slab" step) — ion range tables per shield material with range↔energy
   inversion, residual-energy `E_out(E_in,t)` ([`src/physics/ionRange.ts`](src/physics/ionRange.ts),
   [`src/dose/shieldedDose.ts`](src/dose/shieldedDose.ts)). Integrated in residual-energy space so
   the slow-exiting-particle LET spike cancels analytically (smooth, jitter-free curves).
@@ -272,7 +275,7 @@ model in which no constant was fitted to the validation data:
   aluminium bracket (W = 47.50) the model spans 0.28–0.26 mGy/day; weighting the three RAD shielding
   bins (2.5/9/54 g/cm², fixed before computing) gives D ratio 0.59 (H 0.83) — the D gap survives the geometry
   uncertainty, exactly as expected if the missing physics is particle *production* rather than
-  slab thickness. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
+  shield thickness. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
   ±0.30.)
 
 Closing this gap requires full secondary-particle transport — HZETRN / OLTARIS territory,
@@ -378,7 +381,7 @@ src/
     fragmentation.ts    Bradt–Peters charge-changing cross-sections    (Phase 5)
   dose/             dose pipelines built on the physics engine
     doseModel.ts        free-space GCR dose / LET / H / ⟨Q⟩            (Phase 2)
-    shieldedDose.ts     CSDA slab transport in residual-energy space   (Phase 3)
+    shieldedDose.ts     CSDA transport through the shell, residual-energy space (Phase 3)
     radComparison.ts    model vs MSL/RAD cruise dose                   (Phase 4)
     fragmentedDose.ts   fragmentation-corrected shielded dose          (Phase 5)
   validation/       headless PASS/FAIL harnesses (runPhase1..5.ts)

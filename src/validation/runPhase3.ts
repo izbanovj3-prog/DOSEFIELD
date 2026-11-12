@@ -1,7 +1,7 @@
 /**
  * DOSEFIELD — Phase 3 console validation (headless).
  *
- * Shielding sweep: transport the GCR spectrum through Al / polyethylene / water slabs and
+ * Shielding sweep: transport the GCR spectrum through uniform Al / polyethylene / water shells and
  * report dose-equivalent behind the shield vs areal density. Validates:
  *   (1) t=0 reduces to the Phase-2 free-space result;
  *   (2) SHIELDING TREND (spec validation #3): polyethylene < aluminum at equal g/cm²;

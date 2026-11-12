@@ -36,7 +36,7 @@ describe('ion range tables', () => {
   });
 });
 
-describe('slab transport / shielded dose', () => {
+describe('uniform-shell transport / shielded dose', () => {
   it('t=0 reduces to the Phase-2 free-space result (<1%)', () => {
     const free = computeFreeSpaceDose(W_SOLAR_MIN).doseEquivalent_mSv_day;
     const t0 = computeShieldedDose('aluminum', 0, W_SOLAR_MIN).doseEquivalent_mSv_day;

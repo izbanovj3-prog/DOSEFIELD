@@ -336,7 +336,8 @@ shielding wins, which the primary-only model under-states.
 
 ## 6. Limitations
 
-- **1-D, deterministic** continuous-slowing-down (CSDA) slab transport — no 3-D geometry, no
+- **1-D, deterministic**: straight-ahead continuous-slowing-down (CSDA) transport through a uniform
+  spherical shell (the same areal density along every ray) — no 3-D geometry, no
   range straggling, no lateral scatter.
 - **Primaries only.** Nuclear **fragmentation and secondary production are not modeled** (a
   simplified version is the optional Phase 5). This is the main reason for the §4 residuals.
