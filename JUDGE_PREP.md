@@ -84,6 +84,18 @@ about accuracy at all: dose-equivalent falls monotonically with ⟨Z/A⟩, and l
 lowest of any material in the repo. Add that no lead dose figure is quoted, because the model
 cannot reproduce lead's stopping power well enough to compute one.
 
+**Q: Why does switching on fragmentation make the absorbed dose go *down* (0.264 → 0.221)?**
+
+Two parts, both computed (`evidence/audit_2026-11/f1_proton_removal.out.txt`). About half of the
+drop (50.7%) is protons: they are also removed by nuclear interactions (λ = 77.9 g/cm² in Al,
+18.6% of them behind 16 g/cm²), and what such an interaction produces — secondary protons,
+neutrons, target fragments — is exactly the field this model does not transport, so I count
+them as lost instead of inventing a product. The rest is heavy ions breaking into lighter
+fragments: the charge is conserved, but dose goes as z², and the fragments of iron carry only
+about 0.65 of its z². Neither part adds the secondary dose RAD measures, so D cannot rise here.
+If I kept the protons, D would be 0.243, ⟨Q⟩ 4.278 and the polyethylene advantage 30.4% instead
+of 33.3% — I state that alternative rather than hide it.
+
 **Q: Why ICRP-60 Q(L) instead of ICRP-103?**
 
 To compare like with like: MSL/RAD reports dose-equivalent via LET-based Q, and ⟨Q⟩ = 3.82 ±

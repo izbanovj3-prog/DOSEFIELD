@@ -60,6 +60,9 @@ export interface Fragment {
  * Z_f = 1 .. Z_p−1 with n(Z_f) = 2/(Z_p−1) (so Σ Z_f·n = Z_p, charge-conserving), and
  * A_f = A_p·Z_f/Z_p (so Σ A_f·n = A_p, mass-conserving into charged fragments — i.e. no
  * explicit neutrons). Crude but parameter-free; labeled as such.
+ * For Z_p = 1 the yield is EMPTY on purpose (author decision, audit 2026-11): a proton removed by
+ * a nuclear interaction is counted as lost, because its products are the secondary field this
+ * model does not transport (METHODS §7).
  */
 export function fragmentYield(Z_p: number, A_p: number): Fragment[] {
   if (Z_p <= 1) return [];

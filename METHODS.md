@@ -36,7 +36,7 @@ a thin water target.
 | GCR spectrum | Matthiä et al. 2013 parametric fit, solar modulation via W ∈ [0, 130] | `data/gcr/matthia2013.ts` |
 | Shield transport (uniform spherical shell, along each ray) | CSDA slowing-down, integrated in **residual** energy so the exit-LET spike cancels | `src/dose/shieldedDose.ts` |
 | Layered shields | sequential application of the same engine | `src/dose/multiLayerDose.ts` |
-| Projectile fragmentation (optional mode) | Bradt–Peters charge-changing cross-section → interaction mean free path → single-collision, charge- and mass-conserving fragment yield | `src/physics/fragmentation.ts`, `src/dose/fragmentedDose.ts` |
+| Projectile fragmentation (optional mode) | Bradt–Peters charge-changing cross-section → interaction mean free path → single-collision fragment yield, charge- and mass-conserving for Z ≥ 2; protons removed by nuclear interactions are counted as lost (§7) | `src/physics/fragmentation.ts`, `src/dose/fragmentedDose.ts` |
 
 **The reported quantity is dose equivalent H**, not effective dose E: H = ∫ Φ(E)·S_water(E)·Q(L) dE
 with ICRP-60 Q(L) on unrestricted LET in water, scored in a thin water target with no
@@ -160,13 +160,23 @@ for multi-layer stacks in `multiLayerDose.ts`, innermost→outermost — the ord
 heterogeneous stacks). Fragmentation: Bradt–Peters charge-changing cross-sections
 σ = π·r₀²·(A_p^⅓ + A_t^⅓ − b)², r₀ = 1.35 fm, b = 0.83, giving per-material interaction mean free
 paths λ; primary survival exp(−t/λ) with a single-collision, charge-conserving fragment yield.
-**Labeled:** no neutrons/target fragments, no multi-generation cascade. **Two consequences, stated
-by the 2026-11 audit (`AUDIT.md` F1, F2; not changed, author decision open):** (i) protons
-(Z = 1) are attenuated by the same exp(−t/λ) but have no fragment yield, so for Z = 1 the removed
-flux leaves the problem — charge is conserved for Z ≥ 2 only. Behind 16 g/cm² Al at W = 47.50 this
-removes 18.6% of the primary protons and accounts for 50.7% of the drop of D from 0.264 to
-0.221 mGy/day. (ii) Fragments are scored at the parent's exit energy, as if born at the exit
-face of the layer; this is not separately quantified in the reported numbers.
+**Labeled:** no neutrons/target fragments, no multi-generation cascade. Two consequences, stated
+by the 2026-11 audit (`AUDIT.md` F1, F2):
+
+(i) **Protons are removed without products — a deliberate choice (author decision, 2026-11).**
+Protons (Z = 1) are attenuated by the same exp(−t/λ), with the Bradt–Peters form acting as an
+inelastic-removal cross-section, but have no fragment yield. What a proton–nucleus interaction
+produces (secondary protons, neutrons, target fragments) is exactly the secondary field this
+model does not transport, so the removed protons are counted as lost rather than replaced by an
+invented product. Charge is therefore conserved for Z ≥ 2 only. Behind 16 g/cm² Al at W = 47.50
+this removes 18.6% of the primary protons (λ = 77.9 g/cm²) and accounts for 50.7% of the drop of
+D from 0.264 to 0.221 mGy/day. Keeping the protons instead would give D 0.243, H 1.038 mSv/day,
+⟨Q⟩ 4.278, and a polyethylene advantage of 30.4% instead of 33.3% at 20 g/cm²
+(`evidence/audit_2026-11/f1_proton_removal.out.txt`). The fragmentation-mode numbers include
+this loss by construction.
+
+(ii) Fragments are scored at the parent's exit energy, as if born at the exit face of the
+layer; this is not separately quantified in the reported numbers.
 
 Integration limits, for completeness: the incident spectrum is cut at 10 MeV/n (Matthiä validity)
 and 10⁵ MeV/n; the residual-energy integral starts at 1 MeV/n and the range tables at 1 MeV/n.
@@ -271,7 +281,7 @@ Not new physics — new code, and the numbers it produces.
 | The slab-transport integration **in residual (exit) energy** rather than incident energy | a numerical choice, not a physical one: integrating in incident energy made the slow-exiting-particle LET spike produce visible jitter in the curves |
 | Convolution of the GCR spectrum with the stopping engine to absorbed dose, LET spectrum, ⟨Q⟩ and dose-equivalent | `src/dose/doseModel.ts` |
 | Sequential multi-layer stack, reducing to the single-layer result in the one-layer limit | `src/dose/multiLayerDose.ts`; agrees to 0.05% in H and 0.13% in D (primaries, Al 20 g/cm², W = 0 — the tissue term uses u·c² for protons, the single-layer engine m_p·c²) and exactly in fragmentation mode; asserted to <0.5% in `test/phase3.test.ts` |
-| Single-collision fragment yield n(Z_f) = 2/(Z_p − 1) with A_f = A_p·Z_f/Z_p | conserves both charge and mass into charged fragments by construction; asserted in `test/phase5.test.ts` |
+| Single-collision fragment yield n(Z_f) = 2/(Z_p − 1) with A_f = A_p·Z_f/Z_p | conserves charge and mass into charged fragments by construction for Z_p ≥ 2 (asserted in `test/phase5.test.ts`); for protons the yield is empty and removed protons are a loss (§7) |
 | Quadrature combination of the three cited uncertainty components | `src/validation/uncertainty.ts` |
 | The whole validation harness and the shielding-ranking result | `src/validation/`, `test/` |
 
@@ -377,9 +387,12 @@ Three observations make it a diagnosis rather than an excuse:
    internal structure; it would simply match.
 2. **Adding the missing physics moves the right quantity.** `npm run validate:phase5` → **PASS**:
    switching on simplified fragmentation moves ⟨Q⟩ **4.995 → 4.598** toward the measured 3.820,
-   while absorbed dose *falls* **0.264 → 0.221** — because the charged-fragment channel is now
-   modelled but the neutron and target-fragment channels still are not. The prediction and its
-   failure both land where the omission says they should.
+   while absorbed dose *falls* **0.264 → 0.221**. About half of that drop (50.7%) is the protons
+   removed by nuclear interactions, whose products belong to the untransported secondary field
+   (§7); the rest is the heavier ions, whose fragments carry the same charge but less z²
+   (Σ Z_f²·n_f / Z_p² ≈ 0.65 for Fe). Neither part adds the secondary dose RAD sees, so D cannot
+   rise in this model. The prediction and its failure both land where the omission says they
+   should.
 3. **The measured neutron component cannot close it.** The comparison is against the
    charged-particle-dominated dose in silicon detector B; the neutral component, measured separately
    with other RAD detectors (Köhler et al. 2015: 6 ± 2 µGy/day and 30 ± 10 µSv/day, spectrum

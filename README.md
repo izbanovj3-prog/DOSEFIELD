@@ -348,6 +348,12 @@ parameter-free results that move the model **toward** RAD:
   free path is 6.8 g/cm² in poly vs 21.8 in Al (poly destroys ~90% of Fe behind 16 g/cm² vs ~52%),
   so fragmentation is *why* hydrogen-rich shielding wins.
 
+**How the fragmentation mode treats protons:** protons are also removed by nuclear interactions
+(λ = 77.9 g/cm² in Al), but their products — secondary protons, neutrons, target fragments — are
+the field this model does not transport, so they are counted as lost. That is about half
+(50.7%) of the drop of D from 0.264 to 0.221 mGy/day at the RAD point; keeping the protons would
+give ⟨Q⟩ 4.278 and a polyethylene advantage of 30.4% (METHODS §7).
+
 **Honest limitation:** absorbed dose does *not* rise toward 0.46 mGy/day — this model omits the
 secondary charged particles and target fragments (and, to a minor extent, neutrons) that carry much of the shielded dose. That is HZETRN's
 job and is deliberately out of scope; Phase 5 isolates the ⟨Q⟩-softening and material-ordering.

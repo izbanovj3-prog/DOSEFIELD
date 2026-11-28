@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { effectiveCharge } from '../src/physics/effectiveCharge.js';
 import { maxEnergyTransfer, kinematics } from '../src/physics/stoppingPower.js';
-import { interactionMFP } from '../src/physics/fragmentation.js';
+import { interactionMFP, fragmentYield } from '../src/physics/fragmentation.js';
 import { MATERIALS } from '../src/physics/materials.js';
 import { M_P_C2 } from '../src/physics/constants.js';
 import { getRangeTable } from '../src/physics/ionRange.js';
@@ -124,6 +124,24 @@ describe('INVARIANT — must hold by construction, no fitted number involved', (
     const free = computeFreeSpaceDose(0).doseEquivalent_mSv_day;
     expect(rel(computeShieldedDose('aluminum', 0, 0).doseEquivalent_mSv_day, free)).toBeLessThan(1e-3);
     expect(rel(computeFragmentedDose('aluminum', 0, 0).doseEquivalent_mSv_day, free)).toBeLessThan(1e-3);
+  });
+});
+
+describe('AUTHOR DECISION (audit F1, 2026-11) — protons removed by nuclear interactions are a loss', () => {
+  // Kept on purpose and documented in METHODS §7: a proton's nuclear-interaction products are the
+  // untransported secondary field, so it has no fragment yield. Changing this changes the
+  // fragmentation-mode numbers and needs a new, explained decision.
+  it('the proton fragment yield is empty, heavier ions conserve charge', () => {
+    expect(fragmentYield(1, 1)).toEqual([]);
+    const fe = fragmentYield(26, 55.8);
+    expect(fe.reduce((s, f) => s + f.Z * f.multiplicity, 0)).toBeCloseTo(26, 9);
+  });
+  it('behind 16 g/cm² Al the proton dose in fragmentation mode is exp(−t/λ_p) of primaries mode', () => {
+    const lam = interactionMFP(1, MATERIALS.aluminum!);
+    const fr = computeFragmentedDose('aluminum', 16, W_CRUISE_2012).perSpecies.find((s) => s.Z === 1)!;
+    const pr = computeShieldedDose('aluminum', 16, W_CRUISE_2012).perSpecies.find((s) => s.Z === 1)!;
+    // 0.5%: the two engines differ by ≈0.2% for protons (tissue term uses u·c² vs m_p·c², audit F3)
+    expect(rel(fr.dose_mGy_day / pr.dose_mGy_day, Math.exp(-16 / lam))).toBeLessThan(5e-3);
   });
 });
 
