@@ -10,7 +10,8 @@ validation results, the honest comparison with published work, and the limitatio
 are transcribed from the implementation files named in each section — if this document and the
 code ever disagree, the code and its tests take precedence.
 
-**Every number below was produced by running the code on 2026-08-31, and re-run in full on 2026-09-22** — `npm run validate:phase1..5`,
+**Every number below is produced by the code at the numeric freeze `0130722` (2026-10-09; the
+reproduction is unchanged at tag `paper1-v1.0.1` and was re-checked in the 2026-11 audit)** — `npm run validate:phase1..5`,
 `npm run report`, `npm run verify:deployed`, and a per-material recomputation against the NIST PSTAR
 tables in `data/pstar/`. Nothing is transcribed from an older report. If a figure here ever
 disagrees with what the code prints, rerun and fix the file.
@@ -51,7 +52,7 @@ generated report, and in §13 below.
 
 | Omitted | Why it is omitted | What it costs (measured, §11.3) |
 |---|---|---|
-| Secondary **neutrons** | Neutron production and transport require a nuclear-reaction network and a 3-D geometry. That is what HZETRN and OLTARIS exist to do. | Small: measured in-cruise neutrons are 6 ± 2 µGy/day and 30 ± 10 µSv/day, ~1–2% of the total (Köhler et al. 2015). |
+| Secondary **neutrons** | Neutron production and transport require a nuclear-reaction network and a 3-D geometry. That is what HZETRN and OLTARIS exist to do. | Small: 3.8 ± 1.2 µGy/day measured (12–436 MeV); 6 ± 2 µGy/day and 30 ± 10 µSv/day extrapolated to 0.1–1000 MeV — ~1–2% of the total (Köhler et al. 2015). |
 | Secondary charged particles and **target fragments** produced in the shield | Same reason: it is the other half of a full nuclear transport code. | This is the dominant term in the absorbed-dose gap — see §11.3. |
 | Multi-generation fragmentation cascades | The fragmentation mode is deliberately single-collision, so it has no fitted parameters and stays inspectable. r0 and b are fixed values; their original source could not be traced. | Not separately quantified in this work. |
 | Three-dimensional geometry / angular distribution | The model is 1-D by design: straight-ahead transport through one uniform areal density in every direction (a spherical shell). **No result here should be read as a 3-D field calculation.** | RAD sat behind an anisotropic shielding distribution; the 10–20 g/cm² bracket in §11.3 is how that uncertainty is carried. |
@@ -75,7 +76,10 @@ generated report, and in §13 below.
 Material data (`src/physics/materials.ts`): ⟨Z/A⟩, density, mean excitation energy I, and
 Sternheimer density-effect parameters (a, m, x₀, x₁, C̄, δ₀) per material, from PDG (2023) /
 ICRU-49; water uses I = 75 eV (the PSTAR/ICRU-49 value). Liquid hydrogen is modeled with δ ≡ 0
-(labeled: its density-effect onset βγ ≳ 80 lies above the GCR range). ⟨Z/A⟩ and the elemental
+and the gas-phase I = 19.2 eV (labeled approximation: with the gas-phase plasma energy the onset is
+βγ ≳ 80, inside the top of the integration range, βγ ≲ 108 at 100 GeV/n; using the PDG
+liquid-H₂ constants instead changes H₂ dose-equivalent by +0.4% to +0.9%,
+`evidence/liquid_constants_sensitivity.md`). ⟨Z/A⟩ and the elemental
 composition are entered from two different NIST pages and cross-check each other to ≤ 0.006%
 (`test/materials.test.ts`).
 
@@ -98,7 +102,8 @@ and the Sternheimer density effect δ(βγ) in its four-branch form (PDG Eq. 34.
 
 Of the five shield materials only **aluminium** is a conductor (δ₀ = 0.12, Sternheimer 1984);
 water and polyethylene take δ = 0 below x₀, and hydrogen and methane carry δ ≡ 0 throughout
-(labeled in `materials.ts`: their onset lies above the GCR range). Conductor status is an explicit per-material flag, not inferred from δ₀: a conductor with
+(labeled in `materials.ts`: an approximation whose onset lies near or inside the top of the
+integration range, see §2). Conductor status is an explicit per-material flag, not inferred from δ₀: a conductor with
 δ₀ ≤ 0, or an insulator with δ₀ ≠ 0, stops the code at module load. For aluminium the conductor
 branch lowers dE/dx by 0.012% at 10 MeV, 0.087% at 100 MeV and 0.68% just below x₀ = 0.1708
 (βγ = 1.4818, 739 MeV protons); above that it has no effect. `test/physics.test.ts` pins those
@@ -155,7 +160,16 @@ for multi-layer stacks in `multiLayerDose.ts`, innermost→outermost — the ord
 heterogeneous stacks). Fragmentation: Bradt–Peters charge-changing cross-sections
 σ = π·r₀²·(A_p^⅓ + A_t^⅓ − b)², r₀ = 1.35 fm, b = 0.83, giving per-material interaction mean free
 paths λ; primary survival exp(−t/λ) with a single-collision, charge-conserving fragment yield.
-**Labeled:** no neutrons/target fragments, no multi-generation cascade.
+**Labeled:** no neutrons/target fragments, no multi-generation cascade. **Two consequences, stated
+by the 2026-11 audit (`AUDIT.md` F1, F2; not changed, author decision open):** (i) protons
+(Z = 1) are attenuated by the same exp(−t/λ) but have no fragment yield, so for Z = 1 the removed
+flux leaves the problem — charge is conserved for Z ≥ 2 only. Behind 16 g/cm² Al at W = 47.50 this
+removes 18.6% of the primary protons and accounts for 50.7% of the drop of D from 0.264 to
+0.221 mGy/day. (ii) Fragments are scored at the parent's exit energy, as if born at the exit
+face of the layer; this is not separately quantified in the reported numbers.
+
+Integration limits, for completeness: the incident spectrum is cut at 10 MeV/n (Matthiä validity)
+and 10⁵ MeV/n; the residual-energy integral starts at 1 MeV/n and the range tables at 1 MeV/n.
 
 ### 7.1 Spectral decomposition of the dose (`src/ui/spectrum.ts`)
 
@@ -210,8 +224,8 @@ calculator:
 | ln arg | 2·m_e c²·β²γ²·T_max/I² = 9.3487×10⁶ | ln = 16.0507 |
 | L | ½·16.0507 − 0.1834 − 0 | 7.8420 |
 | S | 0.307075·0.55509·(1/0.1833514)·7.8420 | **7.290 MeV·cm²/g** |
-| PSTAR reference | NIST PSTAR, water, 100 MeV (electronic) | 7.289 MeV·cm²/g |
-| deviation | | **+0.02%** |
+| PSTAR reference | NIST PSTAR, water, 100 MeV (electronic) | 7.286 MeV·cm²/g |
+| deviation | | **+0.06%** |
 | LET | 7.290·1.0·0.1 | 0.729 keV/µm |
 | Q(LET) | L < 10 keV/µm | 1 (this proton is low-LET) |
 
@@ -243,7 +257,7 @@ being trustworthy.
 | Effective-charge convention z_eff(Z, β) | W.H. Barkas, *Nuclear Research Emulsions* (1963) | `src/physics/effectiveCharge.ts` |
 | Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950) | `src/physics/fragmentation.ts` |
 | MSL/RAD cruise measurements used as the comparison target | C. Zeitlin et al., *Science* **340** (2013) 1080, doi:10.1126/science.1235989; J. Guo et al., *A&A* **577** (2015) A58, doi:10.1051/0004-6361/201525680 | `data/rad/zeitlin2013.ts` |
-| Cruise neutron component | J. Köhler et al., *Life Sci. Space Res.* **5** (2015) 6, doi:10.1016/j.lssr.2015.03.001 | quoted in §1.2 and §13 |
+| Cruise neutron component | J. Köhler et al., *Life Sci. Space Res.* **5** (2015) 6, doi:10.1016/j.lssr.2015.03.001 | quoted in §1.2 and §11.3 |
 | GCR-model accuracy versus AMS-02 (±20%, full spectrum) | J.W. Norbury, K. Whitman, K. Lee, T.C. Slaba, F.F. Badavi, *Life Sci. Space Res.* **18** (2018) 64, Table 1 | `src/validation/uncertainty.ts` |
 | Stopping-power accuracy bound (±4%, compounds) | ICRU Report 49 (1993), as quoted in the NIST STAR documentation | `src/validation/uncertainty.ts` |
 
@@ -256,7 +270,7 @@ Not new physics — new code, and the numbers it produces.
 | Numerical CSDA range by integrating 1/S, with range↔energy inversion and per-ion caching | `src/physics/range.ts`, `src/physics/ionRange.ts`; convergence asserted in `test/physics.test.ts` |
 | The slab-transport integration **in residual (exit) energy** rather than incident energy | a numerical choice, not a physical one: integrating in incident energy made the slow-exiting-particle LET spike produce visible jitter in the curves |
 | Convolution of the GCR spectrum with the stopping engine to absorbed dose, LET spectrum, ⟨Q⟩ and dose-equivalent | `src/dose/doseModel.ts` |
-| Sequential multi-layer stack, exactly reducing to the single slab in the one-layer limit | `src/dose/multiLayerDose.ts`; reduction asserted to <0.5% in `test/phase3.test.ts` |
+| Sequential multi-layer stack, reducing to the single-layer result in the one-layer limit | `src/dose/multiLayerDose.ts`; agrees to 0.05% in H and 0.13% in D (primaries, Al 20 g/cm², W = 0 — the tissue term uses u·c² for protons, the single-layer engine m_p·c²) and exactly in fragmentation mode; asserted to <0.5% in `test/phase3.test.ts` |
 | Single-collision fragment yield n(Z_f) = 2/(Z_p − 1) with A_f = A_p·Z_f/Z_p | conserves both charge and mass into charged fragments by construction; asserted in `test/phase5.test.ts` |
 | Quadrature combination of the three cited uncertainty components | `src/validation/uncertainty.ts` |
 | The whole validation harness and the shielding-ranking result | `src/validation/`, `test/` |
@@ -276,14 +290,15 @@ checkable rather than merely asserted:
 2. There is exactly one code path for each reported number. `computeValidationSummary()`
    (`src/validation/validationSummary.ts`) feeds the in-app panel, the generated report and the
    deployed-build check alike; `npm run verify:deployed` re-derives the UI-path values and compares
-   them against the report values (7 quantities + 2 physics-direction invariants — all PASS this
-   run), and it runs in CI on every push.
+   them against a frozen snapshot of the published values typed into that script (7 quantities,
+   0.5–6% tolerance, + 2 physics-direction invariants — all PASS this run; it does not read the
+   report file), and it runs in CI on every push.
 3. Test tolerances are never widened to make a failing check pass. Where the model disagrees with a
    measurement, the disagreement is reported (§11.3), not absorbed.
 
 ---
 
-## 11. Validation — results of the 2026-08-31 run
+## 11. Validation — results at the numeric freeze (W = 47.50)
 
 ### 11.1 Stopping power and range versus NIST PSTAR
 
@@ -313,7 +328,8 @@ correction — reported, not fitted away. This is also why **only low-Z material
 
 ### 11.2 Free-space and shielding results
 
-`npm run validate:phase2` / `phase3` → **PASS**.
+`npm run validate:phase2` → runs (a report with printed sanity checks; it has no pass/fail gate) /
+`phase3` → **PASS**.
 
 Free space, solar minimum (W = 0), primaries only: absorbed dose **0.482 mGy/day** ·
 dose-equivalent **2.936 mSv/day** (1.072 Sv/yr) · ⟨Q⟩ **6.086** · integral flux **5.547 /cm²/s** ·
@@ -380,7 +396,7 @@ Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm
 npm run typecheck   → 0 errors
 npm test            → 190/190 pass (9 files)
 npm run build       → clean
-npm run validate:phase1..5 → 5/5 GATE PASS
+npm run validate:phase1..5 → phases 1, 3, 4, 5 GATE PASS; phase 2 report-only (no gate)
 npm run report      → regenerates byte-identical output (no drift)
 npm run verify:deployed → PASS, 7 quantities + 2 invariants
 ```
@@ -470,7 +486,8 @@ mission planning.
    worst shield per g/cm² is a **prediction, not a validated result** — no lead dose figure is
    computed or quoted anywhere, precisely because its stopping power is 6 % off.
 5. **Multi-layer stacks are unvalidated beyond the single-layer limit.** They run the same engine and
-   reduce exactly to the validated single slab (<0.5%, asserted), but no NASA layered cruise
+   reduce to the validated single layer (to 0.05% in H, 0.13% in D in primaries mode, exactly with
+   fragmentation; <0.5% asserted), but no NASA layered cruise
    measurement exists to validate a stack against. Labelled as such in the UI at the point of use.
 6. **Organ figures are depth-dose estimates**, not organ doses: dose at 0.007 / 0.3 / 5 g/cm² of
    water behind the stack (NASA/NCRP shallow / eye / deep convention). ICRP-60 tissue weighting
@@ -489,12 +506,14 @@ mission planning.
 10. **ICRP-60 Q(L) is used rather than ICRP-103 w_R.** A convention choice, made to match how
     MSL/RAD reports dose-equivalent; stated in the UI, not an error.
 11. **The five live self-checks shown in the app run only in the browser worker** and are therefore
-    not covered by the `vitest` suite. The same physics invariants are separately asserted in
-    `test/phase3.test.ts` and `test/phase5.test.ts`.
+    not covered by the `vitest` suite. Three are physics invariants at fixed probes (thick-shield
+    reduction, W-monotonicity, H₂ < PE < Al); comparable checks are asserted in
+    `test/phase2.test.ts` (W, at two points), `test/phase3.test.ts` and `test/phase5.test.ts`. The
+    other two (duration linearity, unit consistency) are arithmetic sanity checks that cannot fail.
 
 The structured version of this list — every omission with its direction of effect, its magnitude,
 and its source — is the *Limitations, structured* table in the repository README, which the in-app
-Methods page renders immediately after this section.
+Methods page renders at the end of the page.
 
 ---
 
