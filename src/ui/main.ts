@@ -1000,7 +1000,7 @@ function renderValidation(d: ValidationSummary): void {
     </div>
     <div class="limitations">
       <span class="lim-head">Limitations.</span> 1-D deterministic CSDA · GCR primaries + simplified Bradt–Peters fragmentation ·
-      <span class="lim-warn">no secondary-neutron / target-fragment transport</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
+      <span class="lim-warn">no transport of secondary charged particles, target fragments or neutrons made in the shield</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
     </div>`;
 }
 

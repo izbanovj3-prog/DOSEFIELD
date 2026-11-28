@@ -14,7 +14,7 @@ primaries (plus simplified projectile fragmentation) and deliberately omits the 
 particles produced inside the spacecraft shell. The measured gap tells you the size of that
 omission: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
 same SEP events excluded as in the dose average). Its structure confirms the explanation — the dose-equivalent
-gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (5.00 vs 3.82) for the same physical reason (no
+gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (4.995 vs 3.82) for the same physical reason (no
 fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. A model fitted to the
 measurement would not have that coherent structure; it would just match.
 For context: at the 2016 NASA MSL/RAD modeling workshop, seven full 3-D transport codes
@@ -41,7 +41,10 @@ Three structural defenses, all checkable in the repo history:
    dishonestly (ICRP-60 wT as organ-dose multipliers; a force-field φ(MV) reparametrization
    requiring endpoint tuning; a parametric "neutron correction" table whose factors were
    reverse-engineered to land on the RAD number and whose material ordering was physically
-   inverted). Each rejection is documented in the commit history with the physics reason.
+   inverted). Two of them are documented in a commit message with the physics reason: wT in
+   `5ff323e` (v2.1), the φ(MV) slider in `c804d63` (v2.2). The neutron-correction table is not
+   named in any commit message (checked 2026-11, `git log --all`) — do not claim a commit for it
+   unless you can show one.
 
 **Q: Norbury et al. 2018 says your GCR model differs from AMS-02 by up to 22%. Why trust the dose?**
 
@@ -90,7 +93,8 @@ headline comparison apples-to-oranges. It's a convention choice, stated in the U
 **Q: The two-layer feature is unvalidated. Why ship it?**
 
 Because it's labeled as exactly that, in the UI, at the point of use. It runs the same CSDA
-engine and reduces to the validated single slab at the one-layer limit (tested to 0.05%);
+engine and reduces to the validated single layer at the one-layer limit (0.05% in H and 0.13%
+in D in primaries mode, exact with fragmentation; the test asserts <0.5%);
 there is simply no NASA layered cruise measurement to validate a stack against. Shipping it
 unlabeled would be dishonest; not shipping it would hide a genuinely useful engineering view.
 
@@ -107,18 +111,19 @@ rejected — wT builds effective dose from organ doses, not the other way around
 Concrete things, all monitored: stopping power drifting outside the few-percent PSTAR
 envelope (CI fails); the material ranking H₂<CH₄<PE<water<Al breaking at any tested areal
 density (test #3b fails); dose-equivalent landing outside ~2× of MSL/RAD at the independently
-set cruise parameters; the five live self-checks (thick-shield reduction, W-monotonicity,
-duration linearity, material ordering, unit consistency) going red. Any of these is a real
-falsification, not a tolerance to loosen — the integrity rules forbid widening a test to
-hide a failure.
+set cruise parameters; the three physics self-checks in the app (thick-shield reduction,
+W-monotonicity, material ordering) going red. Any of these is a real falsification, not a
+tolerance to loosen — the integrity rules forbid widening a test to hide a failure. Be ready
+for this: the other two of the five live self-checks (duration linearity, unit consistency) are
+arithmetic sanity checks that cannot fail, so do not count them as falsification tests.
 
 **Q: What is the actual contribution here?**
 
-A fully transparent, CI-gated measurement of how far first-principles primary transport gets
+A fully transparent, CI-gated measurement of how far primary-particle transport with cited constants gets
 you on deep-space dose: stopping power to ≤1.55% of NIST, dose-equivalent to 0.75× of MSL/RAD
 with the discrepancy structure explained and quantified (the missing piece is secondary
 charged particles and target fragments; measured neutrons are only ~1–2% — Köhler 2015), an
-input-uncertainty budget built from published comparisons, and a validated, monotonic
-material-ranking result (hydrogen content decides shielding quality; H₂ beats Al by up to
+input-uncertainty budget built from published comparisons, and a tested, monotonic
+material ranking of the model (a property of the model, not compared with a measurement) (hydrogen content decides shielding quality; H₂ beats Al by up to
 44.2% at equal mass). Plus a reproducibility standard — every number on the site is computed
 in the browser from the same code the tests gate.
