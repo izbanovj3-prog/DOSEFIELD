@@ -24,7 +24,9 @@ const FOUR_PI = 4 * Math.PI;
 
 /** Lower / upper bounds of the energy-per-nucleon integration (MeV/n). */
 export const E_LO_MEV = 10; // model validity floor
-export const E_HI_MEV = 1e5; // 100 GeV/n; flux above contributes < 0.1% to dose
+// 100 GeV/n. Flux above contributes 0.06% of D / 0.05% of H at W = 0 and 0.23% / 0.18% at W = 130
+// (free space; evidence/audit_2026-11/misc_checks.out.txt). The comment used to say "< 0.1%".
+export const E_HI_MEV = 1e5;
 
 export interface SpeciesDose {
   Z: number;
