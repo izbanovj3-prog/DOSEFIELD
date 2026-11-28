@@ -21,7 +21,9 @@ describe('VALIDATION #2 — model vs measured MSL/RAD cruise dose', () => {
   // × 10–20 g/cm² → H 1.214–1.477 (unmasked W 49.50–51.47 gave 1.202–1.455). Even the widest monthly-mean range over the cruise (W 35.49–71.94)
   // gives H 1.041–1.609, still below 1.75 (bracket_sensitivity.json, manuscript §3.2). The shortfall is
   // the documented consequence of the untransported secondary field (manuscript §4.3 / METHODS §11.3).
-  it('monitored (not gated): position of measured H relative to the model W/shielding bracket', () => {
+  // NOTE (audit 2026-11): the four expects below DO gate — they are regression pins and kill 7
+  // mutants on their own (AUDIT.md). Only the bracket-position line printed below is monitored.
+  it('regression pins at the RAD point (gated); position of measured H vs the model bracket (monitored)', () => {
     // regression pins (NOT fitted to RAD): primaries-only model at the SEP-masked headline W = 47.50,
     // 16 g/cm² Al, as computed on the revised tree 2026-09-27 (updated from the W = 49.50 pins when the
     // author adopted the SEP mask); guards the code path against unintended changes (rel. tol. 1e-3)

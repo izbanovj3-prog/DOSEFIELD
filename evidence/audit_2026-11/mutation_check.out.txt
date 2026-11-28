@@ -1,0 +1,49 @@
+### at d0c0785 (before the audit)
+Preparing worktree (detached HEAD d0c0785)
+warning: in the working copy of 'src/physics/fragmentation.ts', LF will be replaced by CRLF the next time Git touches it
+M10a Bradt-Peters r0 1.35->1.30    vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/fragmentation.ts', LF will be replaced by CRLF the next time Git touches it
+M10b Bradt-Peters b 0.83->0.5      vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/effectiveCharge.ts', LF will be replaced by CRLF the next time Git touches it
+M4a Barkas 125->130                vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/effectiveCharge.ts', LF will be replaced by CRLF the next time Git touches it
+M4b Barkas Z^-2/3 -> Z^-1/3        vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/stoppingPower.ts', LF will be replaced by CRLF the next time Git touches it
+M3b T_max drop 2*gamma*me/M        vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/rad/zeitlin2013.ts', LF will be replaced by CRLF the next time Git touches it
+M12c RAD measured D 0.458->0.50    vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/rad/zeitlin2013.ts', LF will be replaced by CRLF the next time Git touches it
+M12d RAD measured Q 3.82->3.5      vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/pstar/water.ts', LF will be replaced by CRLF the next time Git touches it
+M12f PSTAR water 100 MeV +1%       vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/dose/shieldedDose.ts', LF will be replaced by CRLF the next time Git touches it
+M8d spectrum floor 10->12 MeV/n    vitest exit 0 (0 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/dose/multiLayerDose.ts', LF will be replaced by CRLF the next time Git touches it
+M9a layer loop reversed            vitest exit 1 (5 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/gcr/matthia2013.ts', LF will be replaced by CRLF the next time Git touches it
+M7e cruise W -> 45                 vitest exit 1 (1 failed)  phase1..5 00000  verify 0
+
+### at 35f702e (after the audit tests and guards)
+Preparing worktree (detached HEAD 35f702e)
+warning: in the working copy of 'src/physics/fragmentation.ts', LF will be replaced by CRLF the next time Git touches it
+M10a Bradt-Peters r0 1.35->1.30    vitest exit 1 (3 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/fragmentation.ts', LF will be replaced by CRLF the next time Git touches it
+M10b Bradt-Peters b 0.83->0.5      vitest exit 1 (3 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/effectiveCharge.ts', LF will be replaced by CRLF the next time Git touches it
+M4a Barkas 125->130                vitest exit 1 (6 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/effectiveCharge.ts', LF will be replaced by CRLF the next time Git touches it
+M4b Barkas Z^-2/3 -> Z^-1/3        vitest exit 1 (6 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/physics/stoppingPower.ts', LF will be replaced by CRLF the next time Git touches it
+M3b T_max drop 2*gamma*me/M        vitest exit 1 (6 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/rad/zeitlin2013.ts', LF will be replaced by CRLF the next time Git touches it
+M12c RAD measured D 0.458->0.50    vitest exit 1 (2 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/rad/zeitlin2013.ts', LF will be replaced by CRLF the next time Git touches it
+M12d RAD measured Q 3.82->3.5      vitest exit 1 (2 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/pstar/water.ts', LF will be replaced by CRLF the next time Git touches it
+M12f PSTAR water 100 MeV +1%       vitest exit 1 (1 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/dose/shieldedDose.ts', LF will be replaced by CRLF the next time Git touches it
+M8d spectrum floor 10->12 MeV/n    vitest exit 1 (1 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'src/dose/multiLayerDose.ts', LF will be replaced by CRLF the next time Git touches it
+M9a layer loop reversed            vitest exit 1 (6 failed)  phase1..5 00000  verify 0
+warning: in the working copy of 'data/gcr/matthia2013.ts', LF will be replaced by CRLF the next time Git touches it
+M7e cruise W -> 45                 vitest exit 1 (4 failed)  phase1..5 00000  verify 0

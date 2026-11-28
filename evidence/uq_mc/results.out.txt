@@ -1,0 +1,38 @@
+seed 20261128, N 4000; implementation deviation 1.554% → stopping σ 4.291%
+W uniform [47.4953, 51.4701]; t triangular(10, 16, 20) g/cm²
+headline (deterministic): H 1.3178 mSv/d, D 0.2638 mGy/d, <Q> 4.995
+joint run done in 63 s
+one-at-a-time flux done (63 s)
+one-at-a-time tissue done (126 s)
+one-at-a-time shield done (189 s)
+one-at-a-time W done (248 s)
+one-at-a-time t done (310 s)
+
+=== scenario: GCR flux correlated across species ===
+H mSv/d: median 1.3097  mean 1.3135  68% [1.0673, 1.5656]  95% [0.8421, 1.8051]  half-width 19.0%  sd/mean 18.9%
+D mGy/d: median 0.2595  68% [0.2198, 0.2998]  95% [0.1823, 0.3388]  half-width 15.4%
+<Q>:     median 5.040  68% [4.836, 5.232]
+share of samples with H >= measured 1.75: 3.77%;  D >= 0.458: 0.00%
+variance share of H (one at a time):
+   flux    87.6%   (alone: sd/mean H 17.59%, D 14.68%)
+   tissue  7.7%   (alone: sd/mean H 5.20%, D 4.29%)
+   shield  0.4%   (alone: sd/mean H 1.19%, D 0.50%)
+   W       0.2%   (alone: sd/mean H 0.79%, D 1.09%)
+   t       4.1%   (alone: sd/mean H 3.74%, D 1.55%)
+joint variance / sum of one-at-a-time variances = 1.010
+
+=== scenario: GCR flux independent across species ===
+H mSv/d: median 1.3084  mean 1.3147  68% [1.1004, 1.5221]  95% [0.9110, 1.7606]  half-width 16.1%  sd/mean 16.4%
+D mGy/d: median 0.2599  68% [0.2312, 0.2889]  95% [0.2042, 0.3183]  half-width 11.1%
+<Q>:     median 5.052  68% [4.411, 5.699]
+share of samples with H >= measured 1.75: 2.75%;  D >= 0.458: 0.00%
+variance share of H (one at a time):
+   flux    83.6%   (alone: sd/mean H 14.93%, D 9.97%)
+   tissue  10.2%   (alone: sd/mean H 5.20%, D 4.29%)
+   shield  0.5%   (alone: sd/mean H 1.19%, D 0.50%)
+   W       0.2%   (alone: sd/mean H 0.79%, D 1.09%)
+   t       5.4%   (alone: sd/mean H 3.74%, D 1.55%)
+joint variance / sum of one-at-a-time variances = 1.003
+
+existing quadrature band (uncertainty.ts): ±20.5%
+written: evidence/uq_mc/results.json

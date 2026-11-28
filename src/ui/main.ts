@@ -298,12 +298,13 @@ function refreshReadout(): void {
 }
 
 /**
- * Model-geometry schematic — GCR in, shield slab, scoring point.
+ * Model-geometry schematic — GCR in, one ray through the shield layers, scoring point.
  *
  * Purely a picture of state that already exists: the block widths come from the areal
  * densities the user set, the colours from the same trace palette the chart uses, and the
  * labels from the same material map as the report. Nothing here is computed physics — it
- * exists so that "1-D slab" is something a judge can see rather than a phrase to trust.
+ * exists so that "1-D" is something a judge can see rather than a phrase to trust. It draws ONE
+ * ray; the model applies the same areal density to every direction (uniform spherical shell).
  */
 const MAT_SYMBOL: Record<MaterialKey, string> = {
   aluminum: 'Al', polyethylene: 'PE', water: 'H₂O', hydrogen: 'H₂', methane: 'CH₄',
@@ -999,7 +1000,7 @@ function renderValidation(d: ValidationSummary): void {
     </div>
     <div class="limitations">
       <span class="lim-head">Limitations.</span> 1-D deterministic CSDA · GCR primaries + simplified Bradt–Peters fragmentation ·
-      <span class="lim-warn">no secondary-neutron / target-fragment transport</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
+      <span class="lim-warn">no transport of secondary charged particles, target fragments or neutrons made in the shield</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
     </div>`;
 }
 

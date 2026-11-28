@@ -29,11 +29,12 @@ measured on its way to Mars (MSL/RAD).
   so absorbed dose is 0.264 vs 0.458 mGy/day (0.58× of the measured value).
 - Five live self-checks, a cumulative-dose chart against the NASA 600 mSv career limit, PNG export,
   a plain-text report (**Export report**) and shareable links (**Copy link**).
-- 190 unit tests and the headless validation scripts run in CI on every push.
+- 221 unit tests and the headless validation scripts run in CI on every push.
 
 ## Run locally
 
-Node.js 22 (the version CI uses; `package.json` has no `engines` field). No environment variables.
+Node.js 22 — the version CI uses, pinned in `package.json` (`engines`) and `.nvmrc`. No
+environment variables.
 
 ```bash
 npm ci
@@ -43,11 +44,17 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test               # 190 unit tests (vitest)
+npm test                  # 221 unit tests (vitest)
 npm run typecheck
-npm run validate:phase1   # through validate:phase5, headless physics checks
-npm run build          # runs the tests first and rewrites src/ui/buildInfo.ts, then builds dist/
-npx tsx scripts/reproduce_paper1.ts out.json   # recomputes the numbers in the paper
+npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
+npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
+npm run validate:phase3   # shielding sweep + poly<Al trend
+npm run validate:phase4   # model vs measured MSL/RAD cruise dose
+npm run validate:phase5   # simplified fragmentation → movement toward RAD
+npm run verify:deployed   # UI compute path vs frozen published values
+npm run report            # regenerate report/ (markdown + 4 PNG plots)
+npm run build             # runs the tests first and rewrites src/ui/buildInfo.ts, then builds dist/
+npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into paper1_results.json (git-ignored)
 ```
 
 ## How it works
@@ -90,13 +97,14 @@ measurement, with no constant fitted to the validation data.**
 ### ▶ Live dosimeter — **https://izbanovj3-prog.github.io/DOSEFIELD/**
 
 [![CI](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml/badge.svg)](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml)
-&nbsp; CI runs typecheck · 190 unit tests · production build · **all five physics-validation phases (NIST PSTAR + MSL/RAD)** · and an integrity cross-check that the values the app computes equal the values the report publishes — on every push.
+&nbsp; CI runs typecheck · 221 unit tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
-> **A Mars round-trip exceeds NASA's 600 mSv career radiation limit.** NASA's MSL/RAD instrument
-> measured ≈ **0.66 Sv** of dose-equivalent over the round-trip cruise to Mars (Zeitlin et al.,
-> *Science* 2013) — past the 600 mSv cap. DOSEFIELD reproduces that dose rate to within ~2×
-> straight from the Bethe stopping-power formula and a tabulated GCR spectrum, so you can watch
+> **A Mars round-trip exceeds NASA's 600 mSv career radiation limit.** From the dose rate NASA's
+> MSL/RAD instrument measured on the one-way cruise to Mars, Zeitlin et al. (*Science* 2013)
+> estimated ≈ **0.66 Sv** of dose-equivalent for a round trip — past the 600 mSv cap. DOSEFIELD
+> reproduces that dose rate to within ~2× (0.75×)
+> straight from the Bethe stopping-power formula and a parametric GCR spectrum, so you can watch
 > the dose climb past the limit in the live app as you change shielding material, thickness, and
 > mission duration.
 
@@ -111,7 +119,9 @@ model sits relative to published work &nbsp;·&nbsp; plots:
 [RAD comparison](report/plots/rad_comparison.png) ·
 [fragmentation](report/plots/phase5_quality.png)
 
-> **Scope — read this first.** A *tractable deterministic 1-D slab model*, **not** a reimplementation
+> **Scope — read this first.** A *tractable deterministic one-dimensional model* — a uniform
+> spherical shell (the same areal density in every direction), with transport along each ray in the
+> continuous-slowing-down approximation — **not** a reimplementation
 > of HZETRN/OLTARIS. Every approximation is labeled in the code and the report; the credibility is
 > the validation number, not the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
 > NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise dose-equivalent ratio of **0.75** (primaries only, at the
@@ -170,9 +180,10 @@ D = 1.602e-10 · Σ_Z ∫ 4π·J_Z(E)·S_water(Z,E) dE   H = Σ Q(LET)·D
 ```
 
 **Free-space solar-min result (W=0, primaries only):** absorbed dose **0.48 mGy/day** and
-integral flux **5.5 /cm²/s** match well-established free-space values; iron alone carries ~27%
+integral flux **5.5 /cm²/s** are of the expected order (checked only by coarse sanity ranges in
+`runPhase2.ts`; no literature benchmark is claimed here); iron alone carries ~27%
 of dose-equivalent. Point dose-equivalent **H ≈ 2.9 mSv/day** and **⟨Q⟩ ≈ 6.1** are *upper
-bounds* — they exceed shielded measurements (RAD ~1.8 mSv/day, ⟨Q⟩~3.8) precisely because there
+bounds* — they exceed shielded measurements (RAD 1.75 mSv/day, ⟨Q⟩ 3.82) precisely because there
 is no shielding yet to slow HZE ions or add low-Q secondaries (Phases 3 & 5 close this gap).
 
 **Approximations (labeled, Phase 2):** primaries only (no fragmentation/secondaries),
@@ -180,7 +191,8 @@ thin target (no self-shielding), `z_eff²` heavy-ion scaling (omits Barkas z³/B
 
 ### Phase 3 — shielding transport + interactive dosimeter UI
 
-- **CSDA slab transport** — ion range tables per shield material with range↔energy
+- **Straight-ahead CSDA transport through a uniform spherical shell** (each ray crosses the same
+  areal density t; the one-layer maths along a ray is the familiar "slab" step) — ion range tables per shield material with range↔energy
   inversion, residual-energy `E_out(E_in,t)` ([`src/physics/ionRange.ts`](src/physics/ionRange.ts),
   [`src/dose/shieldedDose.ts`](src/dose/shieldedDose.ts)). Integrated in residual-energy space so
   the slow-exiting-particle LET spike cancels analytically (smooth, jitter-free curves).
@@ -212,14 +224,14 @@ fragmentation — Phase 5.
   14 Jul 2012, excluding the days of the five SEP events listed by Guo et al. 2015; SEP-masked
   full-cruise mean W = 49.88 as a check; unmasked 49.50 / 51.47), set **independently** of the measurement —
   [`src/dose/radComparison.ts`](src/dose/radComparison.ts), [`src/validation/runPhase4.ts`](src/validation/runPhase4.ts).
-- **Auto-generated portfolio report** — markdown + PNG plots (NIST validation, shielding curve,
-  RAD comparison) — [`src/report/generateReport.ts`](src/report/generateReport.ts) → [`report/DOSEFIELD_report.md`](report/DOSEFIELD_report.md).
+- **Auto-generated portfolio report** — markdown + 4 PNG plots (NIST validation, shielding curve,
+  RAD comparison, fragmentation ⟨Q⟩) — [`src/report/generateReport.ts`](src/report/generateReport.ts) → [`report/DOSEFIELD_report.md`](report/DOSEFIELD_report.md).
 
 | quantity | model | measured (RAD) | ratio |
 |---|---|---|---|
 | absorbed dose | 0.264 | 0.458 mGy/day | **0.58** |
 | dose-equivalent | 1.318 | 1.75 mSv/day | **0.75** |
-| mean ⟨Q⟩ | 5.00 | 3.82 | **1.31** |
+| mean ⟨Q⟩ | 4.995 | 3.82 | **1.31** |
 
 **Result (spec validation #2):** within the ~2× bar; the measured 1.75 mSv/day lies *above* the
 model's W/shielding bracket (1.21–1.48 mSv/day for W 47.50–49.88 × 10–20 g/cm²). The disagreement is physically coherent:
@@ -265,14 +277,14 @@ model in which no constant was fitted to the validation data:
   part of the silicon-detector dose RAD reports as D in the first place. The bulk of the gap is therefore
   carried by secondary *charged* particles and target fragments produced in the shielding.
 - **The two errors are coherent and partially cancel.** Absorbed dose is *under*-predicted
-  (missing secondary production) while ⟨Q⟩ is *over*-predicted at 5.00 vs 3.82 (no fragmentation
+  (missing secondary production) while ⟨Q⟩ is *over*-predicted at 4.995 vs 3.82 (no fragmentation
   softening of the HZE LET spectrum); their product H = ⟨Q⟩·D lands closer to the measurement
   (0.75×) than either factor alone.
 - **Shielding uncertainty does not rescue the absorbed dose.** Over the plausible 10–20 g/cm²
   aluminium bracket (W = 47.50) the model spans 0.28–0.26 mGy/day; weighting the three RAD shielding
   bins (2.5/9/54 g/cm², fixed before computing) gives D ratio 0.59 (H 0.83) — the D gap survives the geometry
   uncertainty, exactly as expected if the missing physics is particle *production* rather than
-  slab thickness. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
+  shield thickness. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
   ±0.30.)
 
 Closing this gap requires full secondary-particle transport — HZETRN / OLTARIS territory,
@@ -288,7 +300,7 @@ labeled where it matters.
 |---|---|---|---|
 | Secondary charged particles & target fragments not transported | absorbed dose **under**-predicted | the 0.58× RAD gap itself (0.264 vs 0.458 mGy/day at W = 47.50, computed) | this work vs Guo et al. 2015 |
 | Secondary neutrons not transported | dose **under**-predicted | small: 3.8 ± 1.2 µGy/day measured (12–436 MeV); 6 ± 2 µGy/day, 30 ± 10 µSv/day extrapolated to 0.1–1000 MeV — ≈0.8 % / ≈1.3 % of the measured D, ≈2 % / ≈3 % of the D deficit | Köhler et al. 2015 |
-| No fragmentation softening of HZE LET (primaries mode) | ⟨Q⟩ **over**-predicted | 5.00 vs 3.82 measured (1.31×, computed); the fragmentation mode moves it to 4.60 | this work vs Zeitlin et al. 2013 |
+| No fragmentation softening of HZE LET (primaries mode) | ⟨Q⟩ **over**-predicted | 4.995 vs 3.82 measured (1.31×, computed); the fragmentation mode moves it to 4.60 | this work vs Zeitlin et al. 2013 |
 | Shell, Barkas (z³), Bloch (z⁴) corrections omitted | stopping power error grows at low E | ≤1.55% (≥10 MeV), ≤4.03% (all E ≥1 MeV) — computed vs PSTAR every CI run | NIST PSTAR |
 | High-Z shield materials excluded | n/a (deliberately not offered) | reproducible as of 2026-08-31: max stopping-power deviation ≥10 MeV is **6.19% for lead (Z=82)** and **2.50% for titanium (Z=22)** vs **1.55% for shipped aluminium (Z=13)**, against a 2.5% gate — lead fails decisively, titanium only marginally. PSTAR tables and the check now ship (`data/pstar/{lead,titanium}.ts`, `test/highZRejection.test.ts`); the far larger percentages quoted historically are **not** what this repo computes. | this work vs NIST PSTAR (matno 082 / 022) |
 | Heavy-ion stopping via z_eff² scaling | few-% level at low E/n | not separately quantified in this work (subsumed in the RAD comparison) | Barkas 1963 convention |
@@ -297,7 +309,7 @@ labeled where it matters.
 | Constant GCR rate over the mission (no solar-cycle variation, no SPE) | mission totals are snapshots at fixed W | direction known, magnitude scenario-dependent — not quantified in this work | labeled in UI timeline |
 | Thin-target tissue dose (point dose equivalent H in water — not effective dose E) | no body self-shielding in the headline number | organ panel adds 0.007/0.3/5 g/cm² depth-doses (computed); full phantom out of scope | NASA/NCRP depth convention |
 | ICRP-60 Q(L) rather than ICRP-103 wR | convention choice, not an error | not applicable — definitional; stated to match RAD's Q-based reporting | ICRP-60; Zeitlin et al. 2013 |
-| Multi-layer stacks beyond the single-layer limit | unvalidated (no NASA layered measurement) | reduces exactly to the single-layer uniform-shell result (the one compared with PSTAR and MSL/RAD) at the limit (0.05%/0.00%, tested) | this work |
+| Multi-layer stacks beyond the single-layer limit | unvalidated (no NASA layered measurement) | reduces to the single-layer uniform-shell result (the one compared with PSTAR and MSL/RAD) at the limit: 0.05% in H, 0.13% in D in primaries mode, exactly with fragmentation (computed; the test asserts <0.5%) | this work |
 
 #### Where this sits among published transport codes
 
@@ -331,10 +343,16 @@ single-collision fragment buildup) — [`src/physics/fragmentation.ts`](src/phys
 HZE primaries attenuate (`λ = A_t/(N_A·σ)`) and break into lower-LET fragments. Two robust,
 parameter-free results that move the model **toward** RAD:
 
-- **⟨Q⟩ softens** 5.00 → 4.60 (measured 3.82) behind 16 g/cm² Al at W = 47.50.
+- **⟨Q⟩ softens** 4.995 → 4.598 (measured 3.82) behind 16 g/cm² Al at W = 47.50.
 - **Polyethylene's advantage grows** 11.6% → **33.3%** at 20 g/cm² — iron's charge-changing mean
   free path is 6.8 g/cm² in poly vs 21.8 in Al (poly destroys ~90% of Fe behind 16 g/cm² vs ~52%),
   so fragmentation is *why* hydrogen-rich shielding wins.
+
+**How the fragmentation mode treats protons:** protons are also removed by nuclear interactions
+(λ = 77.9 g/cm² in Al), but their products — secondary protons, neutrons, target fragments — are
+the field this model does not transport, so they are counted as lost. That is about half
+(50.7%) of the drop of D from 0.264 to 0.221 mGy/day at the RAD point; keeping the protons would
+give ⟨Q⟩ 4.278 and a polyethylene advantage of 30.4% (METHODS §7).
 
 **Honest limitation:** absorbed dose does *not* rise toward 0.46 mGy/day — this model omits the
 secondary charged particles and target fragments (and, to a minor extent, neutrons) that carry much of the shielded dose. That is HZETRN's
@@ -349,7 +367,8 @@ approximations beyond what's already labeled above.
   polyethylene inner lining), integrated sequentially outermost→innermost in the same
   residual-energy space as the single slab —
   [`src/dose/multiLayerDose.ts`](src/dose/multiLayerDose.ts). Reduces *exactly* to the
-  single-slab result for a one-layer stack (tested to 0.05%/0.00%). **Honest caveat:
+  single-layer result for a one-layer stack (0.05% in H / 0.13% in D in primaries mode, exact
+  with fragmentation; asserted to <0.5%). **Honest caveat:
   unvalidated beyond the single-layer limit** — there is no NASA layered measurement to check
   a two-layer stack against, and the UI labels the result as such.
 - **Mission presets** — Mars Cruise / Lunar Gateway / Artemis Transit: illustrative shield
@@ -368,7 +387,7 @@ validation gates.
 src/
   physics/          energy-loss & nuclear engine (validated first, per build plan)
     constants.ts        CODATA 2018 physical constants
-    materials.ts        cited material data (Al / water / polyethylene)
+    materials.ts        cited material data (Al / water / PE / liquid H₂ / CH₄; Pb, Ti as references)
     stoppingPower.ts    Bethe–Bloch + Sternheimer density effect      (Phase 1)
     range.ts            CSDA range via ∫ dE / S                        (Phase 1)
     effectiveCharge.ts  Barkas z_eff(Z,β)                              (Phase 2)
@@ -378,7 +397,7 @@ src/
     fragmentation.ts    Bradt–Peters charge-changing cross-sections    (Phase 5)
   dose/             dose pipelines built on the physics engine
     doseModel.ts        free-space GCR dose / LET / H / ⟨Q⟩            (Phase 2)
-    shieldedDose.ts     CSDA slab transport in residual-energy space   (Phase 3)
+    shieldedDose.ts     CSDA transport through the shell, residual-energy space (Phase 3)
     radComparison.ts    model vs MSL/RAD cruise dose                   (Phase 4)
     fragmentedDose.ts   fragmentation-corrected shielded dose          (Phase 5)
   validation/       headless PASS/FAIL harnesses (runPhase1..5.ts)
@@ -391,19 +410,7 @@ data/
 test/               vitest regression lock (physics + phase2..5)
 ```
 
-## Run it
-
-```bash
-npm install
-npm run dev               # interactive dosimeter UI (Vite)
-npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
-npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report
-npm run validate:phase3   # shielding sweep + poly<Al trend
-npm run validate:phase4   # model vs measured MSL/RAD cruise dose
-npm run validate:phase5   # simplified fragmentation → movement toward RAD
-npm run report            # auto-generate report/ (markdown + 4 PNG plots)
-npm test                  # vitest regression lock (physics + validation phases)
-```
+How to install and run everything is in [Run locally](#run-locally) at the top of this file.
 
 ## Data sources
 
@@ -439,8 +446,8 @@ npm test                  # vitest regression lock (physics + validation phases)
 The required MVP (Phases 1–4) and the optional Phase 5 are **done and validated against NIST PSTAR
 and NASA MSL/RAD**; the v2.0 product features (multi-layer shielding, mission presets, dose
 timeline — above) ship on top without touching the validation gates. Possible future extensions
-(explicitly *not* attempted here): explicit neutron / target-fragment transport (the absorbed-dose
-gap), multi-generation fragmentation cascades, 3-D geometry, and energy-dependent nuclear
+(explicitly *not* attempted here): transport of the secondary field made in the shield — mainly
+charged secondaries and target fragments, with neutrons a minor part (the absorbed-dose gap), multi-generation fragmentation cascades, 3-D geometry, and energy-dependent nuclear
 cross-sections — i.e. the territory HZETRN/OLTARIS occupy.
 
 ## Author
@@ -458,6 +465,26 @@ and shielding model with source-traceable constants* (version 1.0.1). Zenodo.
 — archived code of tag `paper1-v1.0.1`. Source: <https://github.com/izbanovj3-prog/DOSEFIELD>. For a journal submission, match the
 author/affiliation line to the venue's own submission template — it may require a different
 format than the one above.
+
+<!-- DRAFT — wording to be confirmed/rewritten by the author before this is pushed public.
+     Keep it factual; do not claim anything about the process that the author cannot defend. -->
+## Tooling & AI-assistance disclosure
+
+Parts of this repository — code, tests, and documentation drafts — were written with the help of
+an AI coding assistant. What that covered, and what the author decided and verified independently,
+is recorded in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
+
+This disclosure does not change how the results should be read, because nothing here is trusted
+on the strength of the tool that typed it. Every physical constant carries a citation that
+predates the comparison it is used in; the NIST PSTAR reference tables for the five shielding
+materials were entered by hand from NIST's own output, and the two high-Z reference tables used
+only to document why lead and titanium are rejected were read back from the same NIST form
+(PSTAR publishes no bulk download either way); and the code behind every number reported on the
+site, in the report and in this README runs on each push in the CI suite — typecheck, 221 unit
+tests, a production build, the five physics-validation scripts, and a cross-check of the app's
+code path against a frozen snapshot of the published values (the prose itself is not parsed, so
+a number typed into text is checked by re-running `scripts/reproduce_paper1.ts`).
+A number that cannot be reproduced by running the code does not belong in this repository.
 
 ## License
 

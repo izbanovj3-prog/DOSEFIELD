@@ -1,0 +1,94 @@
+# Changelog
+
+All notable changes to DOSEFIELD. Dates are the dates of the commits on `main`.
+
+The v0.1–v2.3 entries below were not tagged at the time; the SHA is given for each so a tag
+can be created retroactively and the mapping stays auditable. The only tags that exist are
+`paper1-v1.0.0` and `paper1-v1.0.1`.
+
+## [Unreleased] — branch `audit/physics-review` (2026-11)
+- Physics, documentation and test audit (`AUDIT.md`); no computed number changed.
+- Geometry described as a uniform spherical shell (was "1-D slab"); the METHODS worked example
+  compares with the PSTAR electronic value 7.286 (+0.06 %), not the total 7.289.
+- Tests 190 → 221: hand-checked values, data fingerprints, invariants, regression pins
+  (closing nine mutants that had passed CI), Monte-Carlo and geometry checks.
+- Latent wrong-input cases now raise errors (range-table cache key, Z = 1 with A ≠ 1, W < 0).
+- Monte-Carlo input uncertainty (`evidence/uq_mc/`) and a solid-angle shielding-distribution
+  bound (`evidence/shell_distribution/`), both with assumptions fixed before the run.
+- Fragmentation mode: protons removed by nuclear interactions are counted as lost, documented
+  as an author decision.
+- SSRN paper text brought in line with the code; reproducible PDF build
+  (`scripts/build_ssrn_pdf.ts`).
+
+## [paper1-v1.0.1] — 2026-10-17 (`491b488`)
+- Archived on Zenodo (doi:10.5281/zenodo.23433384). No computed number changed since v1.0.0:
+  metadata, documentation, and the wording of the RAD panel text in `src/ui/main.ts`.
+
+## [paper1-v1.0.0] — 2026-10-14 (`e38c9fc`)
+- Cruise solar modulation W = 47.50 derived from the Oulu neutron-monitor record, SEP days
+  excluded (was W ≈ 30, not reproducible from its own derivation): D 0.264 (0.58×),
+  H 1.318 (0.75×), ⟨Q⟩ 4.995 (1.31×) against MSL/RAD.
+- GCR-flux input uncertainty ±14 % → ±20 % (Norbury et al. 2018, hydrogen full spectrum);
+  band ±14.6 % → ±20.5 %.
+- Numeric freeze `0130722`; `scripts/reproduce_paper1.ts`; NIST ASTAR helium tables.
+
+## [v2.3] — 2026-07-18 (`a104673`)
+- Standalone Methods page rendering `METHODS.md` in-app.
+- Provenance footer (build commit, build time) driven from a single source.
+- Print/export of the dosimeter charts.
+- Header version label now derives from one source instead of a hardcoded string (`d3f6594`).
+- Internal notes consolidated into `README.md` / `METHODS.md` (`e22ef18`).
+
+## [v2.2-rigor] — 2026-07-16 (`758239f` … `a21f2a5`)
+- **Phase A:** propagated input-uncertainty band (`src/validation/uncertainty.ts`) — GCR flux
+  ±14 % ⊕ stopping power ±4 % ⊕ this run's computed PSTAR deviation ≈ 14.6 %, all from cited
+  sources; explicitly excludes model-form error. (Changed to ±20 % / ≈ 20.5 % in paper1-v1.0.0.)
+- **Phase B:** sensitivity panel computed from the already-cached curves.
+- **Phase C:** literature comparison table with verified values only; unavailable cells are
+  marked *not available* rather than estimated.
+- **Phase D:** structured limitations table (omission / direction / magnitude / source).
+- **Phase E:** `METHODS.md` — every equation and constant, plus a hand-checkable worked example.
+- **Phase F:** `JUDGE_PREP.md` — honest answers to hard questions.
+- Test count corrected 107 → 111 after audit (`ffc3d01`).
+
+## [v2.2] — 2026-07-15 (`c804d63`)
+- Continuous solar-modulation slider (Matthiä W, 0–130) replacing the MIN/MAX toggle.
+- Dose-spectrum chart, dH/dlog₁₀T per decade.
+- Five automated physics self-checks running live in the worker on every configuration change.
+- Absorbed-dose gap quantified against the measured cruise neutron component (`53438e3`).
+
+## [v2.1] — 2026-07-14 (`5ff323e`)
+- Organ depth-dose estimates (skin / eye lens / blood-forming organs) via the existing
+  multi-layer path — no new physics.
+- Shareable URL encoding the full configuration.
+- Plain-text report export containing only numbers computed in the session.
+
+## [v2.0] — 2026-06-28 (`a7f6378` … `68955cb`)
+- Multi-layer shielding (`src/dose/multiLayerDose.ts`), clean rewrite; reduces to the
+  validated single layer at the single-layer limit (< 0.5 %, tested). Labelled unvalidated beyond that limit.
+- Two-layer shielding UI (structural + inner lining).
+- Mission presets (Mars Cruise / Lunar Gateway / Artemis Transit / Custom), labelled
+  illustrative rather than as spacecraft specifications.
+- Cumulative dose-over-mission timeline chart.
+
+## [v1.1] — 2026-06-27 (`1cd0466` … `0f52b02`)
+- Liquid hydrogen shield added — per-mass GCR optimum, 0.03 % maximum deviation vs NIST PSTAR
+  above 10 MeV.
+- Methane shield added — hydrogen-richer than polyethylene, 0.34 % above 10 MeV.
+- Full five-material ranking tested as a monotonic model property (not a measurement)
+  (H₂ < CH₄ < polyethylene < water < aluminium at every tested areal density).
+- Ranking surfaced in the report plot and the on-page validation panel.
+
+## [v1.0] — 2026-06-19/20 (`50f4227` … `92aef6a`)
+- Deployed to GitHub Pages; MIT licence added; project-structure map.
+- Deployed-build integrity verification harness.
+- Always-on validation strip in the UI.
+- Unsupported "OLTARIS reference data" claim removed; real validation sources cited (`0da0500`).
+- Accessibility: `--dim` text contrast raised to WCAG AA (`92aef6a`).
+
+## [v0.9] — 2026-06-18 (`b540f89`)
+- Fragmentation toggle wired into the UI; in-app validation panel; continuous integration.
+
+## [v0.1] — 2026-06-17 (`bc3326c`)
+- Initial commit: physics core (Bethe–Bloch + Sternheimer, CSDA range, ICRP-60 Q(L),
+  z_eff² heavy-ion scaling, Matthiä 2013 GCR), dose pipeline, NIST PSTAR validation.

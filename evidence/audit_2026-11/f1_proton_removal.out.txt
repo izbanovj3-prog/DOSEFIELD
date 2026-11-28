@@ -1,0 +1,12 @@
+fragmentYield(1,1) = []  fragmentYield(2,4) = [{"Z":1,"A":2,"multiplicity":2}]
+proton removal MFP in aluminum: 77.91 g/cm2; survival behind 16: 81.4%, 20: 77.4%
+proton removal MFP in polyethylene: 46.22 g/cm2; survival behind 16: 70.7%, 20: 64.9%
+proton removal MFP in water: 52.33 g/cm2; survival behind 16: 73.7%, 20: 68.2%
+
+RAD point (Al 16 g/cm2, W = 47.4953)
+ primaries only             : D=0.2638 H=1.3178 <Q>=4.995
+ fragmentation (as coded)   : D=0.2211 H=1.0167 <Q>=4.598
+ fragmentation, protons kept: D=0.2428 H=1.0384 <Q>=4.278
+ share of the D drop (primaries -> fragmentation) carried by removed protons: 50.7%
+
+PE vs Al at 20 g/cm2, W = 0, fragmentation mode: as coded 33.31%, protons kept 30.36%

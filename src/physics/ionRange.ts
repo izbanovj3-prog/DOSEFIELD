@@ -111,7 +111,10 @@ export class IonRangeTable {
 const cache = new Map<string, IonRangeTable>();
 
 export function getRangeTable(Z: number, A: number, material: Material): IonRangeTable {
-  const key = `${material.key}:${Z}`;
+  // A is part of the key: two ions with the same Z and different A have different ranges (R ∝ A/z²).
+  // (Audit 2026-11: the key used to be material:Z only; latent, because every GCR species has its
+  // own Z, but a fragment table requested with the parent's Z would have been silently wrong.)
+  const key = `${material.key}:${Z}:${A}`;
   let t = cache.get(key);
   if (!t) {
     t = new IonRangeTable(Z, A, material);

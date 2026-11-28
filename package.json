@@ -1,10 +1,13 @@
 {
   "name": "dosefield",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "1-D deep-space radiation dose and shielding model: GCR spectra transported in the continuous-slowing-down approximation through a uniform shield; absorbed dose and ICRP-60 dose equivalent at a point in water; compared with NIST PSTAR and NASA MSL/RAD.",
   "license": "MIT",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "scripts": {
     "dev": "vite",
     "prebuild": "tsx scripts/writeBuildInfo.ts",

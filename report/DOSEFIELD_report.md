@@ -12,8 +12,8 @@ factors applied to force agreement.
 ## 1. Stopping-power validation vs NIST PSTAR
 
 The Bethe–Bloch engine (with Sternheimer density-effect; shell/Barkas/Bloch corrections
-omitted and labeled) reproduces NIST PSTAR proton stopping power for aluminium, water and
-polyethylene.
+omitted and labeled) reproduces NIST PSTAR proton stopping power for all five shipped materials
+(aluminium, water, polyethylene, liquid hydrogen, methane; the plot below shows the first three).
 
 | metric | value |
 |---|---|
@@ -86,7 +86,8 @@ limit, not an input error.
 primary-only result. The structure of the disagreement is physically meaningful:
 
 - **Absorbed dose is under-predicted** (ratio 0.58): RAD also records secondary particles
-  (neutrons, fragments) produced in the spacecraft, which add dose the primary-only model omits.
+  (mainly secondary charged particles and target fragments; neutrons are a minor part) produced in
+  the spacecraft, which add dose the primary-only model omits.
 - **⟨Q⟩ is over-predicted** (ratio 1.31): without nuclear fragmentation the HZE ions are not
   broken into lower-LET fragments, and no low-Q secondaries dilute the field — both of which
   lower the *real* ⟨Q⟩.
@@ -118,7 +119,8 @@ shielding wins, which the primary-only model under-states.
 ![Phase 5 quality factor](plots/phase5_quality.png)
 
 > **Honest limitation:** the absorbed dose does *not* rise toward the measured 0.46 mGy/day here,
-> because this model omits the secondary **neutrons** and target fragments that carry much of the
+> because this model omits the secondary **charged particles** and target fragments (neutrons are
+> a minor part, Köhler et al. 2015) that carry much of the
 > dose behind shielding. Producing those is exactly what a full transport code (HZETRN) does — and
 > is deliberately out of scope. Phase 5 isolates the ⟨Q⟩-softening and material-ordering physics.
 
@@ -126,7 +128,8 @@ shielding wins, which the primary-only model under-states.
 
 ## 6. Limitations
 
-- **1-D, deterministic** continuous-slowing-down (CSDA) slab transport — no 3-D geometry, no
+- **1-D, deterministic**: straight-ahead continuous-slowing-down (CSDA) transport through a uniform
+  spherical shell (the same areal density along every ray) — no 3-D geometry, no
   range straggling, no lateral scatter.
 - **Primaries only.** Nuclear **fragmentation and secondary production are not modeled** (a
   simplified version is the optional Phase 5). This is the main reason for the §4 residuals.
