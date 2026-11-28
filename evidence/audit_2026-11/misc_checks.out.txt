@@ -1,0 +1,9 @@
+F9  Math.exp(Math.log(1e5)) = 100000.00000000001  > 1e5 ? true
+F12 Q(100) = 29.8000  Q(100+1e-9) = 30.0000
+F14 Fe at 10 MeV/n: S_Fe / (z_eff² · S_p) = 0.994238
+F14 Fe at 100 MeV/n: S_Fe / (z_eff² · S_p) = 0.994698
+F14 Fe at 1000 MeV/n: S_Fe / (z_eff² · S_p) = 0.998488
+F5  free space W=0: dose above 1e5 MeV/n = 0.057% of D, 0.048% of H
+F5  free space W=130: dose above 1e5 MeV/n = 0.234% of D, 0.183% of H
+D5  H(Al 10, W 0, primaries) x 360 d = 704.4 mSv;  H(Al 16, W 47.50) x 360 d = 474.4 mSv
+timing: one computeShieldedDose 17 ms, one computeFragmentedDose 18 ms (warm range tables)
