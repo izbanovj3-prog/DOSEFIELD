@@ -29,8 +29,9 @@ Quadrature error (Simpson vs trapezoid on the 0.5 g/cm² grid): below 0.01% in H
    missing piece for D. This agrees with the earlier three-bin check (D 0.59–0.61) and with the
    Monte-Carlo study (no input sample reaches the measured D).
 2. H is geometry-sensitive: 0.70–0.90 of the measurement across the family, versus 0.75 for the
-   uniform shell. A lightly shielded solid angle raises H because primaries that are slowed less
-   keep a high LET.
+   uniform shell. H falls steeply with depth at small t and flattens at large t (a convex curve),
+   so a spread of depths gives more H than a single depth with a similar mean; the light fraction
+   f controls most of it.
 3. ⟨Q⟩ moves the wrong way. Every distribution with more light shielding raises ⟨Q⟩ (up to 5.58
    versus 3.82 measured), because it lets more unslowed HZE ions through. The ⟨Q⟩ over-prediction
    is therefore not a geometry artefact either.
