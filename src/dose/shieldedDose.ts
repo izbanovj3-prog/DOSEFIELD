@@ -58,6 +58,7 @@ function integrateSpecies(
   t_gcm2: number,
   W: number,
   perDecade: number,
+  tissueStoppingScale: number,
 ): SpeciesIntegral {
   const shield = MATERIALS[shieldKey]!;
   const table = getRangeTable(Z, A, shield);
@@ -79,7 +80,8 @@ function integrateSpecies(
         ? 1
         : ionStopping(E_in, Z, A, shield).massStopping /
           ionStopping(E_out, Z, A, shield).massStopping;
-    const Sw = ionStopping(E_out, Z, A, WATER).massStopping; // tissue LET source
+    // tissue LET source; tissueStoppingScale = 1 except in the Monte-Carlo input study (x*1 === x)
+    const Sw = ionStopping(E_out, Z, A, WATER).massStopping * tissueStoppingScale;
     const LET = letFromMassStopping(Sw, WATER.density);
     const Q = qualityFactorICRP60(LET);
     const base = phi * jac * E_out; // ×E_out for the log-space integration
@@ -99,6 +101,15 @@ function integrateSpecies(
 }
 
 /**
+ * Opt-in inputs for the Monte-Carlo input-uncertainty study (evidence/uq_mc/ASSUMPTIONS.md).
+ * The default leaves every computed number unchanged.
+ */
+export interface ShieldedDoseOptions {
+  /** multiplies the stopping power in the tissue (water) target; default 1 */
+  tissueStoppingScale?: number;
+}
+
+/**
  * Dose & dose-equivalent in a thin water target behind `t_gcm2` of shield material.
  * `shieldKey` ∈ {aluminum, polyethylene, water}. t_gcm2 = 0 → free space (Phase 2).
  */
@@ -107,12 +118,15 @@ export function computeShieldedDose(
   t_gcm2: number,
   W: number,
   perDecade = 100,
+  opts: ShieldedDoseOptions = {},
 ): DoseResult {
+  const kTissue = opts.tissueStoppingScale ?? 1;
+  if (!(kTissue > 0)) throw new RangeError(`tissueStoppingScale must be > 0, got ${kTissue}`);
   let totDose = 0;
   let totDoseEq = 0;
   let totFlux = 0;
   const raw = GCR_SPECIES.map((sp) => {
-    const integ = integrateSpecies(sp.Z, sp.A, shieldKey, t_gcm2, W, perDecade);
+    const integ = integrateSpecies(sp.Z, sp.A, shieldKey, t_gcm2, W, perDecade, kTissue);
     totDose += integ.dose;
     totDoseEq += integ.doseEq;
     totFlux += integ.flux;
