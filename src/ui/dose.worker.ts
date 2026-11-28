@@ -10,6 +10,7 @@ import { doseRelUncertainty } from '../validation/uncertainty.js';
 import { computeMultiLayerDose, computeMultiLayerFragmentedDose, type ShieldLayer } from '../dose/multiLayerDose.js';
 import { W_SOLAR_MIN } from '../../data/gcr/matthia2013.js';
 import { incidentSpectrum, shieldedSpectrum } from './spectrum.js';
+import { runSelfChecks } from './selfChecks.js';
 
 const MATERIAL_KEYS = ['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const;
 const T_MAX = 40;
@@ -72,66 +73,8 @@ function computeCurves(W: number, mode: string): CurveSeries {
 // INCIDENT kinetic energy, the shielded curve in the RESIDUAL energy behind the stack: two
 // different abscissae, reported separately, never merged onto one axis.
 
-// ---- automated self-checks (v2.2, Feature 3) --------------------------------
-// Physics invariants that must hold in every configuration. Each is a real property of
-// the model, not a tuned target — a red flag here means a genuine regression, so none is
-// worded as a condition the model isn't guaranteed to satisfy.
-export interface SelfCheck { name: string; pass: boolean; detail: string; }
-
-function runSelfChecks(W: number, rate: number, days: number): SelfCheck[] {
-  const out: SelfCheck[] = [];
-
-  // 1 — thick shielding reduces dose-equivalent (fixed probe; a guaranteed model invariant).
-  // NB: worded for THICK shield, because slowing primaries raises their LET/Q, so a thin
-  // shield can transiently raise H before it falls — the honest, always-true statement is this.
-  const free = computeFreeSpaceDose(W).doseEquivalent_mSv_day;
-  const thick = computeShieldedDose('aluminum', 40, W).doseEquivalent_mSv_day;
-  out.push({
-    name: 'Thick shielding reduces dose',
-    pass: thick < free,
-    detail: `Al 40 g/cm² ${thick.toFixed(2)} < free space ${free.toFixed(2)} mSv/day`,
-  });
-
-  // 2 — solar-modulation monotonicity: more modulation (higher W) → less GCR → less dose.
-  const Wpts = [0, 43, 87, 130];
-  const Hs = Wpts.map((w) => computeFreeSpaceDose(w).doseEquivalent_mSv_day);
-  let mono = true;
-  for (let i = 1; i < Hs.length; i++) if (!(Hs[i]! < Hs[i - 1]!)) mono = false;
-  out.push({
-    name: 'Solar modulation monotonic (↑W → ↓dose)',
-    pass: mono,
-    detail: `W 0→130: ${Hs.map((h) => h.toFixed(2)).join(' > ')} mSv/day`,
-  });
-
-  // 3 — dose accumulates linearly with duration: 720 d == 2 × 360 d.
-  const d360 = rate * 360;
-  const d720 = rate * 720;
-  out.push({
-    name: 'Dose–duration linearity',
-    pass: d360 > 0 ? Math.abs(d720 - 2 * d360) / (2 * d360) < 1e-3 : true,
-    detail: `720 d = ${d720.toFixed(0)} mSv = 2 × 360 d (${d360.toFixed(0)} mSv)`,
-  });
-
-  // 4 — material ordering at equal areal density: H₂ < polyethylene < aluminium.
-  const al = computeShieldedDose('aluminum', 10, W).doseEquivalent_mSv_day;
-  const pe = computeShieldedDose('polyethylene', 10, W).doseEquivalent_mSv_day;
-  const h2 = computeShieldedDose('hydrogen', 10, W).doseEquivalent_mSv_day;
-  out.push({
-    name: 'Material ordering H₂ < PE < Al',
-    pass: h2 < pe && pe < al,
-    detail: `@10 g/cm²: H₂ ${h2.toFixed(2)} < PE ${pe.toFixed(2)} < Al ${al.toFixed(2)} mSv/day`,
-  });
-
-  // 5 — unit consistency: daily rate × mission days = mission total (dimensional guard).
-  const total = rate * days;
-  out.push({
-    name: 'Unit consistency (mSv/day × days = mSv)',
-    pass: total >= 0 && Math.abs(rate * days - total) <= 1e-4 * Math.max(1, total),
-    detail: `${rate.toFixed(2)} mSv/day × ${days} d = ${total.toFixed(0)} mSv`,
-  });
-
-  return out;
-}
+// ---- automated self-checks ----------------------------------------------------
+// Moved to ./selfChecks.ts (2026-11) so the same function is unit-tested; see that file.
 
 // The validation panel is fed by computeValidationSummary() — the SAME single source
 // `npm run report` (generateReport.ts) uses. Nothing is computed inline, nothing hardcoded.
@@ -186,7 +129,7 @@ ctx.onmessage = (e: MessageEvent) => {
       ...shieldedSpectrum(layers, W, fragment),
     });
   } else if (msg.type === 'selfcheck') {
-    ctx.postMessage({ type: 'selfcheck', checks: runSelfChecks(W, msg.rate ?? 0, msg.days ?? 0) });
+    ctx.postMessage({ type: 'selfcheck', checks: runSelfChecks(W) });
   } else if (msg.type === 'validate') {
     ctx.postMessage({ type: 'validate', data: computeValidationSummary() });
   }

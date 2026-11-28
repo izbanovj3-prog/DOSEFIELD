@@ -6,7 +6,15 @@ The v0.1–v2.3 entries below were not tagged at the time; the SHA is given for 
 can be created retroactively and the mapping stays auditable. The only tags that exist are
 `paper1-v1.0.0` and `paper1-v1.0.1`.
 
-## [Unreleased] — branch `audit/physics-review` (2026-11)
+## [Unreleased]
+- Live self-checks: the two arithmetic identities (duration linearity, rate × days = total) are
+  replaced by real invariants (zero thickness = free space; stopping power within the 2.5 %
+  PSTAR tolerance); the checks moved to `src/ui/selfChecks.ts` and run in CI
+  (`test/selfChecks.test.ts`).
+- Site colophon: "Compared with NIST PSTAR … and NASA MSL/RAD measurements" (was "Validated
+  against").
+
+## [audit] — branch `audit/physics-review`, merged in PR #3 (2026-11-28)
 - Physics, documentation and test audit (`AUDIT.md`); no computed number changed.
 - Geometry described as a uniform spherical shell (was "1-D slab"); the METHODS worked example
   compares with the PSTAR electronic value 7.286 (+0.06 %), not the total 7.289.
