@@ -466,6 +466,24 @@ and shielding model with source-traceable constants* (version 1.0.1). Zenodo.
 author/affiliation line to the venue's own submission template — it may require a different
 format than the one above.
 
+<!-- DRAFT — wording to be confirmed/rewritten by the author before this is pushed public.
+     Keep it factual; do not claim anything about the process that the author cannot defend. -->
+## Tooling & AI-assistance disclosure
+
+Parts of this repository — code, tests, and documentation drafts — were written with the help of
+an AI coding assistant. What that covered, and what the author decided and verified independently,
+is recorded in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
+
+This disclosure does not change how the results should be read, because nothing here is trusted
+on the strength of the tool that typed it. Every physical constant carries a citation that
+predates the comparison it is used in; the NIST PSTAR reference tables for the five shielding
+materials were entered by hand from NIST's own output, and the two high-Z reference tables used
+only to document why lead and titanium are rejected were read back from the same NIST form
+(PSTAR publishes no bulk download either way); and every number reported on the site, in the
+report, and in this README is recomputed on each push by the CI suite — typecheck, 190 unit
+tests, a production build, and all five physics-validation phases.
+A number that cannot be reproduced by running the code does not belong in this repository.
+
 ## License
 
 The code is released under the **MIT License** — see [`LICENSE`](LICENSE). This applies to
