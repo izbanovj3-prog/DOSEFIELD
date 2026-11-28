@@ -407,7 +407,7 @@ Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm
 
 ```
 npm run typecheck   → 0 errors
-npm test            → 190/190 pass (9 files)
+npm test            → 190/190 pass (9 files) at the numeric freeze; 221/221 (12 files) after the 2026-11 audit
 npm run build       → clean
 npm run validate:phase1..5 → phases 1, 3, 4, 5 GATE PASS; phase 2 report-only (no gate)
 npm run report      → regenerates byte-identical output (no drift)
@@ -535,7 +535,7 @@ Methods page renders at the end of the page.
 ```
 npm ci
 npm run typecheck
-npm test                    # 190 tests, incl. the PSTAR data-driven suite
+npm test                    # 221 tests (190 at the numeric freeze), incl. the PSTAR data-driven suite
 npm run validate:phase1     # NIST PSTAR stopping power + CSDA range
 npm run validate:phase2     # GCR spectrum → dose → LET → Q(L)
 npm run validate:phase3     # shielding transport + material ranking

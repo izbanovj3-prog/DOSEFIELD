@@ -15,15 +15,16 @@ authors:
 affiliations:
   - name: RFMSH, Almaty, Kazakhstan
     index: 1
-date: 29 July 2026
+date: 28 November 2026
 bibliography: paper.bib
 ---
 
 # Summary
 
 `DOSEFIELD` computes the ionizing radiation dose received behind a shield in deep space.
-It takes a parametric galactic cosmic ray (GCR) spectrum, transports it through one or more
-material slabs in the continuous-slowing-down approximation (CSDA), and returns absorbed dose
+It takes a parametric galactic cosmic ray (GCR) spectrum, transports it through a shield of
+the same areal density in every direction (a uniform spherical shell, one or more material
+layers), straight-ahead along each ray in the continuous-slowing-down approximation (CSDA), and returns absorbed dose
 and ICRP-60 dose-equivalent in water, together with the mean quality factor and the per-species
 breakdown. The physics core is a small TypeScript library: Bethe–Bloch electronic stopping power
 with the Sternheimer density effect [@pdg2024; @sternheimer1984], CSDA range by numerical
@@ -62,19 +63,20 @@ live interface. Extending the material set requires adding one data file: the st
 test is data-driven and generates its own pass/fail cases for any new material.
 
 Scope is bounded on purpose. `DOSEFIELD` transports primary ions and, optionally, their
-projectile fragments; it does not produce secondary neutrons or target fragments, and it is not
+projectile fragments; it does not produce secondary charged particles, target fragments or neutrons, and it is not
 a reimplementation of a full transport code. That boundary is stated in the README, in
 `METHODS.md`, and in the interface itself.
 
 # Validation
 
-Correctness is enforced by 111 automated tests run in continuous integration, including a
+Correctness is enforced by 190 automated tests (archived version `paper1-v1.0.1`) run in continuous integration, including a
 data-driven comparison against NIST PSTAR proton stopping-power tables [@pstar]: the maximum
 deviation is 1.55 % above 10 MeV across five low-Z materials, and 4.03 % including the 1–10 MeV
 region where the omitted shell correction dominates. Against the MSL/RAD Mars-cruise
 measurement [@zeitlin2013; @guo2015], evaluated at conditions set independently of the
-measurement, the model returns 0.67× the measured absorbed dose, 0.84× the measured
-dose-equivalent, and 1.25× the measured mean quality factor. The absorbed-dose shortfall is the
+measurement (solar modulation W = 47.50 derived from the Oulu neutron-monitor record, SEP days
+excluded; 16 g/cm² aluminium), the model returns 0.58× the measured absorbed dose, 0.75× the
+measured dose-equivalent, and 1.31× the measured mean quality factor. The absorbed-dose shortfall is the
 expected consequence of the omitted secondary production and is reported, not corrected; the
 test suite asserts its *direction*, so any change that closed the gap by tuning would fail CI.
 

@@ -3,7 +3,17 @@
 Internal working document. Not part of the JOSS submission.
 
 Assessed 29 July 2026 against the JOSS pre-review screening criteria
-(<https://joss.readthedocs.io/en/latest/submitting.html>).
+(<https://joss.readthedocs.io/en/latest/submitting.html>). The tables below keep the July
+assessment; the status update that follows records what has changed since.
+
+**Status update, 28 November 2026.**
+- Tagged releases now exist: `paper1-v1.0.0` (2026-10-14) and `paper1-v1.0.1` (2026-10-17,
+  archived on Zenodo, doi:10.5281/zenodo.23433384). The retroactive v0.1–v2.3 tags from
+  `CHANGELOG.md` were not created.
+- The SSRN preprint is posted (doi:10.2139/ssrn.7202101) and linked from `README.md`.
+- `CITATION.cff` has no ORCID field any more; the ORCID placeholder remains only in `paper/paper.md`.
+- Tests: 190 in 9 files at `paper1-v1.0.1`; 221 in 12 files on the `audit/physics-review` branch.
+- Commit history: 107 commits up to 2026-11-28, spread over June–November.
 
 **Verdict: not submittable yet. Earliest eligible date is 17 December 2026**, six months after
 the first public commit (`bc3326c`, 2026-06-17). Submitting before then is an automatic desk
@@ -22,7 +32,7 @@ rejection, not a judgement call.
 
 - **AI usage disclosure** — drafted in `paper/paper.md`. Must stay accurate; update it if the
   tooling changes. Incomplete disclosure is treated by JOSS as an ethics breach.
-- **ORCID** — `paper/paper.md` and `CITATION.cff` carry placeholders. Register free at
+- **ORCID** — `paper/paper.md` carries a placeholder (`CITATION.cff` no longer has an ORCID field). Register free at
   <https://orcid.org> and replace both.
 - **Packaging to community standards** — `package.json` is `"private": true` with no `main`,
   `types`, or `exports` field, so the physics core cannot be installed and used as a library.
@@ -30,7 +40,7 @@ rejection, not a judgement call.
   and document library usage.
 - **Web-application scope** — JOSS treats browser tools as in-scope only if they expose a core
   library or show rigour in domain modelling and testing. DOSEFIELD satisfies both
-  (`src/physics` + `src/dose` are framework-free; 111 tests in CI). This is argued explicitly in
+  (`src/physics` + `src/dose` are framework-free; 190 tests in CI at `paper1-v1.0.1`). This is argued explicitly in
   the paper's *Design and implementation* section; keep that separation intact.
 - **Related-publication disclosure** — the SSRN preprint must be declared at submission.
 

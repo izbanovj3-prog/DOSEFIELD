@@ -17,7 +17,7 @@ produced the improvement. "It matches better now" is not an explanation.
 
 Corollaries:
 
-- The absorbed-dose gap versus MSL/RAD (0.67×) is a documented scope limit, not a bug. Pull
+- The absorbed-dose gap versus MSL/RAD (0.58× at W = 47.50) is a documented scope limit, not a bug. Pull
   requests that close it with a correction factor will be declined. Closing it legitimately
   requires secondary-particle transport, which is out of scope (see `README.md`, Limitations).
 - Every approximation must be labelled — in the code, in the generated report, and in the user
@@ -39,7 +39,7 @@ Corollaries:
 ## Development setup
 
 ```bash
-npm install
+npm ci
 npm run typecheck        # tsc, both configs
 npm test                 # vitest, full suite
 npm run validate:phase1  # ... through validate:phase5, headless PASS/FAIL gates
@@ -57,9 +57,10 @@ Materials must be validated against NIST PSTAR before they ship.
 3. Add the material's ⟨Z/A⟩, mean excitation energy, density and Sternheimer parameters to
    `src/physics/materials.ts`, citing the source for each.
 4. Run `npm test`. The data-driven suite will report the deviation.
-5. **High-Z materials will fail.** This engine omits shell corrections, so it is tens of percent
-   off for elements like lead and titanium. Only low-Z materials qualify, and a material that
-   does not pass is not shipped.
+5. **High-Z materials will fail.** This engine omits shell corrections, so the error grows with
+   Z: above 10 MeV it is 6.19 % for lead and 2.50 % for titanium against a 2.5 % gate (1.55 % for
+   aluminium; recomputed by `test/highZRejection.test.ts`). Only low-Z materials qualify, and a
+   material that does not pass is not shipped.
 
 ## Reporting bugs
 
