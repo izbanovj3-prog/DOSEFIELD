@@ -123,11 +123,12 @@ rejected — wT builds effective dose from organ doses, not the other way around
 Concrete things, all monitored: stopping power drifting outside the few-percent PSTAR
 envelope (CI fails); the material ranking H₂<CH₄<PE<water<Al breaking at any tested areal
 density (test #3b fails); dose-equivalent landing outside ~2× of MSL/RAD at the independently
-set cruise parameters; the three physics self-checks in the app (thick-shield reduction,
-W-monotonicity, material ordering) going red. Any of these is a real falsification, not a
-tolerance to loosen — the integrity rules forbid widening a test to hide a failure. Be ready
-for this: the other two of the five live self-checks (duration linearity, unit consistency) are
-arithmetic sanity checks that cannot fail, so do not count them as falsification tests.
+set cruise parameters; any of the five self-checks in the app going red (thick-shield
+reduction, W-monotonicity, zero thickness = free space, H₂ < PE < Al, stopping power within the
+PSTAR tolerance — the same function also runs in CI). Any of these is a real falsification, not a
+tolerance to loosen — the integrity rules forbid widening a test to hide a failure. If asked:
+until November 2026 two of the five were arithmetic identities that could not fail; they were
+replaced by the zero-thickness and PSTAR checks.
 
 **Q: What is the actual contribution here?**
 
