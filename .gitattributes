@@ -1,2 +1,7 @@
 # Raw NIST exports are archived byte-exact so their SHA-256 checksums stay valid on every checkout.
 data/nist/** -text
+# Pre-registrations, evidence and model data are compared byte-for-byte (prereg:check, dataSha256 in run
+# manifests): keep them LF on every checkout, including Windows with core.autocrlf=true.
+prereg/** -text
+evidence/** -text
+data/** -text

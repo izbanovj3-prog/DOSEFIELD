@@ -195,7 +195,7 @@ Sans Mono. Генератор печатает, какие семейства р
 | `05_repeatability` | `scripts/repeatability.ts` | — | `reproduceNonProvenanceDiffs` (0), `medianH_seed_<seed>` ×3, `halfWidth68H_seed_<seed>` ×3, `medianH_relSpreadPct`, `halfWidth_spreadPP`, `quantile_p16_relChangePct_2000to4000`, `quantile_p84_relChangePct_2000to4000`, `grid_H_pd100_vs_finest_pct` |
 | `06_deficit_budget` | `scripts/deficit_budget.ts` | `deficitBudget.ts`: `buildDeficitBudget(inputs)` — чистая функция от уже посчитанных чисел | `model`, `neutronMeasured`, `neutronExtrapolated`, `mcP95Increment`, `geometryIncrement`, `explained`, `residual`, `measured`, `deficit`, `residualShareOfDeficit`, `residualHolds` (bool, остаток > 50 % дефицита) |
 | `07_perf_bench` | `scripts/perf_bench.ts` | — | `point_median_ms`, `point_iqr_ms`, `curve_median_ms`, `curve_iqr_ms`, `mcSample_median_ms`, `mcSample_iqr_ms`, `repeats`, `cpu`, `curveUnder1s` (bool) |
-| `08_second_measurement` (П3) | `scripts/validate_benchmark.ts` | `benchmarks/index.ts`: `loadBenchmark(id, repoRoot?)` → `Benchmark \| null`, `validateBenchmarkRecord(x)` → ошибки, `evaluateBenchmark(b)` | пока данных нет — папки `evidence/daryn/08_*` нет; П3 = `no-data` |
+| `08_second_measurement` (П3) | `scripts/validate_benchmark.ts` | `benchmarks/index.ts`: `loadBenchmark(id, repoRoot?)` → `Promise<Benchmark \| Benchmark[] \| null>` (async: динамический импорт записи), `validateBenchmarkRecord(x)` → ошибки, `evaluateBenchmark(b)` | пока данных нет — папки `evidence/daryn/08_*` нет; П3 = `no-data` |
 
 Числа `06_deficit_budget` берутся из `03_mc_deficit/results.json` (p95 D, max D по семейству) и
 `paper1_results_0130722.json` (модель, нейтроны Köhler 2015), а не пересчитываются.

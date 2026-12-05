@@ -49,7 +49,7 @@
 
 Общие правила для всех: генератор mulberry32 (как в `monteCarlo.ts`), seed записан в пререге;
 распределения входов — строго из `evidence/uq_mc/ASSUMPTIONS.md`, если не сказано иное; режим
-«первичные»; после коммита файл не меняется (поправки — отдельным `NN_*.addendum.md`, с причиной).
+«первичные»; после коммита файл не меняется (поправки — отдельным `NN_<name>.addendum-<k>.md`, с причиной; см. ARCHITECTURE §3).
 
 | файл | анализ | что фиксируется | прогноз / критерий опровержения |
 |---|---|---|---|
@@ -76,8 +76,8 @@
   закоммиченных `results.json`; `--quick` пересчитывает П1/П2 на малых N как дымовой тест для CI
   (вердикт помечается «quick, не официальный»).
 - `src/validation/pstarStats.ts`, `src/validation/sobol.ts`; скрипты `ranking_robustness.ts`,
-  `deficit_budget.ts`, `repeatability.ts`, `perf_bench.ts` (П2 считает `ranking_robustness`/отдельный
-  вход — уточнит архитектор).
+  `deficit_budget.ts`, `repeatability.ts`, `perf_bench.ts`, `mc_deficit.ts` (П2 — отдельный анализ `03_mc_deficit`,
+  см. ARCHITECTURE §6).
 - Каркас 08: `data/benchmarks/TEMPLATE.ts`, `npm run validate:benchmark -- --id=<id>` («нет данных»,
   код 0), `scripts/w_from_monitor.ts` (W по любой записи CSV; калибровка другого монитора на Оулу
   линейной регрессией с исключением целевого окна, с ДИ; тест на синтетике сейчас, тест 47,50/49,88 —
