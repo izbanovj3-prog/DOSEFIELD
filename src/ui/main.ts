@@ -1287,6 +1287,10 @@ function syncURL(push = false): void {
   else history.replaceState(null, '', url);
 }
 
+/** Own-property lookup for URL-provided keys: `?mat1=constructor` must not reach Object.prototype. */
+const lookup = <T>(table: Record<string, T>, key: string | null): T | undefined =>
+  key !== null && Object.hasOwn(table, key) ? table[key] : undefined;
+
 /** snap a URL-provided areal density onto the slider grid (0.5 g/cm² steps, 0–40) */
 const snapDen = (v: number): number => Math.min(40, Math.max(0, Math.round(v * 2) / 2));
 
@@ -1297,11 +1301,11 @@ function applyURLParams(): void {
   if (!known.some((k) => q.has(k))) return;
   applyingPreset = true;
   // a named preset seeds the whole config; explicit params below override individual fields
-  const presetKey = CODE_PRESET[q.get('preset') ?? ''] ?? 'custom';
+  const presetKey = lookup(CODE_PRESET, q.get('preset')) ?? 'custom';
   loadPresetFields(presetKey);
-  const m1 = CODE_MAT[q.get('mat1') ?? ''];
+  const m1 = lookup(CODE_MAT, q.get('mat1'));
   if (m1) state.material = m1;
-  const m2 = CODE_MAT[q.get('mat2') ?? ''];
+  const m2 = lookup(CODE_MAT, q.get('mat2'));
   if (m2) state.layer2.material = m2;
   const den1 = parseFloat(q.get('den1') ?? '');
   if (Number.isFinite(den1)) state.thickness = snapDen(den1);
