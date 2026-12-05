@@ -7,6 +7,9 @@
  * W: from data/monitors/OULU_*.csv over the window (summary.wSource = 'monitor'); --W only with a
  * --w-source text, recorded as wSource = 'manual', wManual = true and flagged in the verdict.
  * SEP days: from the record's `sepDays`; --sep-days only when the record has none (flagged).
+ * Either deviation from prereg/08 gives no official П3 verdict (npm run hypotheses) unless an
+ * addendum prereg/08_second_measurement.addendum-<k>.md was committed before the results.
+ * manifest.inputs records everything computeP3 needs to re-run this evaluation and compare.
  *
  * Without data/benchmarks/<id>.ts: prints «нет данных: … не найден», exit 0.
  * With it: schema check (exit 1 on errors), model under the prereg/08 rules, ratios. The result is
@@ -119,7 +122,8 @@ if (!ev.checkedByAuthor) {
 // summary.quick = false and the keys computeP3 (src/validation/hypotheses.ts) checks and recomputes
 const summary = p3Summary(ev);
 
-const run = startRun(ANALYSIS_ID, { benchmark: rel, records, ...opts, wSource: ev.wSource ?? null }, { command: `npx tsx scripts/validate_benchmark.ts ${process.argv.slice(2).join(' ')}`.trim() });
+// inputs: everything computeP3 needs to re-run evaluateBenchmark (records, W if by hand, SEP days, grid)
+const run = startRun(ANALYSIS_ID, { benchmark: rel, records, ...opts, perDecade: opts.perDecade ?? 100, wSource: ev.wSource ?? null }, { command: `npx tsx scripts/validate_benchmark.ts ${process.argv.slice(2).join(' ')}`.trim() });
 const tables = ev.sensitivity ? { sensitivity: ev.sensitivity.map((s) => ({ ...s })) } : undefined;
 const result = finishRun(run, { id: ANALYSIS_ID, preregCommit: preregCommitOf(ANALYSIS_ID), summary, ...(tables ? { tables } : {}) });
 if (result.manifest.dirty) {

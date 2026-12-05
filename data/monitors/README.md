@@ -60,3 +60,7 @@ npx tsx scripts/w_from_monitor.ts --check-rad
   npx tsx scripts/w_from_monitor.ts --calibrate data/monitors/<МОНИТОР>_<…>.csv \
     --oulu data/monitors/OULU_<…>.csv --start <начало UTC> --end <конец UTC>
   ```
+
+  W по другому монитору передаётся в `validate:benchmark` через `--W` и `--w-source`. Это отступление
+  от prereg/08 (там W по записи Оулу): официальный вердикт П3 появится, только если до расчёта
+  закоммичен аддендум `prereg/08_second_measurement.addendum-<k>.md` с причиной.

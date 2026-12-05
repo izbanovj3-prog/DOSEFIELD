@@ -28,7 +28,8 @@ import { preregCommitOf, ru, validateAnalysisResult } from './experimentLog.js';
 import { checkPreregistrations } from './preregistration.js';
 import { minPreserved, p1HoldsFrom, RANKING_PREREG, runRankingRobustness } from './rankingRobustness.js';
 import { p2HoldsFrom, runMcDeficit } from './mcDeficit.js';
-import { P3_D_RATIO_RANGE } from './benchmarks/index.js';
+import { evaluateBenchmark, P3_D_RATIO_RANGE, p3Summary, type Benchmark, type EvaluateOptions } from './benchmarks/index.js';
+import type { DayRange } from './monitorW.js';
 
 export type Verdict = 'confirmed' | 'falsified' | 'no-data';
 export interface HypothesisOutcome {
@@ -340,6 +341,23 @@ function computeP3(ctx: HypothesisContext): HypothesisOutcome {
       (ratioOff.length ? `, ${ratioOff.join('; ')}` : '') +
       `, а по сохранённым отношениям D ${rD}, ⟨Q⟩ ${rQ === null ? 'нет' : rQ} → p3Holds = ${holds}, qChecked = ${rQ !== null}`);
   }
+
+  // prereg/08: W comes from the Oulu record over the measurement window and the SEP days are those the
+  // source names. A W given by hand (e.g. a non-Oulu monitor calibrated on Oulu) or SEP days given by
+  // a flag deviate from that rule: they give a verdict only under an addendum to prereg/08 committed
+  // before the results (checkPreregistrations: ok and not post hoc).
+  const deviations: string[] = [];
+  if (s.wSource === 'manual' || s.wManual === true) deviations.push('W задан вручную, а не по записи монитора Оулу за окно');
+  if (s.sepDaysSource === 'cli') deviations.push('дни SEP заданы флагом, а не в записи измерения');
+  if (deviations.length && !addendumAllows(ctx, '08_second_measurement')) {
+    return noData(`${RESULTS.P3}: ${deviations.join('; ')} — по prereg/08 так можно только с аддендумом ` +
+      'prereg/08_second_measurement.addendum-<k>.md, закоммиченным до результатов');
+  }
+
+  // The stored numbers are recomputed from the inputs of the run (manifest.inputs: the measurement
+  // records, W if given by hand, SEP days, energy grid) and must equal what evaluateBenchmark gives now.
+  const re = recomputeP3(ctx, o.json);
+  if ('reason' in re) return noData(re.reason);
   const details = pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioD', 'ratioQ', 'ratioH', 'qChecked', 'p3Holds', 'wSource', 'wManual', 'sepDaysSource']);
   if (qFromHD && rQ !== null) details.recomputedRatioQ_fromHOverD = rQ;
   const parts: string[] = [`D_модель/D_изм = ${ru(rD, 2)}`];
@@ -348,6 +366,53 @@ function computeP3(ctx: HypothesisContext): HypothesisOutcome {
   if (s.wManual === true || s.wSource === 'manual') parts.push('W задан вручную, не по записи монитора');
   if (s.sepDaysSource === 'cli') parts.push('дни SEP заданы флагом, а не в записи измерения');
   return { verdict: holds ? 'confirmed' : 'falsified', value: parts.join('; '), details };
+}
+
+/** An addendum to `baseId` exists, passes the check and was committed before the results. */
+function addendumAllows(ctx: HypothesisContext, baseId: string): boolean {
+  return checkPreregistrations(ctx.repoRoot).addenda.some((a) => a.baseId === baseId && a.ok && !a.posthoc);
+}
+
+/** summary keys of an 08 result that may be absent (only when the source gives no ⟨Q⟩ / H) */
+const P3_OPTIONAL_KEYS = ['measuredQ', 'ratioQ', 'ratioH'] as const;
+
+/**
+ * Re-run evaluateBenchmark on the run's recorded inputs and compare with the stored summary: numbers
+ * to 1e-9 (relative), everything else exactly; a key present on one side only is a mismatch.
+ */
+function recomputeP3(ctx: HypothesisContext, json: Json): { ok: true } | { reason: string } {
+  const inputs = ((json.manifest as Json | undefined)?.inputs ?? {}) as Json;
+  const records = inputs.records;
+  if (!Array.isArray(records) || records.length === 0) {
+    return { reason: `${RESULTS.P3}: в manifest.inputs нет записей измерения (records) — результат не пересчитать` };
+  }
+  const opts: EvaluateOptions = { repoRoot: ctx.repoRoot, perDecade: typeof inputs.perDecade === 'number' ? inputs.perDecade : 100 };
+  if (inputs.W !== undefined && inputs.W !== null) {
+    opts.W = Number(inputs.W);
+    opts.wSource = typeof inputs.wSource === 'string' ? inputs.wSource : '';
+  }
+  if (Array.isArray(inputs.sepDays)) opts.sepDays = inputs.sepDays as DayRange[];
+  let fresh: Record<string, unknown>;
+  try {
+    const ev = evaluateBenchmark(records as Benchmark[], opts);
+    if (ev.status !== 'ok') return { reason: `inconsistent: ${RESULTS.P3} не пересчитывается по manifest.inputs: ${ev.reasons[0] ?? ev.verdictText}` };
+    if (!ev.checkedByAuthor) return { reason: `${RESULTS.P3}: записи измерения в manifest.inputs не сверены автором (status ≠ checked-by-author)` };
+    fresh = p3Summary(ev);
+  } catch (e) {
+    return { reason: `inconsistent: ${RESULTS.P3} не пересчитывается по manifest.inputs: ${(e as Error).message}` };
+  }
+  const stored = json.summary as Record<string, unknown>;
+  const off: string[] = [];
+  for (const k of new Set([...Object.keys(fresh), ...P3_OPTIONAL_KEYS])) {
+    const a = stored[k];
+    const b = fresh[k];
+    const same = typeof a === 'number' && typeof b === 'number'
+      ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b))
+      : a === b;
+    if (!same) off.push(`${k}: записано ${String(a)}, пересчёт ${String(b)}`);
+  }
+  if (off.length) return { reason: `inconsistent: ${RESULTS.P3} не совпадает с пересчётом по manifest.inputs (${off.slice(0, 3).join('; ')}${off.length > 3 ? '; …' : ''})` };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------------------------

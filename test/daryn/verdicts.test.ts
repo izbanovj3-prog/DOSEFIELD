@@ -4,7 +4,11 @@
  *     is 'no-data' unless the file is a non-quick run with exactly the pre-registered settings and its
  *     stored boolean agrees with its numbers. Exercised on a throw-away repo with committed
  *     pre-registrations and synthetic result files in the working tree (`source: 'worktree'`).
- *   - P3 through evaluateBenchmark on synthetic records (manual W, so no monitor file is needed).
+ *   - P3 through evaluateBenchmark on synthetic records (manual W, so no monitor file is needed). A
+ *     manual W gives an official verdict only under an addendum to prereg/08 committed before the
+ *     results, so the shared temp repo commits one; separate temp repos cover the cases without it
+ *     and the monitor path (synthetic Oulu record). The stored summary must equal a re-run of
+ *     evaluateBenchmark on manifest.inputs.
  *   - Direct unit tests of minPreserved / p1HoldsFrom / p2HoldsFrom / ishigamiGate.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -18,6 +22,9 @@ import { ishigamiGate } from '../../src/validation/sobol.js';
 import { evaluateBenchmark, p3Summary, type Benchmark } from '../../src/validation/benchmarks/index.js';
 import { computeShieldedDose } from '../../src/dose/shieldedDose.js';
 import { cleanupTempDirs, TempRepo } from './tempRepo.js';
+
+/** Addendum to prereg/08 allowing a manual W (committed before any 08 result in the temp repos). */
+const ADDENDUM_08 = { 'prereg/08_second_measurement.addendum-1.md': '# 08, addendum 1\nW by a monitor calibrated on Oulu (test repository).\n' };
 
 afterAll(cleanupTempDirs);
 
@@ -34,6 +41,7 @@ let preregCommit = '';
 beforeAll(() => {
   repo = new TempRepo();
   preregCommit = repo.commit({ 'prereg/02_ranking_robustness.md': '# 02\n', 'prereg/03_mc_deficit.md': '# 03\n', 'prereg/08_second_measurement.md': '# 08\n' }, 'preregs');
+  repo.commit(ADDENDUM_08, 'addendum 08');
 });
 
 const hyp = (id: 'P1' | 'P2' | 'P3') => HYPOTHESES.find((h) => h.id === id)!;
@@ -232,7 +240,7 @@ const T = 16;
 const PER_DECADE = 50;
 const model = (() => {
   const m = computeShieldedDose('aluminum', T, W, PER_DECADE);
-  return { D: m.absorbedDose_mGy_day, Q: m.meanQ };
+  return { D: m.absorbedDose_mGy_day, H: m.doseEquivalent_mSv_day, Q: m.meanQ };
 })();
 
 /** Neighbouring doubles of x (k ulps away). */
@@ -252,7 +260,7 @@ function measuredFor(modelValue: number, ratio: number): number {
   throw new Error(`no double gives the ratio ${ratio} exactly`);
 }
 
-function record(quantity: 'D' | 'Q', value: number, extra: Partial<Benchmark> = {}): Benchmark {
+function record(quantity: 'D' | 'H' | 'Q', value: number, extra: Partial<Benchmark> = {}): Benchmark {
   return {
     id: 'synthetic_p3',
     mission: 'Synthetic',
@@ -261,7 +269,7 @@ function record(quantity: 'D' | 'Q', value: number, extra: Partial<Benchmark> = 
     quantity,
     value,
     sigma: 0,
-    units: quantity === 'D' ? 'мГр/сут' : '',
+    units: quantity === 'D' ? 'мГр/сут' : quantity === 'H' ? 'мЗв/сут' : '',
     medium: 'water',
     shielding: { description: 'synthetic', arealDensity_gcm2: T, material: 'aluminum' },
     source: { citation: 'synthetic', doi: '10.0000/synthetic', page: '1', tableOrFigure: 'Table 1', extraction: 'table' },
@@ -344,12 +352,13 @@ const P3_FILE = 'evidence/daryn/08_second_measurement/results.json';
  * An 08 result file as scripts/validate_benchmark.ts writes it: a schema-valid manifest (taken from
  * the 02 template: clean tree, data hashes) and the summary p3Summary() builds from evaluateBenchmark.
  */
-function p3Result(dRatio: number, qRatio: number | null): Json {
+function p3Result(dRatio: number, qRatio: number | null, records: Benchmark[] = measurement(dRatio, qRatio), opts: Json = manual): Json {
   const r = base02();
-  const ev = evaluateBenchmark(measurement(dRatio, qRatio), manual);
+  const ev = evaluateBenchmark(records, opts);
   delete r.tables;
   delete r.manifest.seed;
-  r.manifest.inputs = { benchmark: 'data/benchmarks/synthetic_p3.ts' };
+  // as scripts/validate_benchmark.ts records them: what computeP3 needs to re-run evaluateBenchmark
+  r.manifest.inputs = JSON.parse(JSON.stringify({ benchmark: 'data/benchmarks/synthetic_p3.ts', records, ...opts, wSource: ev.wSource ?? null }));
   r.manifest.command = 'npx tsx scripts/validate_benchmark.ts --id=synthetic_p3';
   return { ...r, id: '08_second_measurement', summary: p3Summary(ev) };
 }
@@ -454,22 +463,67 @@ describe('P3 verdict from a result file (same gate as P1/P2, verdict recomputed 
     expect(o.value.startsWith('inconsistent:')).toBe(true);
   });
 
-  it('no ratioQ but ratioH given → ⟨Q⟩_meas = H/D: ⟨Q⟩ ratio = ratioH / ratioD decides (prereg/08)', () => {
-    const make = (ratioH: number, p3Holds: boolean): Json => {
-      const r = p3Result(0.6, null);
-      r.summary.ratioH = ratioH;
-      r.summary.qChecked = true;
-      r.summary.p3Holds = p3Holds;
-      return r;
-    };
-    const ok = verdictOf('P3', P3_FILE, make(0.72, true)); // ⟨Q⟩ ratio 1.2
+  it('H given instead of ⟨Q⟩ → ⟨Q⟩_meas = H/D: the ⟨Q⟩ ratio decides (prereg/08), as evaluateBenchmark computes it', () => {
+    // H ratio h with D ratio 0.6 → ⟨Q⟩ ratio = h / 0.6
+    const withH = (h: number): Benchmark[] => [record('D', measuredFor(model.D, 0.6)), record('H', measuredFor(model.H, h))];
+    const ok = verdictOf('P3', P3_FILE, p3Result(0.6, null, withH(0.72))); // ⟨Q⟩ ratio 1.2
     expect(ok.verdict).toBe('confirmed');
-    expect(ok.value).toContain('как H/D');
-    expect(ok.details.recomputedRatioQ_fromHOverD).toBeCloseTo(1.2, 12);
-    expect(verdictOf('P3', P3_FILE, make(0.54, false)).verdict).toBe('falsified'); // ⟨Q⟩ ratio 0.9
-    const bad = verdictOf('P3', P3_FILE, make(0.54, true));
+    expect(ok.details.ratioQ).toBeCloseTo(1.2, 12);
+    expect(verdictOf('P3', P3_FILE, p3Result(0.6, null, withH(0.54))).verdict).toBe('falsified'); // ⟨Q⟩ ratio 0.9
+    // a hand-made file with ratioH but no ratioQ (the writer never produces it) does not match the re-run
+    const r = p3Result(0.6, null);
+    r.summary.ratioH = 0.72;
+    r.summary.qChecked = true;
+    const bad = verdictOf('P3', P3_FILE, r);
     expect(bad.verdict).toBe('no-data');
     expect(bad.value.startsWith('inconsistent:')).toBe(true);
+  });
+
+  // Critic round 3, M2: the stored numbers are re-derived from manifest.inputs, not only re-thresholded.
+  it('measuredD edited (ratios, modelD and p3Holds made consistent with it; records unchanged) → inconsistent', () => {
+    const r = p3Result(0.4, 1.2); // honest: D ratio 0.4 → falsified
+    expect(verdictOf('P3', P3_FILE, r).verdict).toBe('falsified');
+    r.summary.measuredD = r.summary.modelD / 0.6;
+    r.summary.ratioD = r.summary.modelD / r.summary.measuredD;
+    r.summary.p3Holds = true;
+    const o = verdictOf('P3', P3_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value.startsWith('inconsistent:')).toBe(true);
+    expect(o.value).toContain('measuredD');
+  });
+
+  for (const k of ['modelD', 'measuredD', 'modelQ', 'measuredQ'] as const) {
+    it(`summary.${k} missing → inconsistent (the ratio check can no longer be skipped)`, () => {
+      const r = p3Result(0.6, 1.2);
+      delete r.summary[k];
+      const o = verdictOf('P3', P3_FILE, r);
+      expect(o.verdict).toBe('no-data');
+      expect(o.value).toContain(k);
+    });
+  }
+
+  it('no measurement records in manifest.inputs → no-data (nothing to re-run)', () => {
+    const r = p3Result(0.6, 1.2);
+    delete r.manifest.inputs.records;
+    const o = verdictOf('P3', P3_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('records');
+  });
+
+  it('draft records in manifest.inputs → no-data', () => {
+    const r = p3Result(0.6, 1.2);
+    for (const rec of r.manifest.inputs.records) rec.status = 'draft';
+    const o = verdictOf('P3', P3_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('не сверены автором');
+  });
+
+  it('a different energy grid in the inputs than the one the summary was computed with → inconsistent', () => {
+    const r = p3Result(0.6, 1.2);
+    r.manifest.inputs.perDecade = 100;
+    const o = verdictOf('P3', P3_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value.startsWith('inconsistent:')).toBe(true);
   });
 });
 
@@ -477,6 +531,7 @@ describe('P3 from a COMMITTED quick file (official source: HEAD)', () => {
   it('the critic\'s file committed after the prereg → no-data, never confirmed', () => {
     const r2 = new TempRepo();
     const pc = r2.commit({ 'prereg/08_second_measurement.md': '# 08\n' }, 'prereg');
+    r2.commit(ADDENDUM_08, 'addendum 08 (manual W allowed), before any result');
     const code = r2.commit({ 'src/a.ts': 'export {};\n' }, 'code');
     const bad = { ...criticP3(), preregCommit: pc, manifest: { ...criticP3().manifest, gitSha: code } };
     r2.commit({ [P3_FILE]: JSON.stringify(bad, null, 1) + '\n' }, 'results');
@@ -494,6 +549,77 @@ describe('P3 from a COMMITTED quick file (official source: HEAD)', () => {
     full.manifest = { ...full.manifest, gitSha: code };
     r2.commit({ [P3_FILE]: JSON.stringify(full, null, 1) + '\n' }, 'results 3');
     expect(hyp('P3').compute({ repoRoot: r2.dir, quick: false }).verdict).toBe('confirmed');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Critic round 3, M1: prereg/08 takes W from the Oulu record and SEP days from the source
+
+describe('P3: manual W or SEP days by flag need an addendum committed before the results', () => {
+  /** a temp repo with prereg/08 (and the addendum if `addendum` = 'before'), one committed 08 result */
+  function repoWith(addendum: 'none' | 'before' | 'after', result: (pc: string) => Json): TempRepo {
+    const r = new TempRepo();
+    const pc = r.commit({ 'prereg/08_second_measurement.md': '# 08\n' }, 'prereg');
+    if (addendum === 'before') r.commit(ADDENDUM_08, 'addendum');
+    const code = r.commit({ 'src/a.ts': 'export {};\n' }, 'code');
+    const j = result(pc);
+    j.manifest = { ...j.manifest, gitSha: code };
+    r.commit({ [P3_FILE]: JSON.stringify(j, null, 1) + '\n' }, 'results');
+    if (addendum === 'after') r.commit(ADDENDUM_08, 'addendum after the results');
+    return r;
+  }
+  const manualResult = (pc: string): Json => ({ ...p3Result(0.6, 1.2), preregCommit: pc });
+
+  it('manual W, no addendum → no-data naming the addendum (was: a full verdict with a note)', () => {
+    const o = hyp('P3').compute({ repoRoot: repoWith('none', manualResult).dir, quick: false });
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('W задан вручную');
+    expect(o.value).toContain('аддендум');
+  });
+
+  it('manual W, addendum committed after the results (post hoc) → no-data', () => {
+    const o = hyp('P3').compute({ repoRoot: repoWith('after', manualResult).dir, quick: false });
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('аддендум');
+  });
+
+  it('manual W, addendum committed before the results → verdict (and the note stays)', () => {
+    const o = hyp('P3').compute({ repoRoot: repoWith('before', manualResult).dir, quick: false });
+    expect(o.verdict).toBe('confirmed');
+    expect(o.value).toContain('W задан вручную');
+  });
+
+  it('SEP days given by the flag, no addendum → no-data', () => {
+    const sepResult = (pc: string): Json => ({ ...p3Result(0.6, 1.2, measurement(0.6, 1.2), { ...manual, sepDays: [['2020-01-10', '2020-01-10']] }), preregCommit: pc });
+    const o = hyp('P3').compute({ repoRoot: repoWith('none', sepResult).dir, quick: false });
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('дни SEP заданы флагом');
+  });
+
+  it('W from a (synthetic) Oulu record over the window, no addendum → verdict as evaluateBenchmark gives it', () => {
+    // hourly constant count rate over the measurement window of the synthetic records
+    const rows = ['Timestamp,CorrectedCountRate[cts/min]'];
+    for (let t = Date.parse('2020-01-01T00:00:00Z'); t < Date.parse('2020-02-01T00:00:00Z'); t += 3600_000) {
+      rows.push(`${new Date(t).toISOString().slice(0, 19).replace('T', ' ')},6500`);
+    }
+    const r = new TempRepo();
+    const pc = r.commit({ 'prereg/08_second_measurement.md': '# 08\n' }, 'prereg');
+    const code = r.commit({ 'data/monitors/OULU_2020-01-01_2020-02-01.csv': rows.join('\n') + '\n' }, 'monitor record');
+    const noW = { perDecade: PER_DECADE, repoRoot: r.dir };
+    // the model at the monitor's W, then a D record at ratio 0.6 to it
+    const probe = evaluateBenchmark([record('D', 1)], noW);
+    expect(probe.wKind).toBe('monitor');
+    const recs = [record('D', measuredFor(probe.model!.D, 0.6)), record('Q', measuredFor(probe.model!.Q, 1.2))];
+    const ev = evaluateBenchmark(recs, noW);
+    const j: Json = { ...p3Result(0.6, 1.2, recs, noW), preregCommit: pc };
+    delete j.manifest.inputs.repoRoot; // the CLI never records the repository path
+    j.manifest = { ...j.manifest, gitSha: code };
+    expect(j.summary.wSource).toBe('monitor');
+    r.commit({ [P3_FILE]: JSON.stringify(j, null, 1) + '\n' }, 'results');
+    const o = hyp('P3').compute({ repoRoot: r.dir, quick: false });
+    expect(o.verdict).toBe('confirmed');
+    expect(o.verdict).toBe(ev.verdict);
+    expect(o.value).not.toContain('вручную');
   });
 });
 
