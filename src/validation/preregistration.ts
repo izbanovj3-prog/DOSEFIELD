@@ -9,7 +9,8 @@
  *
  * Beyond the contract's rules 1–5: a pre-registration or addendum must be touched by exactly one
  * (non-merge) commit in the whole history, so an edit that is later reverted still fails; any other
- * entry under prereg/ fails the check; a committed results.json must come from a clean tree
+ * entry under prereg/ fails the check (tracked, or untracked and not git-ignored — an ignored
+ * .DS_Store is not an entry); a committed results.json must come from a clean tree
  * (manifest.dirty === false) at a commit that has the pre-registration commit as an ancestor.
  * Working-tree comparison goes through `git status`, so core.autocrlf conversion is not an edit.
  *
@@ -51,7 +52,11 @@ export interface PreregCheckResult {
   problems: string[];
   /** the clone is shallow; items fail only if a commit they rely on is a boundary commit */
   shallow: boolean;
-  /** entries of prereg/ (HEAD or working tree) matching neither NN_<name>.md nor NN_<name>.addendum-<k>.md; each fails the check */
+  /**
+   * entries of prereg/ (in HEAD, in the index, or untracked and not git-ignored) matching neither
+   * NN_<name>.md nor NN_<name>.addendum-<k>.md; each fails the check. Git-ignored files (.DS_Store)
+   * are not entries of the repository and are not listed.
+   */
   strayFiles: string[];
 }
 
@@ -155,11 +160,25 @@ function checkFileFrozen(repoRoot: string, relPath: string, problems: string[]):
   return creating;
 }
 
-function listDirNames(dir: string): string[] {
+/**
+ * Paths under prereg/ (relative to it) that git sees: tracked files plus untracked files that are
+ * not ignored (`git ls-files -co --exclude-standard`). Ignored files (e.g. .DS_Store from
+ * .gitignore) are not part of the repository and are skipped; a new, untracked prereg/foo.md is
+ * still listed. Files inside subdirectories are listed with their path (`sub/x.md`), so they fail
+ * as stray. On a git error the directory listing is used, so nothing is silently missed.
+ */
+function preregTreeNames(repoRoot: string): string[] {
   try {
-    return readdirSync(dir);
+    const out = execFileSync('git', ['ls-files', '-z', '-c', '-o', '--exclude-standard', '--', 'prereg/'], {
+      cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
+    });
+    return [...new Set(out.split('\0').filter(Boolean).map((p) => p.replace(/^prereg\//, '')))];
   } catch {
-    return [];
+    try {
+      return readdirSync(join(repoRoot, 'prereg'));
+    } catch {
+      return [];
+    }
   }
 }
 
@@ -200,7 +219,7 @@ export function checkPreregistrations(repoRoot: string): PreregCheckResult {
   // Ids: prereg files in HEAD or in the working tree, plus committed evidence directories.
   const headPrereg = gitText(repoRoot, ['ls-tree', '--name-only', 'HEAD', 'prereg/'])
     .split('\n').filter(Boolean).map((p) => p.replace(/^prereg\//, ''));
-  const preregNames = new Set([...headPrereg, ...listDirNames(join(repoRoot, 'prereg'))]);
+  const preregNames = new Set([...headPrereg, ...preregTreeNames(repoRoot)]);
   const headEvidence = gitText(repoRoot, ['ls-tree', '-r', '--name-only', 'HEAD', '--', 'evidence/daryn/']).split('\n').filter(Boolean);
   const evidenceIds = new Set<string>();
   for (const p of headEvidence) {

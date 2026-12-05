@@ -297,6 +297,62 @@ describe('pre-registration touched by exactly one commit; no stray files (M2)', 
   }
 });
 
+describe('git-ignored files in prereg/ are not stray; everything git sees still is (round 2, M3a)', () => {
+  /** prereg committed together with a .gitignore that ignores .DS_Store, as in this repository */
+  function repoWithIgnore(): TempRepo {
+    const repo = new TempRepo();
+    repo.commit({ '.gitignore': '.DS_Store\n*.log\n', [PREREG]: 'P\n' }, 'prereg');
+    return repo;
+  }
+
+  it('an ignored, untracked prereg/.DS_Store → not stray, check ok', () => {
+    const repo = repoWithIgnore();
+    repo.write({ 'prereg/.DS_Store': 'finder junk\n', 'prereg/sub/.DS_Store': 'more junk\n', 'prereg/run.log': 'log\n' });
+    const res = repo.check();
+    expect(res.strayFiles).toEqual([]);
+    expect(itemOf(res, ID)?.ok).toBe(true);
+    expect(res.ok).toBe(true);
+  });
+
+  it('an ignored file next to a new, untracked, NOT ignored prereg/foo.md → only foo.md is stray', () => {
+    const repo = repoWithIgnore();
+    repo.write({ 'prereg/.DS_Store': 'junk\n', 'prereg/foo.md': 'draft\n' });
+    const res = repo.check();
+    expect(res.strayFiles).toEqual(['prereg/foo.md']);
+    expect(res.ok).toBe(false);
+  });
+
+  it('a .DS_Store force-added to git (tracked) → stray', () => {
+    const repo = repoWithIgnore();
+    repo.write({ 'prereg/.DS_Store': 'junk\n' });
+    repo.git(['add', '-f', 'prereg/.DS_Store']);
+    const staged = repo.check();
+    expect(staged.strayFiles).toEqual(['prereg/.DS_Store']);
+    expect(staged.ok).toBe(false);
+    repo.git(['commit', '-q', '-m', 'tracked junk']);
+    const committed = repo.check();
+    expect(committed.strayFiles).toEqual(['prereg/.DS_Store']);
+    expect(committed.ok).toBe(false);
+  });
+
+  it('an untracked, not ignored file in a subdirectory of prereg/ → stray (with its path)', () => {
+    const repo = repoWithIgnore();
+    repo.write({ 'prereg/sub/03_x.md': 'nested\n' });
+    const res = repo.check();
+    expect(res.strayFiles).toEqual(['prereg/sub/03_x.md']);
+    expect(res.ok).toBe(false);
+  });
+
+  it('a pre-registration that is untracked but NOT ignored is still an item (and fails: not committed)', () => {
+    const repo = repoWithIgnore();
+    repo.write({ 'prereg/02_new.md': 'new prereg\n' });
+    const res = repo.check();
+    expect(res.strayFiles).toEqual([]);
+    expect(itemOf(res, '02_new')?.ok).toBe(false);
+    expect(res.ok).toBe(false);
+  });
+});
+
 describe('committed results.json must come from a clean run at a commit after the prereg (M3)', () => {
   /** prereg → code → results with the given results object; returns the check of the item. */
   function withResults(make: (pc: string, code: string, init: string) => unknown) {
