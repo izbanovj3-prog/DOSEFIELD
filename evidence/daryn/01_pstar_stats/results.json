@@ -1,0 +1,597 @@
+{
+ "id": "01_pstar_stats",
+ "preregCommit": "4fb66fc9fcb644f07a510d19e98eab35f1a2343f",
+ "manifest": {
+  "gitSha": "4147b596f9c9d8bc25c05350e9c5c13d4c7776e8",
+  "dirty": false,
+  "node": "v22.23.5",
+  "os": "linux 6.18.44-fc-v1252 x64",
+  "command": "scripts/pstar_stats.ts",
+  "startedUtc": "2026-12-05T11:26:40.546Z",
+  "inputs": {
+   "materials": "PSTAR_DATASETS (5 shield materials)",
+   "lowRangeMeV": [
+    1,
+    10
+   ],
+   "highRangeMeV": [
+    10,
+    1000
+   ],
+   "regression": "dev_pct = a + b ln(E/1 MeV)"
+  },
+  "dataSha256": {
+   "data/astar/helium.ts": "a5b07aecdae68d43d922c3e1cd3b84eb09917990db9604e53723b787dde1ba64",
+   "data/benchmarks/TEMPLATE.ts": "a5e2fe0c6fbbdcd3cae4ce81152f7eefdcbdf86777cd4b9d4ab5e85b6a8a02eb",
+   "data/gcr/matthia2013.ts": "97e0d616fb20d5a09b0e41376e5038f0c571e97bfd072bad3485fc51234bf0ad",
+   "data/monitors/README.md": "c771ff0f05209c77fa196d88e31c6ed682f6c88c626cf541e9d2c0dad9b7682d",
+   "data/nist/astar/README.md": "e620a65aabc327e17df22658858a4b70021d2556575a85ea7fa058b75cb41088",
+   "data/nist/astar/astar_001_hydrogen.html": "896025091d03c47ec780c877b56b8794c9ac306fcf45c5288499d284b6d5bf9f",
+   "data/nist/astar/astar_013_aluminum.html": "5b5c6c91801763f2283aead655042dd279487a41d2144372ff8dd5f35ffbc693",
+   "data/nist/astar/astar_197_methane.html": "f60645e17149325f28402a493870223fbc909b91692de519a138762cea43cf42",
+   "data/nist/astar/astar_221_polyethylene.html": "3758cef064432ed19878f91353ce42255e730efa19f5f035c1c86ef1aaf68774",
+   "data/nist/astar/astar_276_water.html": "0522f09bf08e069ca02b028c468cc59eac0d86a8437c7075755f884593f9ad4b",
+   "data/nist/pstar/README.md": "f1c46904e87787610b5ced2b68e7513fe9bbdb94f2de9af5c1e5c7ca58315daa",
+   "data/nist/pstar/pstar_001_hydrogen_default.html": "eb9fc0978681ea66e8f42ae1f4beab4b77cbcdd15f3bda56e152728e90841b13",
+   "data/nist/pstar/pstar_013_aluminum_default.html": "0a4bcd11d52912a6e51777cec4e83010f6b7b4e6390f440a53a5ba249f399f1b",
+   "data/pstar/aluminum.ts": "f70f1f2d8dd1bddadbd22b8630397daa5696c1a2943d17919dc386ecc47b1a48",
+   "data/pstar/hydrogen.ts": "a6bbfab3755447761acfe51457d9c7856076c5b538dad81d0e7be1b0d896ef9c",
+   "data/pstar/index.ts": "0044a0971d5852a862ff6301bc85f8bcdb269cf414fa7a2f5b2dd13334698f86",
+   "data/pstar/lead.ts": "326d9e0fc20b8e086e7e8484ccb761a70c2e7830c20a4e7b3429bafeef0ab921",
+   "data/pstar/methane.ts": "3b0416538b5c354e264c2e9f68690ae54346a31f2dd687726f8f9ceb614ca380",
+   "data/pstar/polyethylene.ts": "bdc23ffb2a39398820f604547059fcb718304fb2e12c27e344665e89558d014e",
+   "data/pstar/titanium.ts": "6d75cf1675381beebcc4b999915a7e2fda06a79ceaa0a4f7f5be43b32b958f7a",
+   "data/pstar/types.ts": "d9b19011f3e32c514842ad55d699ca66edb2fdb2ba4a1fc36ec2be74eea8ff5b",
+   "data/pstar/water.ts": "dfdafcd4dbed4f8311a771945f128f4914afc4b6bc80296631923b8b0ce06d26",
+   "data/rad/zeitlin2013.ts": "ba20336f369443e311c3a2d21506c24b1a1250e17798d30e879c22a9cfbe4f7d"
+  },
+  "finishedUtc": "2026-12-05T11:26:40.576Z"
+ },
+ "summary": {
+  "maxAbsPct_ge10": 1.554242849110947,
+  "maxAbsPct_all": 4.025797276962183,
+  "maxEnergyMeV_ge10": 10,
+  "maxMaterial_ge10": "aluminum",
+  "maxEnergyMeV_all": 1,
+  "maxMaterial_all": "aluminum",
+  "slopeNegativeAll": true,
+  "controlMatches": true,
+  "tCritical_0975_df8": 2.3060041352041694,
+  "aluminum_slope": -0.6155254099188421,
+  "aluminum_slopeSE": 0.10097600483765137,
+  "aluminum_slopeLo": -0.8483764946308624,
+  "aluminum_slopeHi": -0.38267432520682176,
+  "aluminum_intercept": 3.4974429620066187,
+  "aluminum_r2": 0.8228453348532572,
+  "aluminum_slopeNegative": true,
+  "aluminum_bias_lo": 3.515693094332202,
+  "aluminum_mae_lo": 3.515693094332202,
+  "aluminum_rmse_lo": 3.5684078767907437,
+  "aluminum_maxAbs_lo": 4.025797276962183,
+  "aluminum_maxAbsEnergyMeV_lo": 1,
+  "aluminum_bias_hi": 0.43292933037193276,
+  "aluminum_mae_hi": 0.43292933037193276,
+  "aluminum_rmse_hi": 0.6745244815456047,
+  "aluminum_maxAbs_hi": 1.554242849110947,
+  "aluminum_maxAbsEnergyMeV_hi": 10,
+  "water_slope": -0.4633689003879948,
+  "water_slopeSE": 0.09415648271229118,
+  "water_slopeLo": -0.6804941388788182,
+  "water_slopeHi": -0.24624366189717142,
+  "water_intercept": 2.478413836890098,
+  "water_r2": 0.7516980631135831,
+  "water_slopeNegative": true,
+  "water_bias_lo": 2.506140636525067,
+  "water_mae_lo": 2.506140636525067,
+  "water_rmse_lo": 2.6569010375052646,
+  "water_maxAbs_lo": 3.4753280206859776,
+  "water_maxAbsEnergyMeV_lo": 1,
+  "water_bias_hi": 0.16544626263829199,
+  "water_mae_hi": 0.18432557836790037,
+  "water_rmse_hi": 0.28986527611617413,
+  "water_maxAbs_hi": 0.6731545886750088,
+  "water_maxAbsEnergyMeV_hi": 10,
+  "polyethylene_slope": -0.4139467614886523,
+  "polyethylene_slopeSE": 0.10073321301410433,
+  "polyethylene_slopeLo": -0.6462379672515793,
+  "polyethylene_slopeHi": -0.18165555572572525,
+  "polyethylene_intercept": 2.169161933656974,
+  "polyethylene_r2": 0.6785425636243516,
+  "polyethylene_slopeNegative": true,
+  "polyethylene_bias_lo": 2.1939981465390193,
+  "polyethylene_mae_lo": 2.1939981465390193,
+  "polyethylene_rmse_lo": 2.4270034890466765,
+  "polyethylene_maxAbs_lo": 3.450069792639243,
+  "polyethylene_maxAbsEnergyMeV_lo": 1,
+  "polyethylene_bias_hi": 0.10286295886930016,
+  "polyethylene_mae_hi": 0.12608398273872154,
+  "polyethylene_rmse_hi": 0.18826878441006675,
+  "polyethylene_maxAbs_hi": 0.4308982404271294,
+  "polyethylene_maxAbsEnergyMeV_hi": 10,
+  "hydrogen_slope": -0.016225602499047087,
+  "hydrogen_slopeSE": 0.004222158108481338,
+  "hydrogen_slopeLo": -0.025961916556690865,
+  "hydrogen_slopeHi": -0.006489288441403309,
+  "hydrogen_intercept": 0.09678636883532248,
+  "hydrogen_r2": 0.6486354261021212,
+  "hydrogen_slopeNegative": true,
+  "hydrogen_bias_lo": 0.10552969502637238,
+  "hydrogen_mae_lo": 0.10552969502637238,
+  "hydrogen_rmse_lo": 0.10777070686008863,
+  "hydrogen_maxAbs_lo": 0.1363926137162548,
+  "hydrogen_maxAbsEnergyMeV_lo": 2,
+  "hydrogen_bias_hi": 0.012463072588995166,
+  "hydrogen_mae_hi": 0.012463072588995166,
+  "hydrogen_rmse_hi": 0.015562555928982568,
+  "hydrogen_maxAbs_hi": 0.02835151363766329,
+  "hydrogen_maxAbsEnergyMeV_hi": 100,
+  "methane_slope": -0.31548221468568505,
+  "methane_slopeSE": 0.07883477837040861,
+  "methane_slopeLo": -0.49727553960575155,
+  "methane_slopeHi": -0.13368888976561857,
+  "methane_intercept": 1.6620760829429397,
+  "methane_r2": 0.6668682797447192,
+  "methane_slopeNegative": true,
+  "methane_bias_lo": 1.6927538144485565,
+  "methane_mae_lo": 1.6927538144485565,
+  "methane_rmse_lo": 1.87055600770316,
+  "methane_maxAbs_lo": 2.655278573366706,
+  "methane_maxAbsEnergyMeV_lo": 1,
+  "methane_bias_hi": 0.08224741353174374,
+  "methane_mae_hi": 0.08386409072957077,
+  "methane_rmse_hi": 0.14092874504509417,
+  "methane_maxAbs_hi": 0.33589270632763113,
+  "methane_maxAbsEnergyMeV_hi": 10
+ },
+ "tables": {
+  "points": [
+   {
+    "material": "aluminum",
+    "E_MeV": 1,
+    "S_model": 178.820345519098,
+    "S_pstar": 171.9,
+    "dev_pct": 4.025797276962183
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 2,
+    "S_model": 113.62808437415372,
+    "S_pstar": 109.4,
+    "dev_pct": 3.8647937606523852
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 5,
+    "S_model": 58.421807460446914,
+    "S_pstar": 56.91,
+    "dev_pct": 2.6564882453820373
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 10,
+    "S_model": 34.274556961574945,
+    "S_pstar": 33.75,
+    "dev_pct": 1.554242849110947
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 20,
+    "S_model": 19.835080176054216,
+    "S_pstar": 19.68,
+    "dev_pct": 0.7880090246657337
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 50,
+    "S_model": 9.616528312276232,
+    "S_pstar": 9.59,
+    "dev_pct": 0.27662473697843915
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 100,
+    "S_model": 5.681922115212259,
+    "S_pstar": 5.676,
+    "dev_pct": 0.10433606786926129
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 250,
+    "S_model": 3.0757109631501955,
+    "S_pstar": 3.075,
+    "dev_pct": 0.02312075285188179
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 500,
+    "S_model": 2.1669150922592344,
+    "S_pstar": 2.166,
+    "dev_pct": 0.042248026742127125
+   },
+   {
+    "material": "aluminum",
+    "E_MeV": 1000,
+    "S_model": 1.7532312482131962,
+    "S_pstar": 1.749,
+    "dev_pct": 0.24192385438513964
+   },
+   {
+    "material": "water",
+    "E_MeV": 1,
+    "S_model": 269.6567048219077,
+    "S_pstar": 260.6,
+    "dev_pct": 3.4753280206859776
+   },
+   {
+    "material": "water",
+    "E_MeV": 2,
+    "S_model": 162.78274436079096,
+    "S_pstar": 158.5,
+    "dev_pct": 2.702046915325525
+   },
+   {
+    "material": "water",
+    "E_MeV": 5,
+    "S_model": 80.12023173729946,
+    "S_pstar": 79.06,
+    "dev_pct": 1.341046973563699
+   },
+   {
+    "material": "water",
+    "E_MeV": 10,
+    "S_model": 45.947227754271275,
+    "S_pstar": 45.64,
+    "dev_pct": 0.6731545886750088
+   },
+   {
+    "material": "water",
+    "E_MeV": 20,
+    "S_model": 26.135258317580927,
+    "S_pstar": 26.05,
+    "dev_pct": 0.3272872076043244
+   },
+   {
+    "material": "water",
+    "E_MeV": 50,
+    "S_model": 12.457393402291721,
+    "S_pstar": 12.44,
+    "dev_pct": 0.1398183463964785
+   },
+   {
+    "material": "water",
+    "E_MeV": 100,
+    "S_model": 7.290408058911716,
+    "S_pstar": 7.286,
+    "dev_pct": 0.06050039681191518
+   },
+   {
+    "material": "water",
+    "E_MeV": 250,
+    "S_model": 3.9106511632649728,
+    "S_pstar": 3.91,
+    "dev_pct": 0.016653791943033493
+   },
+   {
+    "material": "water",
+    "E_MeV": 500,
+    "S_model": 2.7431861704846536,
+    "S_pstar": 2.743,
+    "dev_pct": 0.006787112090913127
+   },
+   {
+    "material": "water",
+    "E_MeV": 1000,
+    "S_model": 2.209539024152264,
+    "S_pstar": 2.211,
+    "dev_pct": -0.06607760505362939
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 1,
+    "S_model": 299.0741517705201,
+    "S_pstar": 289.1,
+    "dev_pct": 3.450069792639243
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 2,
+    "S_model": 178.2770335752114,
+    "S_pstar": 174.4,
+    "dev_pct": 2.2230697105569868
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 5,
+    "S_model": 86.75134258884098,
+    "S_pstar": 85.97,
+    "dev_pct": 0.9088549364208274
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 10,
+    "S_model": 49.44213120376227,
+    "S_pstar": 49.23,
+    "dev_pct": 0.4308982404271294
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 20,
+    "S_model": 27.987227177296642,
+    "S_pstar": 27.93,
+    "dev_pct": 0.2048950135934207
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 50,
+    "S_model": 13.274549599361846,
+    "S_pstar": 13.26,
+    "dev_pct": 0.10972548538345459
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 100,
+    "S_model": 7.74615981894205,
+    "S_pstar": 7.743,
+    "dev_pct": 0.04080871680291127
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 250,
+    "S_model": 4.142490814950938,
+    "S_pstar": 4.142,
+    "dev_pct": 0.011849709100384973
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 500,
+    "S_model": 2.9000909767793024,
+    "S_pstar": 2.9,
+    "dev_pct": 0.003137130320775044
+   },
+   {
+    "material": "polyethylene",
+    "E_MeV": 1000,
+    "S_model": 2.3171152655976384,
+    "S_pstar": 2.319,
+    "dev_pct": -0.08127358354297488
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 1,
+    "S_model": 677.0203797964558,
+    "S_pstar": 676.4,
+    "dev_pct": 0.09171788829920702
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 2,
+    "S_model": 388.6293397338328,
+    "S_pstar": 388.1,
+    "dev_pct": 0.1363926137162548
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 5,
+    "S_model": 182.46129645692506,
+    "S_pstar": 182.3,
+    "dev_pct": 0.08847858306365533
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 10,
+    "S_model": 101.90887266843896,
+    "S_pstar": 101.9,
+    "dev_pct": 0.008707231049022747
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 20,
+    "S_model": 56.76178991880338,
+    "S_pstar": 56.75,
+    "dev_pct": 0.020775187318731837
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 50,
+    "S_model": 26.474291639824525,
+    "S_pstar": 26.47,
+    "dev_pct": 0.016213221853139677
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 100,
+    "S_model": 15.294334946435198,
+    "S_pstar": 15.29,
+    "dev_pct": 0.02835151363766329
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 250,
+    "S_model": 8.092103684334935,
+    "S_pstar": 8.092,
+    "dev_pct": 0.0012813190179768149
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 500,
+    "S_model": 5.625612478059639,
+    "S_pstar": 5.625,
+    "dev_pct": 0.010888498838031384
+   },
+   {
+    "material": "hydrogen",
+    "E_MeV": 1000,
+    "S_model": 4.496046063156922,
+    "S_pstar": 4.496,
+    "dev_pct": 0.0010245364084004213
+   },
+   {
+    "material": "methane",
+    "E_MeV": 1,
+    "S_model": 355.59788497814225,
+    "S_pstar": 346.4,
+    "dev_pct": 2.655278573366706
+   },
+   {
+    "material": "methane",
+    "E_MeV": 2,
+    "S_model": 209.2318020793167,
+    "S_pstar": 205.7,
+    "dev_pct": 1.7169674668530481
+   },
+   {
+    "material": "methane",
+    "E_MeV": 5,
+    "S_model": 100.59523878618248,
+    "S_pstar": 99.89,
+    "dev_pct": 0.7060154031259154
+   },
+   {
+    "material": "methane",
+    "E_MeV": 10,
+    "S_model": 56.95065270011156,
+    "S_pstar": 56.76,
+    "dev_pct": 0.33589270632763113
+   },
+   {
+    "material": "methane",
+    "E_MeV": 20,
+    "S_model": 32.06797247352038,
+    "S_pstar": 32.02,
+    "dev_pct": 0.14982034203739722
+   },
+   {
+    "material": "methane",
+    "E_MeV": 50,
+    "S_model": 15.127904518841138,
+    "S_pstar": 15.12,
+    "dev_pct": 0.05227856376414585
+   },
+   {
+    "material": "methane",
+    "E_MeV": 100,
+    "S_model": 8.799364435375523,
+    "S_pstar": 8.797,
+    "dev_pct": 0.02687774668094047
+   },
+   {
+    "material": "methane",
+    "E_MeV": 250,
+    "S_model": 4.689774665287239,
+    "S_pstar": 4.689,
+    "dev_pct": 0.016520906104486057
+   },
+   {
+    "material": "methane",
+    "E_MeV": 500,
+    "S_model": 3.2759873026299196,
+    "S_pstar": 3.276,
+    "dev_pct": -0.00038758760928724604
+   },
+   {
+    "material": "methane",
+    "E_MeV": 1000,
+    "S_model": 2.6308613257102382,
+    "S_pstar": 2.631,
+    "dev_pct": -0.005270782583107312
+   }
+  ],
+  "materials": [
+   {
+    "material": "aluminum",
+    "bias_lo": 3.515693094332202,
+    "mae_lo": 3.515693094332202,
+    "rmse_lo": 3.5684078767907437,
+    "maxAbs_lo": 4.025797276962183,
+    "maxAbsE_lo": 1,
+    "bias_hi": 0.43292933037193276,
+    "mae_hi": 0.43292933037193276,
+    "rmse_hi": 0.6745244815456047,
+    "maxAbs_hi": 1.554242849110947,
+    "maxAbsE_hi": 10,
+    "slope": -0.6155254099188421,
+    "slopeSE": 0.10097600483765137,
+    "slopeLo": -0.8483764946308624,
+    "slopeHi": -0.38267432520682176,
+    "intercept": 3.4974429620066187,
+    "r2": 0.8228453348532572
+   },
+   {
+    "material": "water",
+    "bias_lo": 2.506140636525067,
+    "mae_lo": 2.506140636525067,
+    "rmse_lo": 2.6569010375052646,
+    "maxAbs_lo": 3.4753280206859776,
+    "maxAbsE_lo": 1,
+    "bias_hi": 0.16544626263829199,
+    "mae_hi": 0.18432557836790037,
+    "rmse_hi": 0.28986527611617413,
+    "maxAbs_hi": 0.6731545886750088,
+    "maxAbsE_hi": 10,
+    "slope": -0.4633689003879948,
+    "slopeSE": 0.09415648271229118,
+    "slopeLo": -0.6804941388788182,
+    "slopeHi": -0.24624366189717142,
+    "intercept": 2.478413836890098,
+    "r2": 0.7516980631135831
+   },
+   {
+    "material": "polyethylene",
+    "bias_lo": 2.1939981465390193,
+    "mae_lo": 2.1939981465390193,
+    "rmse_lo": 2.4270034890466765,
+    "maxAbs_lo": 3.450069792639243,
+    "maxAbsE_lo": 1,
+    "bias_hi": 0.10286295886930016,
+    "mae_hi": 0.12608398273872154,
+    "rmse_hi": 0.18826878441006675,
+    "maxAbs_hi": 0.4308982404271294,
+    "maxAbsE_hi": 10,
+    "slope": -0.4139467614886523,
+    "slopeSE": 0.10073321301410433,
+    "slopeLo": -0.6462379672515793,
+    "slopeHi": -0.18165555572572525,
+    "intercept": 2.169161933656974,
+    "r2": 0.6785425636243516
+   },
+   {
+    "material": "hydrogen",
+    "bias_lo": 0.10552969502637238,
+    "mae_lo": 0.10552969502637238,
+    "rmse_lo": 0.10777070686008863,
+    "maxAbs_lo": 0.1363926137162548,
+    "maxAbsE_lo": 2,
+    "bias_hi": 0.012463072588995166,
+    "mae_hi": 0.012463072588995166,
+    "rmse_hi": 0.015562555928982568,
+    "maxAbs_hi": 0.02835151363766329,
+    "maxAbsE_hi": 100,
+    "slope": -0.016225602499047087,
+    "slopeSE": 0.004222158108481338,
+    "slopeLo": -0.025961916556690865,
+    "slopeHi": -0.006489288441403309,
+    "intercept": 0.09678636883532248,
+    "r2": 0.6486354261021212
+   },
+   {
+    "material": "methane",
+    "bias_lo": 1.6927538144485565,
+    "mae_lo": 1.6927538144485565,
+    "rmse_lo": 1.87055600770316,
+    "maxAbs_lo": 2.655278573366706,
+    "maxAbsE_lo": 1,
+    "bias_hi": 0.08224741353174374,
+    "mae_hi": 0.08386409072957077,
+    "rmse_hi": 0.14092874504509417,
+    "maxAbs_hi": 0.33589270632763113,
+    "maxAbsE_hi": 10,
+    "slope": -0.31548221468568505,
+    "slopeSE": 0.07883477837040861,
+    "slopeLo": -0.49727553960575155,
+    "slopeHi": -0.13368888976561857,
+    "intercept": 1.6620760829429397,
+    "r2": 0.6668682797447192
+   }
+  ]
+ }
+}

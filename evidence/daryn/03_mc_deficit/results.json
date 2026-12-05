@@ -1,0 +1,243 @@
+{
+ "id": "03_mc_deficit",
+ "preregCommit": "761f28dd0dff51404272311cc99a21850cf084c4",
+ "manifest": {
+  "gitSha": "4147b596f9c9d8bc25c05350e9c5c13d4c7776e8",
+  "dirty": false,
+  "node": "v22.23.5",
+  "os": "linux 6.18.44-fc-v1252 x64",
+  "seed": 20261206,
+  "command": "scripts/mc_deficit.ts",
+  "startedUtc": "2026-12-05T11:26:52.839Z",
+  "inputs": {
+   "mcConfig": {
+    "seed": 20261206,
+    "n": 4000,
+    "sigmaTissue": 0.042913483701527325,
+    "sigmaShield": 0.042913483701527325,
+    "W": [
+     47.49528000000009,
+     51.4701
+    ],
+    "t": [
+     10,
+     16,
+     20
+    ],
+    "fluxSigma": {
+     "H": 0.2,
+     "He": 0.028,
+     "Li": 0.32,
+     "Be": 0.29,
+     "B": 0.16,
+     "C": 0.082,
+     "N": 0.042,
+     "O": 0.065,
+     "Z9plus": 0.2
+    },
+    "vary": {
+     "flux": true,
+     "tissue": true,
+     "shield": true,
+     "W": true,
+     "t": true
+    },
+    "centralW": 47.49528000000009,
+    "centralT": 16
+   },
+   "quick": false,
+   "family": {
+    "f": [
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "tL": [
+     1,
+     5
+    ],
+    "modes": [
+     "primaries",
+     "fragmentation"
+    ],
+    "rule": "simpson"
+   }
+  },
+  "dataSha256": {
+   "data/astar/helium.ts": "a5b07aecdae68d43d922c3e1cd3b84eb09917990db9604e53723b787dde1ba64",
+   "data/benchmarks/TEMPLATE.ts": "a5e2fe0c6fbbdcd3cae4ce81152f7eefdcbdf86777cd4b9d4ab5e85b6a8a02eb",
+   "data/gcr/matthia2013.ts": "97e0d616fb20d5a09b0e41376e5038f0c571e97bfd072bad3485fc51234bf0ad",
+   "data/monitors/README.md": "c771ff0f05209c77fa196d88e31c6ed682f6c88c626cf541e9d2c0dad9b7682d",
+   "data/nist/astar/README.md": "e620a65aabc327e17df22658858a4b70021d2556575a85ea7fa058b75cb41088",
+   "data/nist/astar/astar_001_hydrogen.html": "896025091d03c47ec780c877b56b8794c9ac306fcf45c5288499d284b6d5bf9f",
+   "data/nist/astar/astar_013_aluminum.html": "5b5c6c91801763f2283aead655042dd279487a41d2144372ff8dd5f35ffbc693",
+   "data/nist/astar/astar_197_methane.html": "f60645e17149325f28402a493870223fbc909b91692de519a138762cea43cf42",
+   "data/nist/astar/astar_221_polyethylene.html": "3758cef064432ed19878f91353ce42255e730efa19f5f035c1c86ef1aaf68774",
+   "data/nist/astar/astar_276_water.html": "0522f09bf08e069ca02b028c468cc59eac0d86a8437c7075755f884593f9ad4b",
+   "data/nist/pstar/README.md": "f1c46904e87787610b5ced2b68e7513fe9bbdb94f2de9af5c1e5c7ca58315daa",
+   "data/nist/pstar/pstar_001_hydrogen_default.html": "eb9fc0978681ea66e8f42ae1f4beab4b77cbcdd15f3bda56e152728e90841b13",
+   "data/nist/pstar/pstar_013_aluminum_default.html": "0a4bcd11d52912a6e51777cec4e83010f6b7b4e6390f440a53a5ba249f399f1b",
+   "data/pstar/aluminum.ts": "f70f1f2d8dd1bddadbd22b8630397daa5696c1a2943d17919dc386ecc47b1a48",
+   "data/pstar/hydrogen.ts": "a6bbfab3755447761acfe51457d9c7856076c5b538dad81d0e7be1b0d896ef9c",
+   "data/pstar/index.ts": "0044a0971d5852a862ff6301bc85f8bcdb269cf414fa7a2f5b2dd13334698f86",
+   "data/pstar/lead.ts": "326d9e0fc20b8e086e7e8484ccb761a70c2e7830c20a4e7b3429bafeef0ab921",
+   "data/pstar/methane.ts": "3b0416538b5c354e264c2e9f68690ae54346a31f2dd687726f8f9ceb614ca380",
+   "data/pstar/polyethylene.ts": "bdc23ffb2a39398820f604547059fcb718304fb2e12c27e344665e89558d014e",
+   "data/pstar/titanium.ts": "6d75cf1675381beebcc4b999915a7e2fda06a79ceaa0a4f7f5be43b32b958f7a",
+   "data/pstar/types.ts": "d9b19011f3e32c514842ad55d699ca66edb2fdb2ba4a1fc36ec2be74eea8ff5b",
+   "data/pstar/water.ts": "dfdafcd4dbed4f8311a771945f128f4914afc4b6bc80296631923b8b0ce06d26",
+   "data/rad/zeitlin2013.ts": "ba20336f369443e311c3a2d21506c24b1a1250e17798d30e879c22a9cfbe4f7d"
+  },
+  "finishedUtc": "2026-12-05T11:27:41.469Z"
+ },
+ "summary": {
+  "n": 4000,
+  "seed": 20261206,
+  "quick": false,
+  "maxD_mc_correlated": 0.424014700990183,
+  "maxD_mc_independent": 0.37448763552476416,
+  "p95D_mc_correlated": 0.32642832454423837,
+  "p95D_mc_independent": 0.3047204729277968,
+  "medianD_mc_correlated": 0.2581961729070263,
+  "medianD_mc_independent": 0.2591593514595086,
+  "centralD": 0.2637978474323744,
+  "nAtOrAboveMeasured_mc": 0,
+  "nAtOrAboveMeasured_mc_correlated": 0,
+  "nAtOrAboveMeasured_mc_independent": 0,
+  "maxD_family_primaries": 0.2825771533302859,
+  "maxD_family_fragmentation": 0.2585441192753864,
+  "nFamilyAtOrAboveMeasured": 0,
+  "uniform16D_primaries": 0.2637978474323744,
+  "familyW": 47.49528000000009,
+  "measuredD": 0.458,
+  "maxD_over_measured": 0.9257962903715786,
+  "p2Holds": true,
+  "seconds": 48.62
+ },
+ "tables": {
+  "family": [
+   {
+    "mode": "primaries",
+    "f": 0.5,
+    "tL": 1,
+    "D": 0.25457203627030756
+   },
+   {
+    "mode": "primaries",
+    "f": 0.6,
+    "tL": 1,
+    "D": 0.2615733155353024
+   },
+   {
+    "mode": "primaries",
+    "f": 0.7,
+    "tL": 1,
+    "D": 0.2685745948002966
+   },
+   {
+    "mode": "primaries",
+    "f": 0.8,
+    "tL": 1,
+    "D": 0.2755758740652916
+   },
+   {
+    "mode": "primaries",
+    "f": 0.9,
+    "tL": 1,
+    "D": 0.2825771533302859
+   },
+   {
+    "mode": "primaries",
+    "f": 0.5,
+    "tL": 5,
+    "D": 0.2514001270031478
+   },
+   {
+    "mode": "primaries",
+    "f": 0.6,
+    "tL": 5,
+    "D": 0.25776702441471067
+   },
+   {
+    "mode": "primaries",
+    "f": 0.7,
+    "tL": 5,
+    "D": 0.264133921826273
+   },
+   {
+    "mode": "primaries",
+    "f": 0.8,
+    "tL": 5,
+    "D": 0.2705008192378359
+   },
+   {
+    "mode": "primaries",
+    "f": 0.9,
+    "tL": 5,
+    "D": 0.27686771664939847
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.5,
+    "tL": 1,
+    "D": 0.2049775954634213
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.6,
+    "tL": 1,
+    "D": 0.21836922641641265
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.7,
+    "tL": 1,
+    "D": 0.23176085736940402
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.8,
+    "tL": 1,
+    "D": 0.24515248832239514
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.9,
+    "tL": 1,
+    "D": 0.2585441192753864
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.5,
+    "tL": 5,
+    "D": 0.19892650121004685
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.6,
+    "tL": 5,
+    "D": 0.2111079133123633
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.7,
+    "tL": 5,
+    "D": 0.2232893254146797
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.8,
+    "tL": 5,
+    "D": 0.235470737516996
+   },
+   {
+    "mode": "fragmentation",
+    "f": 0.9,
+    "tL": 5,
+    "D": 0.24765214961931253
+   }
+  ]
+ }
+}
