@@ -6,9 +6,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PALETTE, MATERIAL_COLOR, ROLE_COLOR, FONT_STACK } from '../../src/report/palette.js';
+import { PALETTE, MATERIAL_COLOR, LINE_COLOR, ROLE_COLOR, FONT_STACK } from '../../src/report/palette.js';
 import { REPO_ROOT } from '../../src/validation/experimentLog.js';
-import { lightRootTokens } from '../ui/cssRoot.js';
+import { darkRootTokens, lightRootTokens } from '../ui/cssRoot.js';
 
 const css = readFileSync(join(REPO_ROOT, 'src', 'ui', 'styles.css'), 'utf8');
 const light = lightRootTokens(css);
@@ -103,5 +103,68 @@ describe('src/report/palette.ts', () => {
     inOrder(FONT_STACK.serif, ['Georgia', 'Liberation Serif', 'DejaVu Serif']);
     inOrder(FONT_STACK.ui, ['Segoe UI', 'Liberation Sans', 'DejaVu Sans']);
     inOrder(FONT_STACK.mono, ['Consolas', 'Liberation Mono', 'DejaVu Sans Mono']);
+  });
+});
+
+/** WCAG 2 relative luminance and contrast ratio of #rrggbb colours. */
+function luminance(hex: string): number {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) throw new Error(`not a #rrggbb colour: ${hex}`);
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(m[1]!.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
+describe('LINE_COLOR (curve strokes) and the --<material>-line tokens', () => {
+  const dark = darkRootTokens(css);
+  const lineToken = (mat: keyof typeof MATERIAL_TOKEN): string => `${MATERIAL_TOKEN[mat]}-line`;
+
+  it('contrast helper matches known WCAG values', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 6);
+    expect(contrast('#777777', '#ffffff')).toBeCloseTo(4.48, 2);
+  });
+
+  it('LINE_COLOR covers the five materials and equals the light :root --<material>-line tokens', () => {
+    expect(Object.keys(LINE_COLOR).sort()).toEqual(Object.keys(MATERIAL_TOKEN).sort());
+    for (const mat of Object.keys(MATERIAL_TOKEN) as Array<keyof typeof MATERIAL_TOKEN>) {
+      const v = light.get(lineToken(mat));
+      expect(v, `${lineToken(mat)} in :root`).toBeDefined();
+      expect(same(LINE_COLOR[mat], v!), `${mat}: LINE_COLOR ${LINE_COLOR[mat]} vs css ${v}`).toBe(true);
+    }
+  });
+
+  it('in the dark theme each --<material>-line equals the dark base token', () => {
+    for (const mat of Object.keys(MATERIAL_TOKEN) as Array<keyof typeof MATERIAL_TOKEN>) {
+      const base = dark.get(MATERIAL_TOKEN[mat]);
+      const ln = dark.get(lineToken(mat));
+      expect(base, `${MATERIAL_TOKEN[mat]} in the dark block`).toBeDefined();
+      expect(ln, `${lineToken(mat)} in the dark block`).toBeDefined();
+      expect(same(ln!, base!), `${lineToken(mat)} ${ln} vs ${MATERIAL_TOKEN[mat]} ${base}`).toBe(true);
+    }
+  });
+
+  it('every LINE_COLOR has contrast ≥ 3:1 against the light --panel and --bg', () => {
+    const grounds = { '--panel': light.get('--panel')!, '--bg': light.get('--bg')! };
+    const low: string[] = [];
+    for (const [mat, c] of Object.entries(LINE_COLOR))
+      for (const [name, g] of Object.entries(grounds)) {
+        const r = contrast(c, g);
+        if (r < 3) low.push(`${mat} ${c} on ${name} ${g}: ${r.toFixed(2)}:1`);
+      }
+    expect(low).toEqual([]);
+  });
+
+  it('a darkened line keeps the base hue family (same dominant channel as MATERIAL_COLOR)', () => {
+    const dominant = (hex: string) => {
+      const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return v.indexOf(Math.max(...v));
+    };
+    for (const mat of Object.keys(LINE_COLOR) as Array<keyof typeof LINE_COLOR>) expect(dominant(LINE_COLOR[mat]), mat).toBe(dominant(MATERIAL_COLOR[mat]));
   });
 });

@@ -36,6 +36,13 @@ export function lightRootTokens(css: string): TokenMap {
   return declarations(body);
 }
 
+/** Custom properties of the dark theme: the first `:root[data-theme=dark] {` block (quotes optional). */
+export function darkRootTokens(css: string): TokenMap {
+  const body = blockAfter(stripCssComments(css), /:root\[data-theme=["']?dark["']?\]\s*\{/g);
+  if (body === null) throw new Error('styles.css: no :root[data-theme=dark] { … } block');
+  return declarations(body);
+}
+
 /** Every custom property declared anywhere in the stylesheet. */
 export function allDeclaredTokens(css: string): Set<string> {
   const out = new Set<string>();

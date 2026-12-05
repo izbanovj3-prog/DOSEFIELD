@@ -27,6 +27,14 @@ function tokensRead(src: string): Set<string> {
   const out = new Set<string>();
   const litRe = /(['"`])(--[A-Za-z0-9_-]+)\1/g;
   for (let m = litRe.exec(code); m; m = litRe.exec(code)) if (!setOnly.has(m.index)) out.add(m[2]!);
+  // Derived names read through a template on a token map, e.g. v(`${MAT_VAR[k]}-line`):
+  // every value of that map + the suffix is read.
+  const tplRe = /(?:\bv|getPropertyValue)\(\s*`\$\{([A-Z_]+)\[[^\]]+\]!?\}(-[A-Za-z0-9_-]+)`\s*\)/g;
+  for (let m = tplRe.exec(code); m; m = tplRe.exec(code)) {
+    const decl = new RegExp(`\\b${m[1]}\\b[^=]*=\\s*\\{([^}]*)\\}`).exec(code);
+    if (!decl) throw new Error(`token map ${m[1]} used in a template but its object literal was not found`);
+    for (const v of decl[1]!.matchAll(/['"](--[A-Za-z0-9_-]+)['"]/g)) out.add(`${v[1]}${m[2]}`);
+  }
   return out;
 }
 
@@ -42,6 +50,18 @@ describe('CSS tokens read by src/ui/main.ts', () => {
       "// v('--commented-out')",
     ].join('\n');
     expect([...tokensRead(snippet)].sort()).toEqual(['--al', '--grid-faint', '--panel']);
+  });
+
+  it('the reader expands templates on a token map (v(`${MAT_VAR[k]}-line`))', () => {
+    const snippet = [
+      "const MAT_VAR: Record<K, string> = { aluminum: '--al', water: '--water' };",
+      'for (const k of KEYS) line[k] = v(`${MAT_VAR[k]}-line`);',
+    ].join('\n');
+    expect([...tokensRead(snippet)].sort()).toEqual(['--al', '--al-line', '--water', '--water-line']);
+  });
+
+  it('main.ts reads the five curve-stroke tokens --<material>-line', () => {
+    for (const t of ['--al-line', '--poly-line', '--water-line', '--hydrogen-line', '--methane-line']) expect(read.has(t), t).toBe(true);
   });
 
   it('main.ts still reads every contract token of ARCHITECTURE.md §5 under the same name', () => {
