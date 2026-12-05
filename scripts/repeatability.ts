@@ -2,6 +2,7 @@
  * 05_repeatability — repeatability report (prereg/05_repeatability.md).
  *
  *   npx tsx scripts/repeatability.ts [--out <dir>] [--quick]
+ *   --out takes a directory (a path ending in .json is rejected). Default: evidence/daryn/<id>/ for a full run, runs/<UTC>_<id>_quick/ with --quick.
  *
  * (a) reproduce_paper1.ts vs the frozen JSON (compare_json.py, exact, every leaf);
  * (b) the uq_mc joint Monte-Carlo at seeds 20261128, 20261210, 20261211 (N = 4000, both flux
@@ -15,7 +16,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { startRun, finishRun, writeEvidence, preregCommitOf, REPO_ROOT } from '../src/validation/experimentLog.js';
 import { runMonteCarlo, summarize, type Summary } from '../src/validation/monteCarlo.js';
 import { buildRadMcConfig } from '../src/validation/mcDeficit.js';
@@ -40,8 +41,20 @@ function parseArgs(argv: string[]): { outDir: string; quick: boolean; flags: Rec
     else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith('--')) flags[a.slice(2)] = argv[++i]!;
     else flags[a.slice(2)] = 'true';
   }
-  const out = flags.out ? resolve(flags.out) : join(REPO_ROOT, 'evidence', 'daryn', ID);
-  return { outDir: out.endsWith('.json') ? dirname(out) : out, quick: flags.quick === 'true', flags };
+  const quick = flags.quick === 'true';
+  // --out takes a directory: results.json and RESULTS.md are written into it
+  if (flags.out !== undefined && (flags.out === 'true' || /\.json$/i.test(flags.out))) {
+    console.error(`--out ожидает папку, а не файл: «${flags.out}». Пример: --out /tmp/out/${ID}`);
+    process.exit(1);
+  }
+  // a quick (non-official) run never lands in evidence/daryn/ by default
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const outDir = flags.out
+    ? resolve(flags.out)
+    : quick
+      ? join(REPO_ROOT, 'runs', `${stamp}_${ID}_quick`)
+      : join(REPO_ROOT, 'evidence', 'daryn', ID);
+  return { outDir, quick, flags };
 }
 const ru = (x: number, d: number): string => x.toFixed(d).replace('.', ',').replace(/^-/, '−');
 const yesNo = (b: boolean) => (b ? 'да' : 'нет');

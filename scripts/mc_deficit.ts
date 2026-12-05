@@ -3,13 +3,14 @@
  * (prereg/03_mc_deficit.md)
  *
  *   npx tsx scripts/mc_deficit.ts [--out <dir>] [--quick]
+ *   --out takes a directory (a path ending in .json is rejected). Default: evidence/daryn/<id>/ for a full run, runs/<UTC>_<id>_quick/ with --quick.
  *
  * Official run: seed 20261206, N = 4000 (part A, ≈ 1 min) plus the 10-member shell family in both
  * modes (part B, ≈ 10 s). --quick: N = 200, smoke test only, no verdict. Writes <dir>/results.json
  * and <dir>/RESULTS.md (default dir evidence/daryn/03_mc_deficit/). Changes no number.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { startRun, finishRun, writeEvidence, preregCommitOf, REPO_ROOT } from '../src/validation/experimentLog.js';
 import { runMcDeficit, buildRadMcConfig, p2HoldsFrom } from '../src/validation/mcDeficit.js';
 
@@ -26,8 +27,20 @@ function parseArgs(argv: string[]): { outDir: string; quick: boolean; flags: Rec
     else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith('--')) flags[a.slice(2)] = argv[++i]!;
     else flags[a.slice(2)] = 'true';
   }
-  const out = flags.out ? resolve(flags.out) : join(REPO_ROOT, 'evidence', 'daryn', ID);
-  return { outDir: out.endsWith('.json') ? dirname(out) : out, quick: flags.quick === 'true', flags };
+  const quick = flags.quick === 'true';
+  // --out takes a directory: results.json and RESULTS.md are written into it
+  if (flags.out !== undefined && (flags.out === 'true' || /\.json$/i.test(flags.out))) {
+    console.error(`--out ожидает папку, а не файл: «${flags.out}». Пример: --out /tmp/out/${ID}`);
+    process.exit(1);
+  }
+  // a quick (non-official) run never lands in evidence/daryn/ by default
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const outDir = flags.out
+    ? resolve(flags.out)
+    : quick
+      ? join(REPO_ROOT, 'runs', `${stamp}_${ID}_quick`)
+      : join(REPO_ROOT, 'evidence', 'daryn', ID);
+  return { outDir, quick, flags };
 }
 const ru = (x: number, d: number): string => x.toFixed(d).replace('.', ',').replace(/^-/, '−');
 
