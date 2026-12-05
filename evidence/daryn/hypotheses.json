@@ -26,16 +26,18 @@
   "preregCommit": "651e99b27cde8ce5141cd1622352f8c00de09609",
   "verdict": "falsified",
   "verdictRu": "опровергнута",
-  "value": "мин. доля сохранённого ранжирования 0,827 (независимый S защиты, t = 40 г/см², пара polyethylene<water) при пороге 0,95; общий S защиты: 1,000",
+  "value": "мин. доля сохранённого ранжирования 0,827 (независимый S защиты, t = 40 г/см², поток коррелированный, пара полиэтилен < вода) при пороге 0,95; общий S защиты: 1,000",
   "details": {
    "n": 1000,
    "seed": 20261205,
    "verdictScenario": "independent",
+   "threshold": 0.95,
    "p1Holds": false,
    "minPreservedFraction_independent": 0.827,
    "minPreservedFraction_common": 1,
    "worstT_independent": 40,
-   "worstPair_independent": "polyethylene<water"
+   "worstPair_independent": "polyethylene<water",
+   "recomputedMin_independent": 0.827
   }
  },
  {
