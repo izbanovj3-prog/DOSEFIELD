@@ -106,7 +106,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 npm run prereg:check                    # порядок «пререг → результат» по истории git
 npm run hypotheses                      # вердикты H0, П1–П3 из закоммиченных результатов → evidence/daryn/hypotheses.{json,md}
 npm run hypotheses -- --quick           # быстрая проверка без записи (её запускает CI)
-npm run figures:stand                   # рисунки стенда «Рис. 1–10» → figures/stand/ (SVG + PNG 300 dpi, ~1 мин)
+                                        # официальный прогон не перезапишет вердикт «подтверждена/опровергнута»
+                                        # на «нет данных» (выход 1, причина в выводе); --force — перезаписать всё равно
+npm run figures:stand                   # рисунки стенда «Рис. 1–10» → figures/stand/ (SVG с текстом в кривых, 4,8 МБ, + PNG 300 dpi, ~1 мин)
 npm run validate:benchmark -- --id=<id> # П3: второе измерение (пока «нет данных», код 0)
 npm run runs:list                       # журнал прогонов (runs/, не в git)
 npx tsx scripts/<analysis>.ts [--quick] [--out <папка>]   # pstar_stats, ranking_robustness, mc_deficit,

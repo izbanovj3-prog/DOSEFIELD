@@ -117,6 +117,20 @@ describe('analysis CLIs refuse a mistyped flag before doing anything (exit 2)', 
     expect(r.stdout).not.toMatch(/written|Записано|samples/);
   }, 120_000);
 
+  // Critic round 3, minor 4: --quick with --out inside evidence/ would replace an official result
+  it.each([
+    ['mc_deficit.ts', ['--quick', '--out', 'evidence/daryn/03_mc_deficit']],
+    ['ranking_robustness.ts', ['--quick', '--out=evidence/daryn/02_ranking_robustness']],
+    ['pstar_stats.ts', ['--quick', '--out', 'evidence']],
+  ] as Array<[string, string[]]>)('%s %j → exit 1, nothing written', (script, args) => {
+    const before = evidenceState();
+    const r = tsx(script, args);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stderr).toContain('--quick пишет только вне evidence/');
+    expect(evidenceState()).toEqual(before);
+    expect(r.stdout).not.toMatch(/written|Записано|samples/);
+  }, 120_000);
+
   it('scripts/hypotheses.ts --help → exit 0 and documents --force', () => {
     const r = tsx('hypotheses.ts', ['--help']);
     expect(r.status, r.stderr).toBe(0);

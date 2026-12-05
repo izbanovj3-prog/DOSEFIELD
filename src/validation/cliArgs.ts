@@ -10,7 +10,7 @@
  * Errors are `CliArgError`; `parseFlagsOrExit` prints them (with the usage line) and exits with code 2.
  * Problem texts are user-facing and therefore in Russian.
  */
-import { basename, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 
 export type FlagKind = 'boolean' | 'string';
 export type FlagSpec = Record<string, FlagKind>;
@@ -76,7 +76,8 @@ export const flagBool = (f: ParsedFlags, name: string): boolean => f[name] === t
  * Arguments of an analysis CLI that writes <dir>/results.json and <dir>/RESULTS.md:
  * `--out <dir>` and `--quick` plus `extra` flags. `--out` takes a directory (a path ending in .json
  * is refused, exit 1). Default dir: evidence/daryn/<id>/ for a full run, runs/<UTC>_<id>_quick/
- * with --quick (a quick run never lands in evidence/daryn/ by default).
+ * with --quick (a quick run never lands in evidence/daryn/ by default). `--quick` together with an
+ * `--out` inside evidence/ is refused (exit 1): a quick result must never replace an official one.
  */
 export function parseAnalysisArgs(
   argv: readonly string[],
@@ -93,6 +94,13 @@ export function parseAnalysisArgs(
   if (out !== undefined && /\.json$/i.test(out)) {
     console.error(`--out ожидает папку, а не файл: «${out}». Пример: --out /tmp/out/${id}`);
     process.exit(1);
+  }
+  if (quick && out !== undefined) {
+    const rel = relative(join(repoRoot, 'evidence'), resolve(out));
+    if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
+      console.error(`--quick пишет только вне evidence/: «${out}» — официальная папка результатов. Уберите --out (быстрый прогон уйдёт в runs/) или укажите другую папку.`);
+      process.exit(1);
+    }
   }
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const outDir = out !== undefined
