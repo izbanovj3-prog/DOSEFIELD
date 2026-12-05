@@ -407,7 +407,7 @@ Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm
 
 ```
 npm run typecheck   → 0 errors
-npm test            → 190/190 pass (9 files) at the numeric freeze; 221/221 (12 files) after the 2026-11 audit
+npm test            → 190/190 pass (9 files) at the numeric freeze; 226/226 (13 files) after the 2026-11 audit
 npm run build       → clean
 npm run validate:phase1..5 → phases 1, 3, 4, 5 GATE PASS; phase 2 report-only (no gate)
 npm run report      → regenerates byte-identical output (no drift)
@@ -518,11 +518,12 @@ mission planning.
    events. Mission totals are snapshots at a fixed W.
 10. **ICRP-60 Q(L) is used rather than ICRP-103 w_R.** A convention choice, made to match how
     MSL/RAD reports dose-equivalent; stated in the UI, not an error.
-11. **The five live self-checks shown in the app run only in the browser worker** and are therefore
-    not covered by the `vitest` suite. Three are physics invariants at fixed probes (thick-shield
-    reduction, W-monotonicity, H₂ < PE < Al); comparable checks are asserted in
-    `test/phase2.test.ts` (W, at two points), `test/phase3.test.ts` and `test/phase5.test.ts`. The
-    other two (duration linearity, unit consistency) are arithmetic sanity checks that cannot fail.
+11. **The five live self-checks shown in the app are physics invariants at fixed probes** that
+    depend only on W: thick-shield reduction, W-monotonicity, zero thickness = free space, H₂ < PE < Al, and stopping power within the 2.5 % PSTAR tolerance. The same function
+    (`src/ui/selfChecks.ts`) runs in the browser worker and in `test/selfChecks.test.ts`, so CI
+    checks what the user sees. They are probes, not a check of the user's own configuration.
+    (Before 2026-11 two of the five were arithmetic identities that could not fail; they were
+    replaced.)
 
 The structured version of this list — every omission with its direction of effect, its magnitude,
 and its source — is the *Limitations, structured* table in the repository README, which the in-app
@@ -535,7 +536,7 @@ Methods page renders at the end of the page.
 ```
 npm ci
 npm run typecheck
-npm test                    # 221 tests (190 at the numeric freeze), incl. the PSTAR data-driven suite
+npm test                    # 226 tests (190 at the numeric freeze), incl. the PSTAR data-driven suite
 npm run validate:phase1     # NIST PSTAR stopping power + CSDA range
 npm run validate:phase2     # GCR spectrum → dose → LET → Q(L)
 npm run validate:phase3     # shielding transport + material ranking

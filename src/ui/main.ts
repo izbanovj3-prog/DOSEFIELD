@@ -6,7 +6,8 @@ import './styles.css';
 import { renderProvenance } from './provenance.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
-import type { CurvePoint, CurveSeries, SelfCheck } from './dose.worker.js';
+import type { CurvePoint, CurveSeries } from './dose.worker.js';
+import type { SelfCheck } from './selfChecks.js';
 import type { SpectrumData } from './spectrum.js';
 import { T_INCIDENT_LO, T_INCIDENT_HI, E_RESIDUAL_LO, E_RESIDUAL_HI } from './spectrum.js';
 import type { ValidationSummary } from '../validation/validationSummary.js';
@@ -199,12 +200,11 @@ function requestShieldedSpectrum(): void {
   );
 }
 
-/** Debounced self-check request — carries the live rate/duration for the arithmetic checks. */
+/** Debounced self-check request (the checks depend only on W; see ./selfChecks.ts). */
 function requestSelfChecks(): void {
   clearTimeout(checkTimer);
   checkTimer = window.setTimeout(() => {
-    const r = readout();
-    worker.postMessage({ type: 'selfcheck', W: state.W, rate: r.H, days: state.duration });
+    worker.postMessage({ type: 'selfcheck', W: state.W });
   }, 200);
 }
 
