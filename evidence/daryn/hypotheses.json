@@ -1,0 +1,78 @@
+[
+ {
+  "id": "H0",
+  "statement": "D/D_изм < H/H_изм < 1 < ⟨Q⟩/⟨Q⟩_изм",
+  "prediction": "Апостериорная, не прогноз: закономерность замечена в уже опубликованном сравнении с MSL/RAD (W = 47,50, Al 16 г/см², режим «первичные»).",
+  "falsifiedIf": "Нарушено хотя бы одно из неравенств в замороженных результатах evidence/paper1_results_0130722.json.",
+  "posthoc": true,
+  "preregFile": null,
+  "preregCommit": null,
+  "verdict": "confirmed",
+  "verdictRu": "подтверждена",
+  "value": "0,58 < 0,75 < 1 < 1,31",
+  "details": {
+   "ratioD": 0.5759778328217782,
+   "ratioH": 0.7530042392369918,
+   "ratioQ": 1.3076781270232203
+  }
+ },
+ {
+  "id": "P1",
+  "statement": "При равной поверхностной плотности защиты эквивалентная доза ранжируется H₂ < CH₄ < полиэтилен < вода < Al, и это ранжирование сохраняется при неточности входов модели в пределах их опубликованной неопределённости.",
+  "prediction": "В сценарии вердикта (независимая погрешность S защиты по материалам) ранжирование сохраняется не менее чем в 95 % выборок при каждом t ∈ {5, 10, 20, 30, 40} г/см², в обоих сценариях потока.",
+  "falsifiedIf": "При каком-либо t в каком-либо сценарии потока доля выборок с сохранённым ранжированием < 0,95 (независимый S защиты).",
+  "posthoc": false,
+  "preregFile": "prereg/02_ranking_robustness.md",
+  "preregCommit": "651e99b27cde8ce5141cd1622352f8c00de09609",
+  "verdict": "falsified",
+  "verdictRu": "опровергнута",
+  "value": "мин. доля сохранённого ранжирования 0,827 (независимый S защиты, t = 40 г/см², пара polyethylene<water) при пороге 0,95; общий S защиты: 1,000",
+  "details": {
+   "n": 1000,
+   "seed": 20261205,
+   "verdictScenario": "independent",
+   "p1Holds": false,
+   "minPreservedFraction_independent": 0.827,
+   "minPreservedFraction_common": 1,
+   "worstT_independent": 40,
+   "worstPair_independent": "polyethylene<water"
+  }
+ },
+ {
+  "id": "P2",
+  "statement": "Разрыв по поглощённой дозе (модель 0,264 против измеренных 0,458 мГр/сут) — недостающая физика (непереносимые вторичные частицы), а не неточность входов и не упрощённая геометрия.",
+  "prediction": "max D по 2 × 4000 выборкам Монте-Карло входов < 0,458 мГр/сут и max D по 20 расчётам семейства распределений толщин < 0,458 мГр/сут.",
+  "falsifiedIf": "Хотя бы одна выборка или один член семейства с D ≥ 0,458 мГр/сут.",
+  "posthoc": false,
+  "preregFile": "prereg/03_mc_deficit.md",
+  "preregCommit": "761f28dd0dff51404272311cc99a21850cf084c4",
+  "verdict": "confirmed",
+  "verdictRu": "подтверждена",
+  "value": "max D (МК входов) 0,424, max D (семейство толщин) 0,283 против 0,458 мГр/сут",
+  "details": {
+   "n": 4000,
+   "seed": 20261206,
+   "measuredD": 0.458,
+   "p2Holds": true,
+   "maxD_mc_correlated": 0.424014700990183,
+   "maxD_mc_independent": 0.37448763552476416,
+   "maxD_family_primaries": 0.2825771533302859,
+   "maxD_family_fragmentation": 0.2585441192753864,
+   "nAtOrAboveMeasured_mc": 0,
+   "nFamilyAtOrAboveMeasured": 0
+  }
+ },
+ {
+  "id": "P3",
+  "statement": "Структура расхождения с MSL/RAD (D занижена, ⟨Q⟩ завышена) — свойство модели, а не одного измерения: на другом измерении в межпланетном пространстве она повторится.",
+  "prediction": "D_модель / D_изм ∈ [0,50; 0,70] и ⟨Q⟩_модель / ⟨Q⟩_изм > 1.",
+  "falsifiedIf": "Отношение D вне [0,50; 0,70] или отношение ⟨Q⟩ ≤ 1.",
+  "posthoc": false,
+  "preregFile": "prereg/08_second_measurement.md",
+  "preregCommit": "f57670600a03496faea1ba6ea9faaef876a7602f",
+  "verdict": "no-data",
+  "verdictRu": "нет данных",
+  "value": "второго измерения пока нет (нет файла evidence/daryn/08_second_measurement/results.json)",
+  "details": {}
+ }
+]
