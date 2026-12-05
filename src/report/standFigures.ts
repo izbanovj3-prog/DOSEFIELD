@@ -1,6 +1,7 @@
 /**
  * Stand figures «Рис. 1–10» (ARCHITECTURE.md §8): 45 cm column, PNG at 300 dpi (5315 px wide) and
- * SVG with the text kept as text, plus figures/stand/INDEX.md.
+ * SVG with the text converted to paths (print does not depend on fonts; <title>/<desc> carry the
+ * title and caption), plus figures/stand/INDEX.md and figures.json.
  *
  *   npm run figures:stand        (tsx src/report/standFigures.ts)
  *
@@ -9,7 +10,8 @@
  * and nothing is written. The Monte-Carlo histograms (Рис. 5) are regenerated with the code and
  * seed of evidence/daryn/03_mc_deficit and must reproduce its stored max / p95 / median exactly.
  *
- * Text is at least 100 px at 300 dpi (24 pt in print); `setFont` refuses anything smaller.
+ * Text is at least 100 px at 300 dpi (24 pt in print); `setFont` refuses anything smaller, except
+ * subscripts written as «_{…}» (≥ SUB_MIN_PX). A bare «_» in drawn text is refused.
  * Colours and fonts come from palette.ts only; curves use LINE_COLOR, fills MATERIAL_COLOR.
  * `figureData(n)` is the pure data step (files in, plain object out) for tests.
  */
@@ -18,7 +20,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCanvas, GlobalFonts, SvgExportFlag, type SKRSContext2D } from '@napi-rs/canvas';
-import { PALETTE, MATERIAL_COLOR, LINE_COLOR, ROLE_COLOR, FONT_STACK, canvasFont, firstAvailable, type MaterialKey } from './palette.js';
+import { PALETTE, MATERIAL_COLOR, LINE_COLOR, ROLE_COLOR, FONT_STACK, canvasFont, firstAvailable, type MaterialKey, type ManifestEntry } from './palette.js';
 import { differentialFluxMatthia, W_CRUISE_2012 } from '../../data/gcr/matthia2013.js';
 import { computeFreeSpaceDose, E_LO_MEV, E_HI_MEV } from '../dose/doseModel.js';
 import { runMonteCarlo, quantile } from '../validation/monteCarlo.js';
@@ -26,8 +28,8 @@ import { buildRadMcConfig } from '../validation/mcDeficit.js';
 
 // ───────────────────────────── paths and files ─────────────────────────────
 
-export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const OUT_DIR = path.join(REPO_ROOT, 'figures', 'stand');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT_DIR = path.join(REPO_ROOT, 'figures', 'stand');
 const COMMAND = 'npm run figures:stand';
 
 const F_P1 = 'evidence/paper1_results_0130722.json';
@@ -85,7 +87,7 @@ const sBool = (id: string, key: string): boolean => bool(summaryOf(id)[key], `${
 // ───────────────────────────── formatting (Russian) ─────────────────────────────
 
 /** Decimal comma and a true minus sign: ru(-0.615, 2) → «−0,62». */
-export function ru(x: number, digits: number): string {
+function ru(x: number, digits: number): string {
   const s = Math.abs(x).toFixed(digits);
   const neg = x < 0 && Number(s) !== 0;
   return (neg ? '−' : '') + s.replace('.', ',');
@@ -103,9 +105,9 @@ const MAT_RU: Record<MaterialKey, string> = { aluminum: 'Al', water: 'вода',
 type Ctx = SKRSContext2D;
 interface Box { x: number; y: number; w: number; h: number }
 
-export const FIG_WIDTH_PX = 5315; // 45 cm at 300 dpi
-export const DPI = 300;
-export const MIN_TEXT_PX = 100; // 24 pt at 300 dpi = 100 px
+const FIG_WIDTH_PX = 5315; // 45 cm at 300 dpi
+const DPI = 300;
+const MIN_TEXT_PX = 100; // 24 pt at 300 dpi = 100 px
 const W = FIG_WIDTH_PX;
 const M = 200; // outer margin
 const MM5 = (DPI / 25.4) * 5; // 5 mm "millimetre paper" step
@@ -121,23 +123,82 @@ interface TextOpt {
   align?: 'left' | 'right' | 'center';
   baseline?: 'alphabetic' | 'top' | 'middle' | 'bottom';
   maxW?: number; // throw if the text is wider (catches overflow while composing)
+  /** draw as is: no subscript markup (file paths and JSON keys in the source line keep their «_») */
+  literal?: boolean;
 }
-function setFont(ctx: Ctx, kind: FontKind, size: number, weight: number | 'normal'): void {
-  if (size < MIN_TEXT_PX) fail(`text size ${size} px < ${MIN_TEXT_PX} px (24 pt at 300 dpi)`);
+/**
+ * Subscripts: «S_{T}», «D_{изм}» in a drawn string are set as a real subscript (smaller, lowered),
+ * never as a literal underscore. A subscript is SUB_SCALE of its line, but not under SUB_MIN_PX
+ * (80 px = 19 pt at 300 dpi); every other glyph keeps the 100 px minimum. Captions stored in
+ * figures.json carry no markup (they are worded without subscripts), so `_{` appears only in the
+ * drawn body of a figure.
+ */
+const SUB_MIN_PX = 80;
+const SUB_SCALE = 0.75;
+const SUB_DROP = 0.2; // of the line's size, below its alphabetic baseline
+const subSize = (size: number): number => Math.max(SUB_MIN_PX, Math.round(size * SUB_SCALE));
+interface Seg { s: string; sub: boolean }
+function segments(s: string, literal = false): Seg[] {
+  if (literal) return [{ s, sub: false }];
+  const out: Seg[] = [];
+  let last = 0;
+  for (const m of s.matchAll(/_\{([^{}]*)\}/g)) {
+    if (m.index! > last) out.push({ s: s.slice(last, m.index), sub: false });
+    out.push({ s: m[1]!, sub: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < s.length) out.push({ s: s.slice(last), sub: false });
+  if (out.some((g) => !g.sub && g.s.includes('_'))) fail(`literal underscore in drawn text «${s}» (use _{…} for a subscript)`);
+  return out;
+}
+/** Drawn text with the markup removed: what a reader sees, e.g. for <desc>. */
+export const plainText = (s: string): string => s.replace(/_\{([^{}]*)\}/g, '$1');
+
+function setFont(ctx: Ctx, kind: FontKind, size: number, weight: number | 'normal', minPx = MIN_TEXT_PX): void {
+  if (size < minPx) fail(`text size ${size} px < ${minPx} px (${Math.round((minPx * 72) / DPI)} pt at 300 dpi)`);
   ctx.font = canvasFont(kind, size, weight);
 }
+function segWidths(ctx: Ctx, segs: Seg[], kind: FontKind, size: number, weight: number | 'normal'): number[] {
+  return segs.map((g) => {
+    setFont(ctx, kind, g.sub ? subSize(size) : size, weight, g.sub ? SUB_MIN_PX : MIN_TEXT_PX);
+    return ctx.measureText(g.s).width;
+  });
+}
 function measure(ctx: Ctx, s: string, o: TextOpt = {}): number {
-  setFont(ctx, o.kind ?? 'ui', o.size ?? SZ.label, o.weight ?? 'normal');
-  return ctx.measureText(s).width;
+  return segWidths(ctx, segments(s, o.literal), o.kind ?? 'ui', o.size ?? SZ.label, o.weight ?? 'normal').reduce((a, b) => a + b, 0);
 }
 function text(ctx: Ctx, s: string, x: number, y: number, o: TextOpt = {}): number {
-  setFont(ctx, o.kind ?? 'ui', o.size ?? SZ.label, o.weight ?? 'normal');
-  const w = ctx.measureText(s).width;
-  if (o.maxW !== undefined && w > o.maxW + 1) fail(`text «${s}» is ${Math.round(w)} px wide, room ${Math.round(o.maxW)} px`);
+  const kind = o.kind ?? 'ui';
+  const size = o.size ?? SZ.label;
+  const weight = o.weight ?? 'normal';
+  const segs = segments(s, o.literal);
+  const ws = segWidths(ctx, segs, kind, size, weight);
+  const w = ws.reduce((a, b) => a + b, 0);
+  if (o.maxW !== undefined && w > o.maxW + 1) fail(`text «${plainText(s)}» is ${Math.round(w)} px wide, room ${Math.round(o.maxW)} px`);
   ctx.fillStyle = o.color ?? PALETTE.text;
-  ctx.textAlign = o.align ?? 'left';
-  ctx.textBaseline = o.baseline ?? 'alphabetic';
-  ctx.fillText(s, x, y);
+  const baseline = o.baseline ?? 'alphabetic';
+  if (segs.length === 1 && !segs[0]!.sub) {
+    setFont(ctx, kind, size, weight);
+    ctx.textAlign = o.align ?? 'left';
+    ctx.textBaseline = baseline;
+    ctx.fillText(s, x, y);
+    return w;
+  }
+  // with subscripts: lay the runs out left to right on the line's alphabetic baseline
+  setFont(ctx, kind, size, weight);
+  const capAt = (b: typeof baseline): number => {
+    ctx.textBaseline = b;
+    return ctx.measureText('H').actualBoundingBoxAscent;
+  };
+  const yAlpha = y + capAt('alphabetic') - capAt(baseline);
+  let cx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  segs.forEach((g, i) => {
+    setFont(ctx, kind, g.sub ? subSize(size) : size, weight, g.sub ? SUB_MIN_PX : MIN_TEXT_PX);
+    ctx.fillText(g.s, cx, g.sub ? yAlpha + SUB_DROP * size : yAlpha);
+    cx += ws[i]!;
+  });
   return w;
 }
 function wrap(ctx: Ctx, s: string, maxW: number, o: TextOpt = {}): string[] {
@@ -361,7 +422,7 @@ function legendSwatch(ctx: Ctx, x: number, y: number, fill: string, label: strin
 
 // ───────────────────────────── figure specification ─────────────────────────────
 
-export interface Source { file: string; keys: string }
+interface Source { file: string; keys: string }
 interface FigureSpec<D> {
   n: number;
   name: string; // file stem after figNN_
@@ -370,6 +431,8 @@ interface FigureSpec<D> {
   caption: (d: D) => string;
   /** the site figure showing the same quantity, if any */
   site?: string;
+  /** numbers printed on the figure that no committed JSON stores (computed while rendering), and how */
+  unstored?: (d: D) => string;
   sources: Source[];
   data: () => D;
   /** draws the body into the box (height free); returns the y below the last mark */
@@ -378,7 +441,7 @@ interface FigureSpec<D> {
 
 // ═════════════════════════════ Рис. 1 — model scheme ═════════════════════════════
 
-export function fig01Data() {
+function fig01Data() {
   return {
     eLoMeV: E_LO_MEV,
     eHiMeV: E_HI_MEV,
@@ -456,7 +519,7 @@ const Z_GROUPS = [
   { key: 'Z9_28', label: 'Z 9–28', lo: 9, hi: 28 },
 ] as const;
 
-export function fig02Data() {
+function fig02Data() {
   const p1 = readJson(F_P1);
   const Wmsl = num(p1.W.headline, `${F_P1} W.headline`);
   same('W of the MSL cruise (W_CRUISE_2012 vs W.headline)', W_CRUISE_2012, Wmsl, 0);
@@ -549,7 +612,7 @@ function drawFig02(ctx: Ctx, d: Fig02, top: number): number {
 
 // ═════════════════════════════ Рис. 3 — PSTAR residuals ═════════════════════════════
 
-export function fig03Data() {
+function fig03Data() {
   const id = '01_pstar_stats';
   const pts = tableOf(id, 'points');
   const p1 = readJson(F_P1);
@@ -570,7 +633,8 @@ export function fig03Data() {
     slopeHi: sNum(id, `${m}_slopeHi`),
     intercept: sNum(id, `${m}_intercept`),
     points: pts.filter((r) => r.material === m).map((r) => ({ E: num(r.E_MeV, 'E'), dev: num(r.dev_pct, 'dev') })),
-  }));
+  })).map((x) => ({ ...x, eMin: Math.min(...x.points.map((q) => q.E)), eMax: Math.max(...x.points.map((q) => q.E)) }));
+  preregSays('prereg/01_pstar_stats.md', 'по всем 10 точкам — регрессия δ = a + b·ln(E / 1 МэВ)');
   return {
     mats,
     maxGe10,
@@ -597,14 +661,16 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
     xFmt: (v) => ru(v, 0),
     yFmt: (v) => ru(v, yt.digits),
     xLabel: 'Энергия протона E, МэВ (логарифмическая шкала)',
-    yLabel: 'δ = (S_модель − S_PSTAR) / S_PSTAR, %',
+    yLabel: 'δ = (S_{модель} − S_{PSTAR}) / S_{PSTAR}, %',
   });
   line(ctx, b.x, p.Y(0), b.x + b.w, p.Y(0), PALETTE.dim, LW.axis);
   text(ctx, 'E ≥ 10 МэВ', b.x + b.w - 40, b.y + 130, { size: SZ.label, color: ROLE_COLOR.model, weight: 700, align: 'right' });
   p.clip(ctx);
+  // the pre-registered fit δ = a + b·ln E, drawn only over the energies of its own points (thin,
+  // dashed: it is there for the sign of the slope, the points do not lie on a straight line)
   for (const m of d.mats) {
-    const xs = [0.8, 1250];
-    polyline(ctx, xs.map((e) => [p.X(e), p.Y(m.intercept + m.slope * Math.log(e))] as [number, number]), LINE_COLOR[m.m], LW.thin);
+    const xs = [m.eMin, m.eMax];
+    polyline(ctx, xs.map((e) => [p.X(e), p.Y(m.intercept + m.slope * Math.log(e))] as [number, number]), LINE_COLOR[m.m], LW.grid + 1, [26, 18]);
   }
   for (const m of d.mats) for (const q of m.points) dot(ctx, p.X(q.E), p.Y(q.dev), 26, MATERIAL_COLOR[m.m], LINE_COLOR[m.m], 6);
   ctx.restore();
@@ -629,7 +695,7 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
   });
   // direct labels: material and slope b of δ = a + b·ln E
   const labels = spread(
-    d.mats.map((m) => ({ y: p.Y(m.intercept + m.slope * Math.log(1250)), m })),
+    d.mats.map((m) => ({ y: p.Y(m.intercept + m.slope * Math.log(m.eMax)), m })),
     125,
     b.y + 60,
     b.y + b.h,
@@ -642,13 +708,15 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
       baseline: 'middle',
       maxW: W - M - (b.x + b.w + 50),
     });
-  const note = `Затенено — рабочая область модели (E ≥ 10 МэВ). Линии: δ = a + b · ln E по 10 точкам; b\u00a0<\u00a00 и верхняя граница 95\u00a0% ДИ\u00a0<\u00a00 у всех пяти материалов: ${d.slopeNegativeAll && d.allCiBelowZero ? 'да' : 'нет'}.`;
+  const eLo = Math.min(...d.mats.map((m) => m.eMin));
+  const eHi = Math.max(...d.mats.map((m) => m.eMax));
+  const note = `Затенено — рабочая область модели (E ≥ 10 МэВ). Штриховые линии — заранее заявленная (пререг 01) регрессия δ = a + b · ln E по ${d.mats[0]!.points.length} точкам ${ru(eLo, 0)}–${ru(eHi, 0)} МэВ; показана только ради знака наклона. Наклон b\u00a0<\u00a00 и верхняя граница 95\u00a0% ДИ\u00a0<\u00a00 у всех пяти материалов: ${d.slopeNegativeAll && d.allCiBelowZero ? 'да' : 'нет'}.`;
   return para(ctx, note, b.x, b.y + b.h + 470, W - M - b.x, 140, { size: SZ.label, color: PALETTE.body }) - 60;
 }
 
 // ═════════════════════════════ Рис. 4 — RAD comparison ═════════════════════════════
 
-export function fig04Data() {
+function fig04Data() {
   const p1 = readJson(F_P1);
   const uq = readJson(F_UQ);
   const hyp = readJson(F_HYP);
@@ -725,7 +793,7 @@ function drawFig04(ctx: Ctx, d: Fig04, top: number): number {
 
 // ═════════════════════════════ Рис. 5 — MC histograms (03, both flux scenarios) ═════════════════════════════
 
-export function fig05Data() {
+function fig05Data() {
   const id = '03_mc_deficit';
   const seed = sNum(id, 'seed');
   const n = sNum(id, 'n');
@@ -837,7 +905,7 @@ function drawFig05(ctx: Ctx, d: Fig05, top: number): number {
       for (const s of d.scen) {
         const x = p.X(s.maxD);
         const st = SCEN_STYLE[s.scen];
-        text(ctx, `max ${ru(s.maxD, 3)}`, x - 30, rowY(b, row), { size: SZ.label, color: st.color, weight: 700, align: 'right' });
+        text(ctx, `макс. ${ru(s.maxD, 3)}`, x - 30, rowY(b, row), { size: SZ.label, color: st.color, weight: 700, align: 'right' });
         line(ctx, x, rowY(b, row) - 60, x, b.y + b.h - 110, st.color, 5, [12, 10]);
         arrowHead(ctx, x, b.y + b.h - 30, Math.PI / 2, 70, st.color);
         row++;
@@ -860,7 +928,7 @@ function drawFig05(ctx: Ctx, d: Fig05, top: number): number {
 // ═════════════════════════════ Рис. 6 — Sobol indices for H ═════════════════════════════
 
 const SOBOL_RU: Record<string, string> = { flux: 'поток ГКЛ', tissue: 'S ткани', shield: 'S защиты', W: 'модуляция W', t: 'толщина t' };
-export function fig06Data() {
+function fig06Data() {
   const id = '04_sobol';
   const rows = tableOf(id, 'indices').filter((r) => r.output === 'H');
   const inputs = ['flux', 'tissue', 'shield', 'W', 't'];
@@ -887,11 +955,18 @@ export function fig06Data() {
     same(`04 ${s} ΣS (sum of table vs summary)`, idx.reduce((a, x) => a + x.S, 0), sumS, 1e-12);
     return { scen: s, idx, sumS, sumInBand: Math.abs(sumS - 1) <= 0.1 };
   });
+  const band = { lo: 0.9, hi: 1.1 };
+  // printed on panel (в): point estimates relative to the band, not a pass/fail
+  const sumLabels = scen.map(
+    (x) =>
+      `${x.scen === 'correlated' ? 'коррел.' : 'незав.'}: ${ru(x.sumS, 3)} (точечная оценка, ${x.sumInBand ? 'внутри' : 'вне'} ${ru(band.lo, 1)}–${ru(band.hi, 1)})`,
+  );
   return {
+    sumLabels,
     N: sNum(id, 'N'),
     nBoot: sNum(id, 'nBoot'),
     scen,
-    band: { lo: 0.9, hi: 1.1 },
+    band,
     stThreshold: 0.7,
     predictionNotFalsified: sBool(id, 'predictionNotFalsified'),
     predictionAllPartsHold: sBool(id, 'predictionAllPartsHold'),
@@ -902,8 +977,8 @@ function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
   const gap = 260;
   const pw = (W - 2 * M - gap) / 2;
   let lx = M;
-  lx = legendSwatch(ctx, lx, top + 60, rgba(ROLE_COLOR.model, 0.35), 'S_i — первого порядка', ROLE_COLOR.model);
-  lx = legendSwatch(ctx, lx, top + 60, ROLE_COLOR.model, 'S_T — полный');
+  lx = legendSwatch(ctx, lx, top + 60, rgba(ROLE_COLOR.model, 0.35), 'S_{i} — первого порядка', ROLE_COLOR.model);
+  lx = legendSwatch(ctx, lx, top + 60, ROLE_COLOR.model, 'S_{T} — полный');
   legendLine(ctx, lx, top + 60, PALETTE.ink, '95 % ДИ (бутстреп)', [], 7);
   const xa = { min: -0.2, max: 1.2 };
   d.scen.forEach((s, i) => {
@@ -914,7 +989,7 @@ function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
     drawAxes(ctx, p, { xTicks: [0, 0.5, 1], yTicks: [], xFmt: (v) => ru(v, 1), yFmt: () => '', xLabel: 'индекс Соболя для H' });
     line(ctx, p.X(0), b.y, p.X(0), b.y + b.h, PALETTE.dim, LW.axis);
     line(ctx, p.X(d.stThreshold), b.y, p.X(d.stThreshold), b.y + b.h, PALETTE.dim, 5, [20, 16]);
-    text(ctx, `S_T > ${ru(d.stThreshold, 1)}`, p.X(d.stThreshold) + 20, b.y + b.h - 40, { size: SZ.small, color: PALETTE.dim });
+    text(ctx, `S_{T} > ${ru(d.stThreshold, 1)}`, p.X(d.stThreshold) + 20, b.y + b.h - 40, { size: SZ.small, color: PALETTE.dim });
     const rowH = b.h / s.idx.length;
     s.idx.forEach((r, k) => {
       const yc = b.y + rowH * (k + 0.5);
@@ -935,29 +1010,33 @@ function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
   });
   // ΣS_i against the prediction 1,0 ± 0,1
   const sy = top + 380 + 1900 + 560;
-  panelTitle(ctx, 'в) Сумма ΣS_i для H и прогноз пререга 04: 1,0 ± 0,1', M, sy, W - 2 * M);
-  const sb: Box = { x: M + 300, y: sy + 120, w: W - 2 * M - 600, h: 260 };
+  panelTitle(ctx, 'в) Сумма ΣS_{i} для H (точечная оценка) и прогноз пререга 04: 1,0 ± 0,1', M, sy, W - 2 * M);
+  const sb: Box = { x: M + 300, y: sy + 190, w: W - 2 * M - 600, h: 260 };
   const sxa = { min: 0.5, max: 1.2 };
   const sp = new Plot(sb, sxa, { min: 0, max: 1 });
   const st = niceTicks(sxa.min, sxa.max, 7);
   drawAxes(ctx, sp, { xTicks: st.ticks, yTicks: [], xFmt: (v) => ru(v, 1), yFmt: () => '' });
   rect(ctx, sp.X(d.band.lo), sb.y, sp.X(d.band.hi) - sp.X(d.band.lo), sb.h, rgba(PALETTE.ok, 0.14), PALETTE.ok, 4);
   text(ctx, 'прогноз', sp.X(1), sb.y - 30, { size: SZ.small, color: PALETTE.ok, align: 'center', weight: 700 });
-  d.scen.forEach((s) => {
+  // each point carries its short tag; the full labels are listed under the axis, one row each, with
+  // a marker of the point's colour (no leader lines: they would cross the other label)
+  const tag = (x: (typeof d.scen)[number]): string => (x.scen === 'correlated' ? 'коррел.' : 'незав.');
+  d.sumLabels.forEach((lab, k) => {
+    const s = d.scen[k]!;
     const c = s.sumInBand ? PALETTE.ink : ROLE_COLOR.warning;
     const x = sp.X(s.sumS);
     dot(ctx, x, sb.y + sb.h / 2, 46, c);
-    const lab = `${s.scen === 'correlated' ? 'коррел.' : 'незав.'}: ${ru(s.sumS, 3)} — ${s.sumInBand ? 'в прогнозе' : 'вне прогноза'}`;
-    line(ctx, x, sb.y + sb.h / 2, x, sb.y + sb.h + 190, c, 5);
-    // the in-band point sits right of the out-of-band one here (0,933 vs 0,725): left-align it
-    text(ctx, lab, s.sumInBand ? x - 40 : x, sb.y + sb.h + 300, { size: SZ.label, weight: 700, color: c, align: s.sumInBand ? 'left' : 'center' });
+    text(ctx, tag(s), x + 70, sb.y + sb.h / 2, { size: SZ.small, weight: 700, color: c, baseline: 'middle' });
+    const ly = sb.y + sb.h + 300 + k * 150;
+    dot(ctx, M + 40, ly, 32, c);
+    text(ctx, lab, M + 110, ly, { size: SZ.label, weight: 700, color: c, baseline: 'middle', maxW: W - 2 * M - 110 });
   });
-  return sb.y + sb.h + 340;
+  return sb.y + sb.h + 300 + 150 * (d.sumLabels.length - 1) + 80;
 }
 
 // ═════════════════════════════ Рис. 7 — thickness-distribution family ═════════════════════════════
 
-export function fig07Data() {
+function fig07Data() {
   const id = '03_mc_deficit';
   const fam = tableOf(id, 'family');
   const shell = readJson(F_SHELL);
@@ -996,10 +1075,10 @@ function drawFig07(ctx: Ctx, d: Fig07, top: number): number {
   const gap = 260;
   const pw = (W - 2 * M - gap) / 2;
   let lx = M;
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 'первичные, t_L = 1 г/см²');
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 't_L = 5', [34, 22]);
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 'с фрагментацией, t_L = 1');
-  legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 't_L = 5', [34, 22]);
+  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 'первичные, t_{L} = 1 г/см²');
+  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 't_{L} = 5', [34, 22]);
+  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 'с фрагментацией, t_{L} = 1');
+  legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 't_{L} = 5', [34, 22]);
   let lx2 = M;
   lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.primaries.color, 'равномерно 16 г/см²: первичные', [8, 18], 8);
   lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.fragmentation.color, 'с фрагментацией', [8, 18], 8);
@@ -1041,7 +1120,7 @@ function drawFig07(ctx: Ctx, d: Fig07, top: number): number {
 
 // ═════════════════════════════ Рис. 8 — deficit waterfall ═════════════════════════════
 
-export function fig08Data() {
+function fig08Data() {
   const id = '06_deficit_budget';
   const wf = tableOf(id, 'waterfall');
   const steps = wf.map((r) => ({ step: str(r.step, 'step'), value: num(r.value, 'value'), cumulative: num(r.cumulative, 'cumulative') }));
@@ -1128,7 +1207,7 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
 
 // ═════════════════════════════ Рис. 9 — H(t) and the P1 check ═════════════════════════════
 
-export function fig09Data() {
+function fig09Data() {
   const p1 = readJson(F_P1);
   const sweep: Json[] = p1.sweep;
   const band = num(p1.unc.total, 'unc.total');
@@ -1155,21 +1234,43 @@ export function fig09Data() {
     flips
       .filter((r) => r.stopScenario === 'independent' && r.fluxScenario === flux && r.pair === worstPair)
       .map((r) => ({ t: num(r.t, 't'), v: num(r.flipped, 'flipped') }));
+  // the verdict scenario (independent S of the shield), both flux scenarios: the range printed on (б)
+  const indAll = [...pIndCorr, ...pIndInd].map((x) => x.v);
+  const loInd = Math.min(...indAll);
+  const hiInd = Math.max(...indAll);
+  same('P1 range low = min preserved', loInd, minInd, 0);
+  const n = sNum(id, 'n');
+  const threshold = sNum(id, 'threshold');
+  const statement = `П1 опровергнута: доля выборок с сохранённым порядком ${ru(loInd, 3)}–${ru(hiInd, 3)} < ${ru(threshold, 2)}`;
+  // solid (correlated flux) and dashed (independent flux) lines of (б): largest gap at equal t
+  const gap = (a: { t: number; v: number }[], b: { t: number; v: number }[]): number =>
+    Math.max(...a.map((x) => Math.abs(x.v - (b.find((y) => y.t === x.t) ?? fail(`02: no t = ${x.t} in the other flux scenario`)).v)));
+  const flipCorr = flip('correlated');
+  const flipInd = flip('independent');
+  const scenarioGap = Math.max(gap(pIndCorr, pIndInd), gap(flipCorr, flipInd));
+  // «≤ x» must hold: round the gap up to the printed 3 decimals
+  const scenarioGapUp = Math.ceil(scenarioGap * 1000 - 1e-9) / 1000;
+  if (scenarioGapUp > 0.01) fail(`Рис. 9б says the two flux scenarios coincide, but they differ by ${scenarioGap}`);
   return {
     W: 0,
     curves,
     band,
     p1: {
-      n: sNum(id, 'n'),
-      threshold: sNum(id, 'threshold'),
+      lo: loInd,
+      hi: hiInd,
+      statement,
+      scenarioGap,
+      scenarioNote: `линии двух сценариев потока совпадают (разница ≤ ${ru(scenarioGapUp, 3)})`,
+      n,
+      threshold,
       holds: sBool(id, 'p1Holds'),
       minInd,
       worstPair,
       indCorr: pIndCorr,
       indInd: pIndInd,
       common: pCommon,
-      flipCorr: flip('correlated'),
-      flipInd: flip('independent'),
+      flipCorr,
+      flipInd,
     },
   };
 }
@@ -1221,7 +1322,7 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
   if (d.p1.holds) fail('Рис. 9 text assumes P1 falsified, but 02 says p1Holds = true');
   const by = b.y + b.h + 520;
   panelTitle(ctx, 'б) Проверка П1: сохраняется ли порядок H₂ < CH₄ < ПЭ < вода < Al', M, by, W - 2 * M);
-  text(ctx, `П1 опровергнута: доля выборок с сохранённым порядком не больше ${ru(d.p1.minInd, 3)} < ${ru(d.p1.threshold, 2)} (из ${ru(d.p1.n, 0)})`, M, by + 150, {
+  text(ctx, d.p1.statement, M, by + 150, {
     size: SZ.label,
     weight: 700,
     color: ROLE_COLOR.warning,
@@ -1235,7 +1336,7 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
     xFmt: (v) => ru(v, 0),
     yFmt: (v) => ru(v, 1),
     xLabel: 'толщина защиты t, г/см²',
-    yLabel: 'доля выборок',
+    yLabel: `доля из ${ru(d.p1.n, 0)} выборок при каждом t`,
     yLabelX: M,
   });
   line(ctx, qb.x, q.Y(d.p1.threshold), qb.x + qb.w, q.Y(d.p1.threshold), ROLE_COLOR.warning, 7, [26, 16]);
@@ -1253,8 +1354,8 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
     [
       { y: q.Y(1), s: 'общий S защиты: 1,000', c: PALETTE.dim },
       { y: q.Y(d.p1.threshold), s: `порог ${ru(d.p1.threshold, 2)}`, c: ROLE_COLOR.warning },
-      { y: q.Y(ic[ic.length - 1]!.v), s: `независимый S: ${ru(ic[0]!.v, 3)}…${ru(ic[ic.length - 1]!.v, 3)}`, c: PALETTE.ink },
-      { y: q.Y(fl[fl.length - 1]!.v), s: `ПЭ и вода меняются: ${ru(fl[0]!.v, 3)}…${ru(fl[fl.length - 1]!.v, 3)}`, c: LINE_COLOR.water },
+      { y: q.Y(ic[ic.length - 1]!.v), s: `независимый S: от ${ru(ic[0]!.v, 3)} до ${ru(ic[ic.length - 1]!.v, 3)}`, c: PALETTE.ink },
+      { y: q.Y(fl[fl.length - 1]!.v), s: `вода < ПЭ: от ${ru(fl[0]!.v, 3)} до ${ru(fl[fl.length - 1]!.v, 3)}`, c: LINE_COLOR.water },
     ],
     125,
     qb.y,
@@ -1264,13 +1365,37 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
   let lx3 = M;
   lx3 = legendLine(ctx, lx3, qb.y + qb.h + 380, PALETTE.ink, 'поток ГКЛ коррелирован по группам Z');
   legendLine(ctx, lx3, qb.y + qb.h + 380, PALETTE.ink, 'независим', [30, 20], LW.thin);
-  return qb.y + qb.h + 440;
+  text(ctx, `${d.p1.scenarioNote[0]!.toUpperCase()}${d.p1.scenarioNote.slice(1)}.`, M, qb.y + qb.h + 530, { size: SZ.small, color: PALETTE.body, baseline: 'middle', maxW: W - 2 * M });
+  return qb.y + qb.h + 590;
 }
 
 // ═════════════════════════════ Рис. 10 — hypotheses and verdicts ═════════════════════════════
 
 type Verdict = 'confirmed' | 'falsified' | 'no-data' | 'partial';
-export function fig10Data() {
+/** «Intel(R) Xeon(R) Processor @ 2.30GHz» → «Intel Xeon, 2,30 ГГц»: the model name verbatim, the clock in Russian. */
+export function cpuRu(cpu: string): string {
+  return cpu
+    .replace(/\((R|TM)\)/g, '')
+    .replace(/\s+(CPU|Processor)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\s*@\s*(\d+)(?:\.(\d+))?\s*GHz/, (_, a: string, b?: string) => `, ${a}${b ? `,${b}` : ''}\u00a0ГГц`);
+}
+interface Fig10Row {
+  id: string;
+  claim: string;
+  result: string;
+  verdict: Verdict;
+  verdictRu: string;
+  /** a post-hoc observation: verdict drawn in a neutral colour */
+  posthoc?: boolean;
+  /** neutral qualification under the verdict */
+  note?: string;
+  /** a part of the prediction that was not met: red, under the verdict */
+  unmet?: string;
+  prereg: string;
+}
+function fig10Data() {
   const hyp = readJson(F_HYP) as Json[];
   const H = (id: string): Json => hyp.find((h) => h.id === id) ?? fail(`hypotheses.json: no ${id}`);
   const h0 = H('H0');
@@ -1286,12 +1411,22 @@ export function fig10Data() {
     if (v !== 'confirmed' && v !== 'falsified' && v !== 'no-data') fail(`unknown verdict ${v}`);
     return v;
   };
-  const hypRows = [
-    { id: 'H0', claim: 'Апостериорная, не прогноз: D/D_изм < H/H_изм < 1 < ⟨Q⟩/⟨Q⟩_изм для MSL/RAD', result: str(h0.value, 'H0.value'), verdict: vOf(h0), verdictRu: str(h0.verdictRu, 'H0'), prereg: '—' },
+  const hypRows: Fig10Row[] = [
+    {
+      id: 'H0',
+      claim: 'Замечена после расчёта: D/D_{изм} < H/H_{изм} < 1 < ⟨Q⟩/⟨Q⟩_{изм} для MSL/RAD',
+      result: str(h0.value, 'H0.value'),
+      verdict: vOf(h0),
+      verdictRu: str(h0.verdictRu, 'H0'),
+      // not a prediction: its verdict is drawn in a neutral colour, never the green of a confirmed prediction
+      posthoc: bool(h0.posthoc, 'H0.posthoc'),
+      note: 'апостериорная, не прогноз',
+      prereg: '—',
+    },
     {
       id: 'П1',
-      claim: 'Порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется не менее чем в 95 % выборок при t = 5…40 г/см²',
-      result: `min ${ru(num(p1.details.minPreservedFraction_independent, 'P1'), 3)} (t = ${p1.details.worstT_independent} г/см², ПЭ/вода) < 0,95`,
+      claim: 'Порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется не менее чем в 95 % выборок при t = 5–40 г/см²',
+      result: `мин. ${ru(num(p1.details.minPreservedFraction_independent, 'P1'), 3)} (t = ${p1.details.worstT_independent} г/см², ПЭ/вода) < 0,95`,
       verdict: vOf(p1),
       verdictRu: str(p1.verdictRu, 'P1'),
       prereg: short(str(p1.preregCommit, 'P1 prereg')),
@@ -1299,14 +1434,16 @@ export function fig10Data() {
     {
       id: 'П2',
       claim: 'Ни одна выборка МК (2 × 4000) и ни один из 20 расчётов семейства толщин не даёт D\u00a0≥\u00a00,458\u00a0мГр/сут',
-      result: `max D: ${ru(Math.max(num(p2.details.maxD_mc_correlated, 'P2'), num(p2.details.maxD_mc_independent, 'P2')), 3)} (МК), ${ru(Math.max(num(p2.details.maxD_family_primaries, 'P2'), num(p2.details.maxD_family_fragmentation, 'P2')), 3)} (толщины)`,
+      result: `макс. D: ${ru(Math.max(num(p2.details.maxD_mc_correlated, 'P2'), num(p2.details.maxD_mc_independent, 'P2')), 3)} (МК), ${ru(Math.max(num(p2.details.maxD_family_primaries, 'P2'), num(p2.details.maxD_family_fragmentation, 'P2')), 3)} (толщины)`,
       verdict: vOf(p2),
       verdictRu: str(p2.verdictRu, 'P2'),
+      // P2 tests only that inputs and geometry do not close the gap; the secondaries are not computed
+      note: 'вклад вторичных частиц не рассчитан',
       prereg: short(str(p2.preregCommit, 'P2 prereg')),
     },
     {
       id: 'П3',
-      claim: 'На втором измерении: D_мод/D_изм ∈ [0,50; 0,70] и ⟨Q⟩_мод/⟨Q⟩_изм > 1',
+      claim: 'На втором измерении: D_{мод}/D_{изм} ∈ [0,50; 0,70] и ⟨Q⟩_{мод}/⟨Q⟩_{изм} > 1',
       result: 'второго измерения пока нет',
       verdict: vOf(p3),
       verdictRu: str(p3.verdictRu, 'P3'),
@@ -1327,7 +1464,7 @@ export function fig10Data() {
   const under1s = sBool('07_perf_bench', 'curveUnder1s');
   preregSays('prereg/07_perf_bench.md', 'медиана времени кривой < 1 с');
   if (under1s !== curve < 1000) fail('07: curveUnder1s disagrees with curve_median_ms');
-  const anaRows = [
+  const anaRows: Fig10Row[] = [
     {
       id: '01',
       claim: 'PSTAR: отклонение δ убывает с энергией: наклон b < 0 у всех 5 материалов, 95 % ДИ < 0',
@@ -1338,10 +1475,11 @@ export function fig10Data() {
     },
     {
       id: '04',
-      claim: 'Индексы Соболя: для H главный вход — поток (S_T > 0,7), второй — S ткани; ΣS_i = 1,0 ± 0,1',
-      result: `S_T потока ${ru(sNum('04_sobol', 'correlated_H_ST_flux'), 2)} и ${ru(sNum('04_sobol', 'independent_H_ST_flux'), 2)}; ΣS_i ${ru(sumC, 3)} (коррел.), ${ru(sumI, 3)} (незав.)`,
+      claim: 'Индексы Соболя: для H главный вход — поток (S_{T} > 0,7), второй — S ткани; ΣS_{i} = 1,0 ± 0,1',
+      result: `S_{T} потока ${ru(sNum('04_sobol', 'correlated_H_ST_flux'), 2)} и ${ru(sNum('04_sobol', 'independent_H_ST_flux'), 2)}; ΣS_{i} ${ru(sumC, 3)} (коррел.), ${ru(sumI, 3)} (незав.), точечные оценки`,
       verdict: (sobolMain ? (sobolAll ? 'confirmed' : 'partial') : 'falsified') as Verdict,
-      verdictRu: sobolMain ? (sobolAll ? 'подтверждён' : 'не опровергнут\nчасть ΣS_i не выполнена') : 'опровергнут',
+      verdictRu: sobolMain ? (sobolAll ? 'подтверждён' : 'не опровергнут') : 'опровергнут',
+      unmet: sobolMain && !sobolAll ? 'часть ΣS_{i} не выполнена' : undefined,
       prereg: pc('04_sobol'),
     },
     {
@@ -1355,7 +1493,7 @@ export function fig10Data() {
     {
       id: '06',
       claim: 'Бюджет дефицита: остаток дефицита D после нейтронов, входов и геометрии > 50 %',
-      result: `${pct(100 * sNum('06_deficit_budget', 'residualShareOfDeficit'), 1)}; при D_изм − 1σ: ${pct(100 * sNum('06_deficit_budget', 'variantMeasuredMinus1Sigma_residualShareOfDeficit'), 1)}`,
+      result: `${pct(100 * sNum('06_deficit_budget', 'residualShareOfDeficit'), 1)}; при D_{изм} − 1σ: ${pct(100 * sNum('06_deficit_budget', 'variantMeasuredMinus1Sigma_residualShareOfDeficit'), 1)}`,
       verdict: (res06 ? 'confirmed' : 'falsified') as Verdict,
       verdictRu: res06 ? 'подтверждён' : 'опровергнут',
       prereg: pc('06_deficit_budget'),
@@ -1363,7 +1501,7 @@ export function fig10Data() {
     {
       id: '07',
       claim: 'Скорость: медиана времени кривой H(t) (как Fig. 1 сайта) < 1 с',
-      result: `${ru(curve / 1000, 2)} с (IQR ${ru(sNum('07_perf_bench', 'curve_iqr_ms') / 1000, 3)} с; ${str(summaryOf('07_perf_bench').cpu, 'cpu').replace(/\(R\)/g, '').replace(' Processor', '')})`,
+      result: `${ru(curve / 1000, 2)} с (IQR ${ru(sNum('07_perf_bench', 'curve_iqr_ms') / 1000, 3)} с; ${cpuRu(str(summaryOf('07_perf_bench').cpu, 'cpu'))})`,
       verdict: (under1s ? 'confirmed' : 'falsified') as Verdict,
       verdictRu: under1s ? 'подтверждён' : 'опровергнут',
       prereg: pc('07_perf_bench'),
@@ -1395,25 +1533,24 @@ function drawFig10(ctx: Ctx, d: Fig10, top: number): number {
     y += 160;
     line(ctx, M, y, W - M, y, PALETTE.dim, 5);
   };
-  const row = (r: Fig10['hypRows'][number]): void => {
-    const cells = [r.id, r.claim, r.result, r.verdictRu, r.prereg];
+  const row = (r: Fig10Row): void => {
+    // each cell is a list of segments with their own colour and weight; the verdict cell holds the
+    // verdict (green / red / grey; neutral for a post-hoc observation), then an unmet part (red)
+    // and a neutral note
+    interface Part { s: string; color: string; weight: number | 'normal' }
+    const plain = (s: string, color: string = PALETTE.text): Part[] => [{ s, color, weight: 'normal' }];
+    const verdict: Part[] = [{ s: r.verdictRu, color: r.posthoc ? PALETTE.ink : VERDICT_COLOR[r.verdict], weight: 700 }];
+    if (r.unmet) verdict.push({ s: r.unmet, color: ROLE_COLOR.warning, weight: 700 });
+    if (r.note) verdict.push({ s: r.note, color: PALETTE.dim, weight: 'normal' });
+    const cells: Part[][] = [[{ s: r.id, color: PALETTE.ink, weight: 700 }], plain(r.claim), plain(r.result), verdict, plain(r.prereg)];
     const kinds: FontKind[] = ['ui', 'ui', 'ui', 'ui', 'mono'];
-    // a cell may hold several segments ("\n"); in the verdict cell segments after the first are
-    // the parts of a prediction that were not met, so they are red
-    const wrapped = cells.map((c, i) =>
-      c.split('\n').flatMap((seg, si) =>
-        wrap(ctx, seg, cols[i]!.w - 2 * pad, { size: i === 0 ? SZ.label : SZ.small, kind: kinds[i], weight: i === 0 || i === 3 ? 700 : 'normal' }).map((l) => ({ l, si })),
-      ),
+    const wrapped = cells.map((parts, i) =>
+      parts.flatMap((pt) => wrap(ctx, pt.s, cols[i]!.w - 2 * pad, { size: i === 0 ? SZ.label : SZ.small, kind: kinds[i], weight: pt.weight }).map((l) => ({ l, pt }))),
     );
     const h = Math.max(...wrapped.map((l) => l.length)) * lh + 2 * pad + 20;
     wrapped.forEach((ls, i) =>
-      ls.forEach(({ l, si }, k) =>
-        text(ctx, l, xs[i]! + pad, y + pad + 100 + k * lh, {
-          size: i === 0 ? SZ.label : SZ.small,
-          kind: kinds[i],
-          weight: i === 0 || i === 3 ? 700 : 'normal',
-          color: i === 3 ? (si === 0 ? VERDICT_COLOR[r.verdict] : ROLE_COLOR.warning) : i === 0 ? PALETTE.ink : PALETTE.text,
-        }),
+      ls.forEach(({ l, pt }, k) =>
+        text(ctx, l, xs[i]! + pad, y + pad + 100 + k * lh, { size: i === 0 ? SZ.label : SZ.small, kind: kinds[i], weight: pt.weight, color: pt.color }),
       ),
     );
     y += h;
@@ -1439,7 +1576,7 @@ export const FIGURES = [
     name: 'model',
     title: 'Рис. 1. Схема модели',
     caption: () =>
-      'Спектр ГКЛ по группам заряда проходит слой защиты по прямой (одномерно, с непрерывной потерей энергии) и даёт дозу в тонкой водной мишени; вторичные частицы не переносятся, поэтому модель занижает поглощённую дозу (Рис. 4, 8).',
+      'Спектр ГКЛ по группам заряда проходит слой защиты по прямой (одномерно, с непрерывной потерей энергии) и даёт дозу в тонкой водной мишени; вторичные частицы не переносятся. Поглощённая доза модели ниже измеренной (Рис. 4); по методу исключения (Рис. 8) оставшийся дефицит совместим с вкладом непереносимых вторичных частиц, но сам этот вклад здесь не рассчитан.',
     sources: [
       { file: 'src/dose/shieldedDose.ts', keys: 'computeShieldedDose (схема, без чисел)' },
       { file: 'src/dose/fragmentedDose.ts', keys: 'режим с фрагментацией' },
@@ -1452,6 +1589,8 @@ export const FIGURES = [
     n: 2,
     name: 'gcr_spectrum',
     title: 'Рис. 2. Спектр ГКЛ и вклад групп ядер в эквивалентную дозу',
+    unstored: (d: Fig02) =>
+      `кривые потока на панели а (\`differentialFluxMatthia(Z, E, W)\` при W = 0 и W = ${ru(d.Wmsl, 2)}) и доли групп Z в H при W = ${ru(d.Wmsl, 2)} (панель б: ${d.groups.map((g, i) => `${g} ${pct(d.sharesM[i]!, 1)}`).join(', ')}) — \`computeFreeSpaceDose(W_CRUISE_2012)\`; доли при W = 0 сверены с замороженным \`${F_P1}\``,
     caption: (d: Fig02) =>
       `Поток ядер ГКЛ при солнечном минимуме (W = 0) и в период перелёта MSL (W = ${ru(d.Wmsl, 2)}) и доли групп Z в H в свободном пространстве: ядра Z 9–28 дают ${pct(d.shares0[4]!, 1)} H при W = 0, хотя их поток на порядки ниже протонного (а).`,
     site: 'Fig. 3 (спектр без защиты, вклад в H по энергии)',
@@ -1467,7 +1606,7 @@ export const FIGURES = [
     name: 'pstar_residuals',
     title: 'Рис. 3. Отклонение тормозной способности от NIST PSTAR',
     caption: (d: Fig03) =>
-      `Отклонение δ(E) для пяти материалов с линиями регрессии по ln E: в рабочей области E ≥ 10 МэВ |δ| не больше ${pct(d.maxGe10, 3)}, при всех E — до ${pct(d.maxAll, 3)} (Al, 1 МэВ), и у всех материалов δ убывает с энергией.`,
+      `Отклонение δ(E) для пяти материалов: в рабочей области E ≥ 10 МэВ |δ| не больше ${pct(d.maxGe10, 3)}, при всех E — до ${pct(d.maxAll, 3)} (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ). Штриховая линия — заранее заявленная линейная регрессия δ по ln E; точки на прямой не лежат, линия показывает только знак наклона: у всех материалов δ убывает с энергией.`,
     sources: [
       SRC.r('01_pstar_stats', 'tables.points; summary.maxAbsPct_ge10, maxAbsPct_all, <mat>_slope, <mat>_intercept, <mat>_slopeHi, slopeNegativeAll'),
       SRC.p1('pstar[].dev_pct, nistSummary.maxSolidPct, maxAllPct (сверка)'),
@@ -1493,6 +1632,8 @@ export const FIGURES = [
     n: 5,
     name: 'mc_histograms',
     title: 'Рис. 5. Неточность входов: распределения D и H (Монте-Карло)',
+    unstored: (d: Fig05) =>
+      `доля выборок с H ≥ ${ru(d.measuredH, 2)} мЗв/сут (панель б): ${d.scen.map((s) => `${pct(100 * s.fracH_ge, 1)} (${SCEN_STYLE[s.scen].ru})`).join(', ')} — по выборкам H, пересчитанным \`runMonteCarlo(buildRadMcConfig(seed, n))\` с seed и n из 03 (их D сверены с 03 точно), из ${ru(d.n, 0)} в каждом сценарии; в results.json 03 хранятся только величины по D`,
     caption: (d: Fig05) =>
       `${ru(d.n, 0)} выборок входов в каждом из двух сценариев потока (seed ${d.seed}): самая большая D — ${ru(Math.max(...d.scen.map((s) => s.maxD)), 3)} мГр/сут, ни одна выборка не достигает измеренных ${ru(d.measuredD, 3)}.`,
     sources: [
@@ -1507,7 +1648,7 @@ export const FIGURES = [
     name: 'sobol',
     title: 'Рис. 6. Чувствительность H к входам: индексы Соболя',
     caption: (d: Fig06) =>
-      `Главный вход для H в обоих сценариях — поток ГКЛ (S_T ${ru(d.scen[0]!.idx[0]!.ST, 2)} и ${ru(d.scen[1]!.idx[0]!.ST, 2)}), второй — S ткани, как предсказано; но при независимом потоке ΣS_i = ${ru(d.scen[1]!.sumS, 3)} — вне прогноза 1,0 ± 0,1, эта часть прогноза не выполнена.`,
+      `Главный вход для H в обоих сценариях — поток ГКЛ (полный индекс ${ru(d.scen[0]!.idx[0]!.ST, 2)} и ${ru(d.scen[1]!.idx[0]!.ST, 2)}), второй — S ткани, как предсказано. Сумма индексов первого порядка — точечная оценка: ${ru(d.scen[0]!.sumS, 3)} при коррелированном потоке (${d.scen[0]!.sumInBand ? 'внутри' : 'вне'} 1,0 ± 0,1) и ${ru(d.scen[1]!.sumS, 3)} при независимом (${d.scen[1]!.sumInBand ? 'внутри' : 'вне'})${d.predictionAllPartsHold ? '' : ', эта часть прогноза не выполнена'}. Сами индексы первого порядка известны грубо: 95 % ДИ у потока ${ru(d.scen[0]!.idx[0]!.S_lo, 2)}–${ru(d.scen[0]!.idx[0]!.S_hi, 2)} и ${ru(d.scen[1]!.idx[0]!.S_lo, 2)}–${ru(d.scen[1]!.idx[0]!.S_hi, 2)} (N = ${ru(d.N, 0)}, бутстреп ${ru(d.nBoot, 0)}).`,
     sources: [SRC.r('04_sobol', 'tables.indices (output = H); summary.<scen>_H_S_*, <scen>_H_ST_*, <scen>_H_sumS, predictionNotFalsified, predictionAllPartsHold, N, nBoot'), { file: 'prereg/04_sobol.md', keys: 'прогноз 1,0 ± 0,1 и S_T > 0,7' }],
     data: fig06Data,
     draw: drawFig06,
@@ -1530,7 +1671,7 @@ export const FIGURES = [
     name: 'deficit_waterfall',
     title: 'Рис. 8. Бюджет дефицита поглощённой дозы',
     caption: (d: Fig08) =>
-      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут, остаток ${pct(100 * d.residualShare, 1)} остаётся на непереносимые вторичные частицы; если взять D_изм − 1σ = ${ru(d.variantMinus1.target, 3)}, остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
+      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут; остаток ${pct(100 * d.residualShare, 1)} они не объясняют — по методу исключения он совместим с вкладом непереносимых вторичных частиц (сам вклад не рассчитан). Если взять измеренную D минус 1σ (${ru(d.variantMinus1.target, 3)}), остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
     sources: [
       SRC.r('06_deficit_budget', 'tables.waterfall; summary.deficit, residualShareOfDeficit, variantMeasuredMinus1Sigma_*, variantNeutronMeasured_*, neutronMeasured, measuredSigma'),
       SRC.r('03_mc_deficit', 'p95D_mc_correlated, maxD_family_primaries, uniform16D_primaries (сверка ступеней)'),
@@ -1543,7 +1684,7 @@ export const FIGURES = [
     name: 'shielding_curves',
     title: 'Рис. 9. Эквивалентная доза за защитой и проверка П1',
     caption: (d: Fig09) =>
-      `При равной толщине лёгкие материалы защищают лучше (а), но при независимой неточности S защиты порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется лишь в ${pct(100 * d.p1.minInd, 1)}–${pct(100 * Math.max(...d.p1.indCorr.map((x) => x.v)), 1)} из ${ru(d.p1.n, 0)} выборок, ниже порога ${pct(100 * d.p1.threshold, 0)}: П1 опровергнута; чаще всего меняются местами полиэтилен и вода (б).`,
+      `При равной толщине лёгкие материалы защищают лучше (а), но при независимой неточности S защиты порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется лишь в ${ru(100 * d.p1.lo, 1)}–${pct(100 * d.p1.hi, 1)} из ${ru(d.p1.n, 0)} выборок, ниже порога ${pct(100 * d.p1.threshold, 0)}: П1 опровергнута; чаще всего меняются местами полиэтилен и вода (б); ${d.p1.scenarioNote}.`,
     site: 'Fig. 1 (доза от толщины, при выбранном W)',
     sources: [
       SRC.p1('sweep[].{material,t,H_prim,H_frag} (W = 0); unc.total'),
@@ -1557,7 +1698,7 @@ export const FIGURES = [
     name: 'hypotheses',
     title: 'Рис. 10. Гипотезы, прогнозы и вердикты',
     caption: () =>
-      'Прогнозы П1–П3 и анализов 01, 04–07 закоммичены до расчёта (коммит пререга — в правом столбце), H0 замечена после расчёта и прогнозом не считается; вердикты взяты из закоммиченных результатов без правки, включая опровергнутые П1 и прогноз 07 и невыполненную часть прогноза 04.',
+      'Прогнозы П1–П3 и анализов 01, 04–07 закоммичены до расчёта (коммит пререга — в правом столбце), H0 замечена после расчёта и прогнозом не считается (её вердикт — нейтральным цветом); вердикты взяты из закоммиченных результатов без правки, включая опровергнутые П1 и прогноз 07 и невыполненную часть прогноза 04. «Подтверждена» у П2 значит только, что неточность входов и геометрия разрыв по D не закрывают; вклад вторичных частиц не рассчитан, и это не доказательство его величины.',
     sources: [
       { file: F_HYP, keys: 'H0, P1, P2, P3: value, verdict, verdictRu, preregCommit, details' },
       { file: 'evidence/daryn/01…07/results.json', keys: 'preregCommit; 01 slopeNegativeAll, <mat>_slope(Hi); 04 predictionNotFalsified, predictionAllPartsHold, <scen>_H_sumS; 05 allChecksHold; 06 residualHolds; 07 curve_median_ms, curveUnder1s' },
@@ -1596,12 +1737,12 @@ function drawFigure<D>(ctx: Ctx, f: FigureSpec<D>, d: D, height: number): number
   y += 170;
   y = para(ctx, captionText(f, d), M, y, W - 2 * M, CAP_LH, { size: SZ.caption, color: PALETTE.text });
   y += 50;
-  y = para(ctx, sourceText(f), M, y, W - 2 * M, SRC_LH, { size: SZ.source, color: PALETTE.dim });
+  y = para(ctx, sourceText(f), M, y, W - 2 * M, SRC_LH, { size: SZ.source, color: PALETTE.dim, literal: true });
   return y - SRC_LH + 40 + M;
 }
 
 /** PNG with a pHYs chunk (pixels per metre) so print software reads 300 dpi. */
-export function withDpi(png: Buffer, dpi: number): Buffer {
+function withDpi(png: Buffer, dpi: number): Buffer {
   const sig = 8;
   const ihdrEnd = sig + 8 + 13 + 4;
   if (png.toString('latin1', 12, 16) !== 'IHDR') fail('not a PNG');
@@ -1619,22 +1760,34 @@ export function withDpi(png: Buffer, dpi: number): Buffer {
   return Buffer.concat([png.subarray(0, ihdrEnd), len, type, data, crc, png.subarray(ihdrEnd)]);
 }
 
-/** Skia writes one font-family per text run; give browsers the whole stack and a viewBox. */
-function finishSvg(svg: string, width: number, height: number, title: string): string {
-  const stackOf = (fam: string): string => {
-    const kind = (Object.keys(FONT_STACK) as FontKind[]).find((k) => FONT_STACK[k].includes(fam)) ?? 'ui';
-    const generic = kind === 'serif' ? 'serif' : kind === 'mono' ? 'monospace' : 'sans-serif';
-    return [...FONT_STACK[kind], generic].map((f) => (f.includes(' ') ? `'${f}'` : f)).join(', ');
+const xmlEsc = (x: string): string => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/**
+ * Skia's SVG with every glyph already a path (SvgExportFlag.ConvertTextToPaths: printing does not
+ * depend on fonts; the binding takes one flag, so paths stay absolute and their coordinates are
+ * rounded to 0,1 px here). Add a viewBox, role="img", an accessible <title> (number and title) and <desc>
+ * (the caption), and renumber clip-path ids from 1 in each file: Skia numbers them per process,
+ * so a partial run (`npm run figures:stand 9`) would otherwise write different bytes.
+ */
+export function finishSvg(svg: string, width: number, height: number, title: string, desc: string, idPrefix = 'fig'): string {
+  if (/<text\b/.test(svg)) fail('SVG still has <text> elements: text must be converted to paths');
+  const ids = new Map<string, string>();
+  for (const m of svg.matchAll(/\bid="([^"]+)"/g)) if (!ids.has(m[1]!)) ids.set(m[1]!, `${idPrefix}-clip${ids.size + 1}`);
+  let out = svg.replace(/\bid="([^"]+)"/g, (_, id: string) => `id="${ids.get(id)!}"`).replace(/url\(#([^)]+)\)/g, (_m, id: string) => {
+    if (!ids.has(id)) fail(`SVG references an unknown id #${id}`);
+    return `url(#${ids.get(id)!})`;
+  });
+  // glyph outlines make the file large; 0,1 px (0,008 mm at 300 dpi) is far below what print resolves
+  const r1 = (v: string): string => {
+    const t = (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, '');
+    return t === '-0' ? '0' : t;
   };
-  const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return svg
-    .replace(/font-family="([^"]*)"/g, (_, fam: string) => `font-family="${stackOf(fam.split(',')[0]!.trim().replace(/^['"]|['"]$/g, ''))}"`)
-    .replace(/<svg ([^>]*?)width="(\d+)" height="(\d+)"/, (m0, pre: string) => `<svg ${pre}width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"`)
-    .replace(/(<svg [^>]*>)/, `$1\n<title>${esc(title)}</title>`);
+  out = out.replace(/\b(d|transform)="([^"]*)"/g, (_m, attr: string, val: string) => `${attr}="${val.replace(/-?\d+\.\d+/g, r1)}"`);
+  out = out.replace(/<svg ([^>]*?)width="(\d+)" height="(\d+)"/, (_m, pre: string) => `<svg ${pre}width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc"`);
+  return out.replace(/(<svg [^>]*>)/, `$1\n<title id="${idPrefix}-title">${xmlEsc(title)}</title>\n<desc id="${idPrefix}-desc">${xmlEsc(desc)}</desc>`);
 }
 
-export interface RenderedFigure { n: number; file: string; height: number; ms: number; caption: string }
-export function renderFigure(f: (typeof FIGURES)[number], outDir = OUT_DIR): RenderedFigure {
+interface RenderedFigure { n: number; file: string; height: number; ms: number; caption: string; unstored?: string }
+function renderFigure(f: (typeof FIGURES)[number], outDir = OUT_DIR): RenderedFigure {
   const t0 = performance.now();
   const spec = f as unknown as FigureSpec<unknown>;
   const d = spec.data();
@@ -1644,10 +1797,11 @@ export function renderFigure(f: (typeof FIGURES)[number], outDir = OUT_DIR): Ren
   const png = createCanvas(W, height);
   drawFigure(png.getContext('2d'), spec, d, height);
   fs.writeFileSync(path.join(outDir, `${stem}.png`), withDpi(png.toBuffer('image/png'), DPI));
-  const svg = createCanvas(W, height, SvgExportFlag.RelativePathEncoding);
+  const svg = createCanvas(W, height, SvgExportFlag.ConvertTextToPaths);
   drawFigure(svg.getContext('2d'), spec, d, height);
-  fs.writeFileSync(path.join(outDir, `${stem}.svg`), finishSvg(svg.getContent().toString('utf8'), W, height, f.title));
-  return { n: f.n, file: stem, height, ms: performance.now() - t0, caption: captionText(spec, d) };
+  const caption = captionText(spec, d);
+  fs.writeFileSync(path.join(outDir, `${stem}.svg`), finishSvg(svg.getContent().toString('utf8'), W, height, f.title, caption, stem));
+  return { n: f.n, file: stem, height, ms: performance.now() - t0, caption, unstored: spec.unstored?.(d) };
 }
 
 function indexMarkdown(rendered: RenderedFigure[], fonts: Record<FontKind, string>): string {
@@ -1664,17 +1818,30 @@ function indexMarkdown(rendered: RenderedFigure[], fonts: Record<FontKind, strin
     `Сформировано командой \`${COMMAND}\` (\`src/report/standFigures.ts\`). Не править вручную: файл`,
     'перезаписывается вместе с рисунками.',
     '',
-    `Формат: ширина 45 см, PNG ${W} px при ${DPI} dpi (в PNG записан блок pHYs), SVG с текстом в виде`,
-    `текста; весь текст не меньше ${MIN_TEXT_PX} px = 24 pt при печати. Цвета — \`src/report/palette.ts\``,
-    '(кривые — `LINE_COLOR`, заливки — `MATERIAL_COLOR`). Шрифты этого запуска: заголовки —',
-    `${fonts.serif}, подписи — ${fonts.ui}, хеши — ${fonts.mono} (первые доступные из \`FONT_STACK\`;`,
-    'файлы TTF/OTF из `fonts/`, если папка есть, регистрируются первыми).',
+    `Формат: ширина 45 см, PNG ${W} px при ${DPI} dpi (в PNG записан блок pHYs), SVG с текстом в кривых`,
+    '(каждая буква — контур, печать от шрифтов не зависит; в SVG есть `<title>` — номер и название —',
+    `и \`<desc>\` — подпись). Весь текст не меньше ${MIN_TEXT_PX} px = 24 pt при печати, кроме нижних индексов.`,
+    'Цвета — `src/report/palette.ts` (кривые — `LINE_COLOR`, заливки — `MATERIAL_COLOR`). Шрифты этого',
+    `запуска (ими нарисованы контуры букв): заголовки — ${fonts.serif}, подписи — ${fonts.ui}, хеши — ${fonts.mono}`,
+    '(первые доступные из `FONT_STACK`; файлы TTF/OTF из `fonts/`, если папка есть, регистрируются первыми).',
+    '',
+    'Типографика: десятичная запятая, настоящий минус «−», диапазон через короткое тире с единицей один',
+    'раз («82,7–85,5 %»). Нижние индексы (S<sub>T</sub>, S<sub>i</sub>, D<sub>изм</sub>, t<sub>L</sub>) рисуются настоящим индексом:',
+    `кегль ${Math.round(SUB_SCALE * 100)} % строки, но не меньше ${SUB_MIN_PX} px = ${Math.round((SUB_MIN_PX * 72) / DPI)} pt, ниже базовой линии на ${ru(SUB_DROP, 1)} кегля строки;`,
+    'знак «_» в рисованном тексте генератор не пропускает. Подписи под рисунками (они же в `figures.json`',
+    'и на странице Evidence) обходятся без индексов: «полный индекс», «сумма индексов первого порядка»,',
+    '«измеренная D». Исключение — строка «Источник»: пути файлов и ключи JSON в ней приведены буквально,',
+    'со знаком «_». Модель процессора на Рис. 10 — как в `07_perf_bench` (без «(R)»), частота — «2,30 ГГц».',
     '',
     'Числа на рисунках берутся только из закоммиченных файлов. То, что генератор пересчитывает',
     'движком (свободное пространство при W = 0, выборки Монте-Карло 03), сверяется с сохранённым',
-    'значением; при расхождении генератор останавливается и ничего не пишет. Новые, не хранившиеся',
-    'в JSON величины — только кривые потока на Рис. 2 (`differentialFluxMatthia`) и доли групп Z',
-    'при W = 47,50 (`computeFreeSpaceDose`).',
+    'значением; при расхождении генератор останавливается и ничего не пишет. Числа на рисунках, которых',
+    'нет ни в одном закоммиченном JSON (считаются при отрисовке):',
+    '',
+    ...FIGURES.flatMap((f) => {
+      const r = rendered.find((x) => x.n === f.n)!;
+      return r.unstored ? [`- Рис. ${f.n}: ${r.unstored.replace(/</g, '&lt;').replace(/>/g, '&gt;')}.`] : [];
+    }),
     '',
     '| № | рисунок | файлы | источник чисел (файл — ключи) | на сайте |',
     '|---|---|---|---|---|',
@@ -1683,8 +1850,6 @@ function indexMarkdown(rendered: RenderedFigure[], fonts: Record<FontKind, strin
   ].join('\n');
 }
 
-/** What the Evidence page (src/ui/evidence.ts) shows next to each SVG: read at build time. */
-export interface ManifestEntry { n: number; file: string; title: string; caption: string; width: number; height: number; sources: string[] }
 function manifest(rendered: RenderedFigure[]): ManifestEntry[] {
   return FIGURES.map((f) => {
     const r = rendered.find((x) => x.n === f.n)!;
@@ -1692,7 +1857,7 @@ function manifest(rendered: RenderedFigure[]): ManifestEntry[] {
   });
 }
 
-export function registerFonts(): Record<FontKind, string> {
+function registerFonts(): Record<FontKind, string> {
   const dir = path.join(REPO_ROOT, 'fonts');
   if (fs.existsSync(dir)) GlobalFonts.loadFontsFromDir(dir);
   const fams = GlobalFonts.families.map((f) => f.family);

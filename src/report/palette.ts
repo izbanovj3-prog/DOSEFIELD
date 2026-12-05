@@ -90,3 +90,18 @@ export function firstAvailable(kind: keyof typeof FONT_STACK, available: Iterabl
   const have = new Set(available);
   return FONT_STACK[kind].find((f) => have.has(f)) ?? GENERIC[kind];
 }
+
+/**
+ * One entry of figures/stand/figures.json, written by standFigures.ts and read at build time by the
+ * Evidence page (src/ui/evidence.ts). Declared here, not in standFigures.ts, because this module has
+ * no imports: the browser code can import the type without pulling the Node generator in.
+ */
+export interface ManifestEntry {
+  n: number;
+  file: string;
+  title: string;
+  caption: string;
+  width: number;
+  height: number;
+  sources: string[];
+}
