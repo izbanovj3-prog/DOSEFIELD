@@ -1385,6 +1385,11 @@ input[type=range]:focus-visible {
   padding: 1px 5px;
   border-radius: 4px;
 }
+/* a file path in a section heading is one unbreakable word; at 390 px it pushed the page
+   ~40 px wider than the screen. Let it wrap (only when it would overflow). */
+.doc-page :is(h1, h2, h3, h4) code {
+  overflow-wrap: anywhere;
+}
 .doc-page pre {
   font-family: var(--mono);
   font-size: 13px;
