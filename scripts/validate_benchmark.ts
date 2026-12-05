@@ -11,21 +11,26 @@
  * Without data/benchmarks/<id>.ts: prints «нет данных: … не найден», exit 0.
  * With it: schema check (exit 1 on errors), model under the prereg/08 rules, ratios. The result is
  * written to evidence/daryn/08_second_measurement/results.json (or --out) only when the comparison
- * is complete and every record is 'checked-by-author'; --dry never writes.
+ * is complete and every record is 'checked-by-author'; --dry never writes. The summary (p3Summary)
+ * has quick = false and every key the П3 verdict (src/validation/hypotheses.ts) checks; a run on a
+ * tree with uncommitted changes is written but flagged, and is not accepted as the official П3.
+ * Unknown flags, stray arguments, `--dry=<not true/false>`: exit 2.
  */
 import { relative } from 'node:path';
-import { finishRun, preregCommitOf, REPO_ROOT, startRun, writeEvidence, type SummaryValue } from '../src/validation/experimentLog.js';
-import { benchmarkPath, evaluateBenchmark, loadBenchmark, P3_D_RATIO_RANGE, validateBenchmarkRecord, type EvaluateOptions } from '../src/validation/benchmarks/index.js';
+import { finishRun, preregCommitOf, REPO_ROOT, startRun, writeEvidence } from '../src/validation/experimentLog.js';
+import { benchmarkPath, evaluateBenchmark, loadBenchmark, P3_D_RATIO_RANGE, p3Summary, validateBenchmarkRecord, type EvaluateOptions } from '../src/validation/benchmarks/index.js';
 import type { DayRange } from '../src/validation/monitorW.js';
+import { flagBool, flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
 
 const ANALYSIS_ID = '08_second_measurement';
 
-function argValue(name: string): string | undefined {
-  const pre = process.argv.find((a) => a.startsWith(`${name}=`));
-  if (pre) return pre.slice(name.length + 1);
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-}
+const USAGE = 'npx tsx scripts/validate_benchmark.ts --id=<id> [--sep-days=A:B,…] [--t-range=<min>:<max>] [--W=<w> --w-source="…"] [--out <путь>] [--dry]';
+const FLAGS = parseFlagsOrExit(
+  process.argv.slice(2),
+  { id: 'string', 'sep-days': 'string', 't-range': 'string', W: 'string', 'w-source': 'string', out: 'string', dry: 'boolean' },
+  USAGE,
+);
+const argValue = (name: string): string | undefined => flagString(FLAGS, name.replace(/^--/, ''));
 const ru = (x: number, d: number): string => x.toFixed(d).replace('.', ',');
 function fail(msg: string): never {
   console.error(`Ошибка: ${msg}`);
@@ -102,7 +107,7 @@ for (const r of ev.reasons) console.log(`  · ${r}`);
 console.log(`Вердикт П3: ${ev.verdictText}`);
 
 if (ev.status !== 'ok') process.exit(0);
-if (process.argv.includes('--dry')) {
+if (flagBool(FLAGS, 'dry')) {
   console.log('--dry: результат не записан.');
   process.exit(0);
 }
@@ -111,31 +116,15 @@ if (!ev.checkedByAuthor) {
   process.exit(0);
 }
 
-const summary: Record<string, SummaryValue> = {
-  benchmarkId: ev.benchmarkId,
-  W: ev.W!,
-  t_gcm2: ev.t_gcm2!,
-  modelD: ev.model!.D,
-  modelH: ev.model!.H,
-  modelQ: ev.model!.Q,
-  measuredD: ev.measured.D!,
-  ratioD: ev.ratios.D!,
-  dRatioLo: P3_D_RATIO_RANGE[0],
-  dRatioHi: P3_D_RATIO_RANGE[1],
-  qChecked: ev.qChecked,
-  p3Holds: ev.p3Holds!,
-  wSource: ev.wKind!,
-  wManual: ev.wManual,
-  wSourceDetail: ev.wSource ?? '',
-  sepDaysSource: ev.sepDaysSource,
-};
-if (ev.measured.Q !== undefined) summary.measuredQ = ev.measured.Q;
-if (ev.ratios.Q !== undefined) summary.ratioQ = ev.ratios.Q;
-if (ev.ratios.H !== undefined) summary.ratioH = ev.ratios.H;
+// summary.quick = false and the keys computeP3 (src/validation/hypotheses.ts) checks and recomputes
+const summary = p3Summary(ev);
 
 const run = startRun(ANALYSIS_ID, { benchmark: rel, records, ...opts, wSource: ev.wSource ?? null }, { command: `npx tsx scripts/validate_benchmark.ts ${process.argv.slice(2).join(' ')}`.trim() });
 const tables = ev.sensitivity ? { sensitivity: ev.sensitivity.map((s) => ({ ...s })) } : undefined;
 const result = finishRun(run, { id: ANALYSIS_ID, preregCommit: preregCommitOf(ANALYSIS_ID), summary, ...(tables ? { tables } : {}) });
+if (result.manifest.dirty) {
+  console.log('ВНИМАНИЕ: прогон на рабочем дереве с незакоммиченными изменениями (manifest.dirty = true) — как официальный результат П3 он не будет принят (npm run prereg:check, npm run hypotheses).');
+}
 const outArg = argValue('--out');
 const written = writeEvidence(result, REPO_ROOT, outArg);
 console.log(`Записано: ${relative(REPO_ROOT, written)} (журнал: ${relative(REPO_ROOT, run.dir)})`);

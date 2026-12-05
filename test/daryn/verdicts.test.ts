@@ -11,11 +11,11 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../../src/validation/experimentLog.js';
-import { HYPOTHESES, type HypothesisOutcome } from '../../src/validation/hypotheses.js';
+import { HYPOTHESES, overwriteBlockers, pairRu, type HypothesisOutcome } from '../../src/validation/hypotheses.js';
 import { minPreserved, p1HoldsFrom, type RankingResult } from '../../src/validation/rankingRobustness.js';
 import { p2HoldsFrom, type McDeficitResult } from '../../src/validation/mcDeficit.js';
 import { ishigamiGate } from '../../src/validation/sobol.js';
-import { evaluateBenchmark, type Benchmark } from '../../src/validation/benchmarks/index.js';
+import { evaluateBenchmark, p3Summary, type Benchmark } from '../../src/validation/benchmarks/index.js';
 import { computeShieldedDose } from '../../src/dose/shieldedDose.js';
 import { cleanupTempDirs, TempRepo } from './tempRepo.js';
 
@@ -29,14 +29,21 @@ const base02 = (): Json => JSON.parse(readFileSync(join(REPO_ROOT, P1_FILE), 'ut
 const base03 = (): Json => JSON.parse(readFileSync(join(REPO_ROOT, P2_FILE), 'utf8'));
 
 let repo: TempRepo;
+/** the commit that created the three pre-registrations of the temp repo */
+let preregCommit = '';
 beforeAll(() => {
   repo = new TempRepo();
-  repo.commit({ 'prereg/02_ranking_robustness.md': '# 02\n', 'prereg/03_mc_deficit.md': '# 03\n', 'prereg/08_second_measurement.md': '# 08\n' }, 'preregs');
+  preregCommit = repo.commit({ 'prereg/02_ranking_robustness.md': '# 02\n', 'prereg/03_mc_deficit.md': '# 03\n', 'prereg/08_second_measurement.md': '# 08\n' }, 'preregs');
 });
 
-const hyp = (id: 'P1' | 'P2') => HYPOTHESES.find((h) => h.id === id)!;
-function verdictOf(id: 'P1' | 'P2', file: string, result: Json): HypothesisOutcome {
-  repo.write({ [file]: JSON.stringify(result, null, 1) });
+const hyp = (id: 'P1' | 'P2' | 'P3') => HYPOTHESES.find((h) => h.id === id)!;
+/**
+ * Verdict of `id` with `result` as its (draft) result file. The result is pointed at the temp repo's
+ * pre-registration commit (the gate checks it) unless `keepPreregCommit`.
+ */
+function verdictOf(id: 'P1' | 'P2' | 'P3', file: string, result: Json, keepPreregCommit = false): HypothesisOutcome {
+  const r = keepPreregCommit ? result : { ...result, preregCommit };
+  repo.write({ [file]: JSON.stringify(r, null, 1) });
   return hyp(id).compute({ repoRoot: repo.dir, quick: false, source: 'worktree' });
 }
 
@@ -110,6 +117,40 @@ describe('P1 verdict from a result file', () => {
     const o = verdictOf('P1', P1_FILE, r);
     expect(o.verdict).toBe('no-data');
     expect(o.value.startsWith('inconsistent:')).toBe(true);
+  });
+
+  it('preregCommit not the commit that created the pre-registration → no-data (also in the draft view)', () => {
+    const o = verdictOf('P1', P1_FILE, p1Result(0.97), true); // keeps the real repository's preregCommit
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('preregCommit');
+  });
+
+  it('a run on a dirty tree (manifest.dirty = true) → no-data (also in the draft view)', () => {
+    const r = p1Result(0.97);
+    r.manifest.dirty = true;
+    const o = verdictOf('P1', P1_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('manifest.dirty');
+  });
+
+  it('the worst pair is named in Russian («пара полиэтилен < вода»); the details keep the English key value', () => {
+    const r = p1Result(0.949);
+    r.summary.worstPair_independent = 'polyethylene<water';
+    const o = verdictOf('P1', P1_FILE, r);
+    expect(o.verdict).toBe('falsified');
+    expect(o.value).toContain('пара полиэтилен < вода');
+    expect(o.value).not.toMatch(/polyethylene|water/);
+    expect(o.details.worstPair_independent).toBe('polyethylene<water');
+  });
+});
+
+describe('pairRu', () => {
+  it('translates every material of the ranking and keeps unknown names', () => {
+    expect(pairRu('hydrogen<methane')).toBe('водород < метан');
+    expect(pairRu('methane<polyethylene')).toBe('метан < полиэтилен');
+    expect(pairRu('polyethylene<water')).toBe('полиэтилен < вода');
+    expect(pairRu('water<aluminum')).toBe('вода < алюминий');
+    expect(pairRu('water<unobtainium')).toBe('вода < unobtainium');
   });
 });
 
@@ -296,6 +337,192 @@ describe('P3 via evaluateBenchmark', () => {
       expect(e.reasons.some((r) => r.includes('вне области модели'))).toBe(true);
     });
   }
+});
+
+const P3_FILE = 'evidence/daryn/08_second_measurement/results.json';
+/**
+ * An 08 result file as scripts/validate_benchmark.ts writes it: a schema-valid manifest (taken from
+ * the 02 template: clean tree, data hashes) and the summary p3Summary() builds from evaluateBenchmark.
+ */
+function p3Result(dRatio: number, qRatio: number | null): Json {
+  const r = base02();
+  const ev = evaluateBenchmark(measurement(dRatio, qRatio), manual);
+  delete r.tables;
+  delete r.manifest.seed;
+  r.manifest.inputs = { benchmark: 'data/benchmarks/synthetic_p3.ts' };
+  r.manifest.command = 'npx tsx scripts/validate_benchmark.ts --id=synthetic_p3';
+  return { ...r, id: '08_second_measurement', summary: p3Summary(ev) };
+}
+/** The critic's case: a quick file with D ratio 0.95, ⟨Q⟩ ratio 0.8, p3Holds true, no data hashes. */
+function criticP3(): Json {
+  const r = p3Result(0.6, 1.2);
+  r.summary.quick = true;
+  r.summary.ratioD = 0.95;
+  r.summary.ratioQ = 0.8;
+  r.summary.p3Holds = true;
+  r.manifest.dataSha256 = {};
+  return r;
+}
+
+describe('P3 verdict from a result file (same gate as P1/P2, verdict recomputed from the ratios)', () => {
+  it('p3Summary of a complete evaluation has quick = false and the pre-registered D-ratio bounds', () => {
+    const s = p3Result(0.6, 1.2).summary;
+    expect(s.quick).toBe(false);
+    expect([s.dRatioLo, s.dRatioHi]).toEqual([0.5, 0.7]);
+    expect(() => p3Summary(evaluateBenchmark(measurement(0.6, 1.2), { perDecade: PER_DECADE, W: 500, wSource: 'x' }))).toThrow();
+  });
+
+  for (const [d, q, verdict] of [
+    [0.6, 1.2, 'confirmed'],
+    [0.5, 1.2, 'confirmed'],
+    [0.7, 1.2, 'confirmed'],
+    [0.6, null, 'confirmed'],
+    [0.49, 1.2, 'falsified'],
+    [0.71, 1.2, 'falsified'],
+    [0.6, 1, 'falsified'],
+  ] as const) {
+    it(`a file written from evaluateBenchmark (D ratio ${d}, ⟨Q⟩ ratio ${q ?? '—'}) → ${verdict}, as evaluateBenchmark says`, () => {
+      const ev = evaluateBenchmark(measurement(d, q), manual);
+      const o = verdictOf('P3', P3_FILE, p3Result(d, q));
+      expect(o.verdict).toBe(verdict);
+      expect(o.verdict).toBe(ev.verdict);
+      if (q === null) expect(o.value).toContain('проверена только часть про D');
+    });
+  }
+
+  it("the critic's quick file (ratioD 0.95, ratioQ 0.8, p3Holds true, empty dataSha256) → no-data, not confirmed", () => {
+    const o = verdictOf('P3', P3_FILE, criticP3());
+    expect(o.verdict).toBe('no-data');
+  });
+
+  const noData: Array<[string, (r: Json) => void, string]> = [
+    ['summary.quick = true', (r) => (r.summary.quick = true), 'не официальный прогон'],
+    ['summary.quick missing', (r) => delete r.summary.quick, 'не официальный прогон'],
+    ['manifest.inputs.quick = true', (r) => (r.manifest.inputs.quick = true), 'не официальный прогон'],
+    ['empty manifest.dataSha256', (r) => (r.manifest.dataSha256 = {}), 'схему результата'],
+    ['manifest.dirty = true', (r) => (r.manifest.dirty = true), 'manifest.dirty'],
+    ['a wrong id', (r) => (r.id = '08_other'), 'ожидался'],
+    ['dRatioLo ≠ 0.5', (r) => (r.summary.dRatioLo = 0.4), 'не по пререгу'],
+    ['dRatioHi ≠ 0.7', (r) => (r.summary.dRatioHi = 0.8), 'не по пререгу'],
+    ['wSource missing', (r) => delete r.summary.wSource, 'wSource'],
+    ['p3Holds missing', (r) => delete r.summary.p3Holds, 'p3Holds'],
+    ['qChecked missing', (r) => delete r.summary.qChecked, 'qChecked'],
+    ['ratioD missing', (r) => delete r.summary.ratioD, 'ratioD'],
+    ['ratioQ not a positive number', (r) => (r.summary.ratioQ = -1), 'ratioQ'],
+  ];
+  for (const [name, mutate, reason] of noData) {
+    it(`${name} → no-data («${reason}»)`, () => {
+      const r = p3Result(0.6, 1.2);
+      mutate(r);
+      const o = verdictOf('P3', P3_FILE, r);
+      expect(o.verdict).toBe('no-data');
+      expect(o.value).toContain(reason);
+    });
+  }
+
+  it('a wrong preregCommit → no-data', () => {
+    const r = p3Result(0.6, 1.2);
+    r.preregCommit = 'a'.repeat(40);
+    const o = verdictOf('P3', P3_FILE, r, true);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('preregCommit');
+  });
+
+  const inconsistent: Array<[string, (r: Json) => void]> = [
+    ['p3Holds true with D ratio 0.95', (r) => ((r.summary.ratioD = 0.95), (r.summary.modelD = 0.95 * r.summary.measuredD))],
+    ['p3Holds true with ⟨Q⟩ ratio 0.8', (r) => ((r.summary.ratioQ = 0.8), (r.summary.modelQ = 0.8 * r.summary.measuredQ))],
+    ['p3Holds flipped to false', (r) => (r.summary.p3Holds = false)],
+    ['qChecked false while a ⟨Q⟩ ratio is stored', (r) => (r.summary.qChecked = false)],
+    ['ratioD not modelD / measuredD', (r) => (r.summary.ratioD = r.summary.ratioD * 1.01)],
+    ['ratioQ not modelQ / measuredQ', (r) => (r.summary.ratioQ = r.summary.ratioQ * 1.01)],
+  ];
+  for (const [name, mutate] of inconsistent) {
+    it(`${name} → no-data, reason starts "inconsistent:"`, () => {
+      const r = p3Result(0.6, 1.2);
+      mutate(r);
+      const o = verdictOf('P3', P3_FILE, r);
+      expect(o.verdict).toBe('no-data');
+      expect(o.value.startsWith('inconsistent:')).toBe(true);
+    });
+  }
+
+  it('qChecked true without any ⟨Q⟩ or H ratio → inconsistent', () => {
+    const r = p3Result(0.6, null);
+    r.summary.qChecked = true;
+    const o = verdictOf('P3', P3_FILE, r);
+    expect(o.verdict).toBe('no-data');
+    expect(o.value.startsWith('inconsistent:')).toBe(true);
+  });
+
+  it('no ratioQ but ratioH given → ⟨Q⟩_meas = H/D: ⟨Q⟩ ratio = ratioH / ratioD decides (prereg/08)', () => {
+    const make = (ratioH: number, p3Holds: boolean): Json => {
+      const r = p3Result(0.6, null);
+      r.summary.ratioH = ratioH;
+      r.summary.qChecked = true;
+      r.summary.p3Holds = p3Holds;
+      return r;
+    };
+    const ok = verdictOf('P3', P3_FILE, make(0.72, true)); // ⟨Q⟩ ratio 1.2
+    expect(ok.verdict).toBe('confirmed');
+    expect(ok.value).toContain('как H/D');
+    expect(ok.details.recomputedRatioQ_fromHOverD).toBeCloseTo(1.2, 12);
+    expect(verdictOf('P3', P3_FILE, make(0.54, false)).verdict).toBe('falsified'); // ⟨Q⟩ ratio 0.9
+    const bad = verdictOf('P3', P3_FILE, make(0.54, true));
+    expect(bad.verdict).toBe('no-data');
+    expect(bad.value.startsWith('inconsistent:')).toBe(true);
+  });
+});
+
+describe('P3 from a COMMITTED quick file (official source: HEAD)', () => {
+  it('the critic\'s file committed after the prereg → no-data, never confirmed', () => {
+    const r2 = new TempRepo();
+    const pc = r2.commit({ 'prereg/08_second_measurement.md': '# 08\n' }, 'prereg');
+    const code = r2.commit({ 'src/a.ts': 'export {};\n' }, 'code');
+    const bad = { ...criticP3(), preregCommit: pc, manifest: { ...criticP3().manifest, gitSha: code } };
+    r2.commit({ [P3_FILE]: JSON.stringify(bad, null, 1) + '\n' }, 'results');
+    expect(hyp('P3').compute({ repoRoot: r2.dir, quick: false }).verdict).toBe('no-data');
+    // the same file with a schema-valid manifest, still quick → no-data
+    const quickOnly: Json = { ...p3Result(0.6, 1.2), preregCommit: pc };
+    quickOnly.manifest = { ...quickOnly.manifest, gitSha: code };
+    quickOnly.summary = { ...quickOnly.summary, quick: true };
+    r2.commit({ [P3_FILE]: JSON.stringify(quickOnly, null, 1) + '\n' }, 'results 2');
+    const o = hyp('P3').compute({ repoRoot: r2.dir, quick: false });
+    expect(o.verdict).toBe('no-data');
+    expect(o.value).toContain('не официальный прогон');
+    // and the full run → confirmed
+    const full: Json = { ...p3Result(0.6, 1.2), preregCommit: pc };
+    full.manifest = { ...full.manifest, gitSha: code };
+    r2.commit({ [P3_FILE]: JSON.stringify(full, null, 1) + '\n' }, 'results 3');
+    expect(hyp('P3').compute({ repoRoot: r2.dir, quick: false }).verdict).toBe('confirmed');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// overwriteBlockers (scripts/hypotheses.ts refuses to replace official verdicts by «нет данных»)
+
+describe('overwriteBlockers', () => {
+  const row = (id: string, verdict: 'confirmed' | 'falsified' | 'no-data', value = 'x') => ({ id, verdict, value });
+  const old = JSON.stringify([row('H0', 'confirmed'), row('P1', 'falsified'), row('P2', 'confirmed'), row('P3', 'no-data')]);
+
+  it('no existing file, or nothing official lost → []', () => {
+    expect(overwriteBlockers(null, [row('P1', 'no-data')])).toEqual([]);
+    expect(overwriteBlockers(old, [row('H0', 'confirmed'), row('P1', 'falsified'), row('P2', 'confirmed'), row('P3', 'no-data')])).toEqual([]);
+    // a verdict may change between confirmed and falsified, and no-data may become a verdict
+    expect(overwriteBlockers(old, [row('H0', 'falsified'), row('P1', 'confirmed'), row('P2', 'confirmed'), row('P3', 'confirmed')])).toEqual([]);
+  });
+
+  it('confirmed/falsified → no-data (incl. inconsistent) or missing → one blocker each, in Russian labels', () => {
+    const b = overwriteBlockers(old, [row('H0', 'confirmed'), row('P1', 'no-data', 'inconsistent: …'), row('P3', 'no-data')]);
+    expect(b).toHaveLength(2);
+    expect(b[0]).toContain('П1');
+    expect(b[0]).toContain('inconsistent:');
+    expect(b[1]).toContain('П2');
+  });
+
+  it('an unreadable existing file blocks', () => {
+    expect(overwriteBlockers('{not json', [])).toHaveLength(1);
+    expect(overwriteBlockers('{"a":1}', [])).toHaveLength(1);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -6,8 +6,11 @@
  *   - `checkPreregistrations` passes for its pre-registration (and prereg/ holds no stray files),
  *   - the file passes `validateAnalysisResult`, is not a quick run and was made with exactly the
  *     pre-registered N, seed, thicknesses / scenario / threshold (P1) or N, seed, family (P2),
- *   - the stored boolean (p1Holds / p2Holds) equals the one recomputed here from the stored numbers
- *     ('inconsistent' otherwise).
+ *   - for P1–P3 alike: the file names the commit that created its pre-registration, comes from a
+ *     clean tree (manifest.dirty = false), lists its data hashes (schema) and has summary.quick = false;
+ *   - P3: the D-ratio bounds, if stored, are the pre-registered [0.50; 0.70], and wSource is given;
+ *   - the stored boolean (p1Holds / p2Holds / p3Holds, and qChecked for P3) equals the one
+ *     recomputed here from the stored numbers ('inconsistent' otherwise).
  *   P1 ← evidence/daryn/02_ranking_robustness/results.json
  *   P2 ← evidence/daryn/03_mc_deficit/results.json
  *   P3 ← evidence/daryn/08_second_measurement/results.json
@@ -21,10 +24,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAD_CRUISE } from '../../data/rad/zeitlin2013.js';
-import { preregCommitOf, validateAnalysisResult } from './experimentLog.js';
+import { preregCommitOf, ru, validateAnalysisResult } from './experimentLog.js';
 import { checkPreregistrations } from './preregistration.js';
 import { minPreserved, p1HoldsFrom, RANKING_PREREG, runRankingRobustness } from './rankingRobustness.js';
 import { p2HoldsFrom, runMcDeficit } from './mcDeficit.js';
+import { P3_D_RATIO_RANGE } from './benchmarks/index.js';
 
 export type Verdict = 'confirmed' | 'falsified' | 'no-data';
 export interface HypothesisOutcome {
@@ -64,6 +68,8 @@ export const P1_THRESHOLD = 0.95; // prereg/02
 /** Values fixed by the pre-registrations; an official result must have been made with exactly these. */
 export const PREREG_02 = { n: 1000, seed: 20261205, thicknesses: [5, 10, 20, 30, 40], verdictScenario: 'independent', threshold: 0.95 } as const;
 export const PREREG_03 = { n: 4000, seed: 20261206, measuredD: 0.458 } as const;
+/** prereg/08: D_model / D_meas ∈ [0.50; 0.70] (the same constant evaluateBenchmark uses). */
+export const PREREG_08 = { dRatio: P3_D_RATIO_RANGE } as const;
 const FLUX = ['correlated', 'independent'] as const;
 
 const PAPER1_FROZEN = 'evidence/paper1_results_0130722.json';
@@ -73,10 +79,8 @@ const RESULTS = {
   P3: 'evidence/daryn/08_second_measurement/results.json',
 } as const;
 
-/** Decimal comma for Russian prose. */
-export function ru(x: number, digits: number): string {
-  return x.toFixed(digits).replace('.', ',').replace(/^-/, '−');
-}
+/** Decimal comma for Russian prose (shared with the analysis CLIs). */
+export { ru };
 
 type Json = Record<string, unknown>;
 type Loaded = { ok: true; json: Json } | { ok: false; reason: string };
@@ -105,12 +109,6 @@ function loadJson(ctx: HypothesisContext, relPath: string): Loaded {
   }
 }
 
-function summaryOf(l: Loaded): Record<string, unknown> | null {
-  if (!l.ok) return null;
-  const s = l.json.summary;
-  return typeof s === 'object' && s !== null ? (s as Record<string, unknown>) : null;
-}
-
 const noData = (reason: string): HypothesisOutcome => ({ verdict: 'no-data', value: reason, details: {} });
 
 function pickFlat(s: Record<string, unknown>, keys: string[]): Record<string, number | string | boolean> {
@@ -124,35 +122,64 @@ function pickFlat(s: Record<string, unknown>, keys: string[]): Record<string, nu
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-/** 'no-data' reason if the pre-registration check fails for this analysis id, else null. */
-function preregGate(ctx: HypothesisContext, id: string): string | null {
+/**
+ * The pre-registration check for this analysis id: a 'no-data' reason if it fails, else the commit
+ * that created the pre-registration.
+ */
+function preregGate(ctx: HypothesisContext, id: string): { reason: string } | { preregCommit: string } {
   const r = checkPreregistrations(ctx.repoRoot);
-  if (r.problems.length) return `проверка пререгов не пройдена: ${r.problems[0]}`;
-  if (r.strayFiles.length) return `проверка пререгов не пройдена: посторонние файлы в prereg/ (${r.strayFiles.join(', ')})`;
+  if (r.problems.length) return { reason: `проверка пререгов не пройдена: ${r.problems[0]}` };
+  if (r.strayFiles.length) return { reason: `проверка пререгов не пройдена: посторонние файлы в prereg/ (${r.strayFiles.join(', ')})` };
   const item = r.items.find((i) => i.id === id);
-  if (!item) return `проверка пререгов: нет пункта ${id}`;
-  if (!item.ok) return `проверка пререга ${id} не пройдена: ${item.problems[0] ?? ''}`;
+  if (!item) return { reason: `проверка пререгов: нет пункта ${id}` };
+  if (!item.ok) return { reason: `проверка пререга ${id} не пройдена: ${item.problems[0] ?? ''}` };
   const badAdd = r.addenda.find((a) => a.baseId === id && !a.ok);
-  if (badAdd) return `проверка аддендума ${badAdd.id} не пройдена: ${badAdd.problems[0] ?? ''}`;
-  return null;
+  if (badAdd) return { reason: `проверка аддендума ${badAdd.id} не пройдена: ${badAdd.problems[0] ?? ''}` };
+  if (!item.preregCommit) return { reason: `проверка пререгов: не найден коммит пререга ${id}` };
+  return { preregCommit: item.preregCommit };
 }
 
-/** Shared checks of an official result file; returns the summary or a 'no-data' reason. */
+/**
+ * Shared checks of an official result file (P1, P2, P3); returns the summary or a 'no-data' reason:
+ * the pre-registration check passes; the file exists (in HEAD, or in the working tree for a draft),
+ * passes the AnalysisResult schema (data hashes listed, …), has the right id, names the commit that
+ * created its pre-registration, comes from a clean tree (manifest.dirty = false) and is not a
+ * quick run (summary.quick must be exactly false). For a committed file `checkPreregistrations`
+ * checks the preregCommit and the clean tree too; repeating them here also covers the draft view.
+ */
 function officialSummary(ctx: HypothesisContext, rel: string, id: string): { s: Record<string, unknown>; json: Json } | { reason: string } {
   const gate = preregGate(ctx, id);
-  if (gate) return { reason: gate };
+  if ('reason' in gate) return gate;
   const l = loadJson(ctx, rel);
   if (!l.ok) return { reason: l.reason };
   const errs = validateAnalysisResult(l.json);
   if (errs.length) return { reason: `${rel} не проходит схему результата: ${errs[0]}` };
   if (l.json.id !== id) return { reason: `${rel}: id = «${String(l.json.id)}», ожидался «${id}»` };
+  if (l.json.preregCommit !== gate.preregCommit) {
+    return { reason: `${rel}: preregCommit ${String(l.json.preregCommit).slice(0, 7)} не равен коммиту, создавшему пререг (${gate.preregCommit.slice(0, 7)})` };
+  }
+  const manifest = l.json.manifest as Json;
+  if (manifest.dirty !== false) return { reason: `${rel} — прогон на рабочем дереве с незакоммиченными изменениями (manifest.dirty ≠ false)` };
   const s = l.json.summary as Record<string, unknown>;
-  const inputs = ((l.json.manifest as Json).inputs ?? {}) as Json;
+  const inputs = (manifest.inputs ?? {}) as Json;
   if (s.quick !== false || inputs.quick === true) return { reason: `${rel} — не официальный прогон (quick или без summary.quick = false)` };
   return { s, json: l.json };
 }
 
 const sameList = (a: unknown, b: readonly number[]): boolean => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** Russian names of the shield materials (JSON keys and summary values stay English). */
+export const MATERIAL_RU: Record<string, string> = {
+  hydrogen: 'водород',
+  methane: 'метан',
+  polyethylene: 'полиэтилен',
+  water: 'вода',
+  aluminum: 'алюминий',
+};
+/** 'polyethylene<water' → 'полиэтилен < вода'; an unknown name is kept as is. */
+export function pairRu(pair: string): string {
+  return pair.split('<').map((m) => MATERIAL_RU[m.trim()] ?? m.trim()).join(' < ');
+}
 
 // ---------------------------------------------------------------------------------------------
 // P1 — ranking robustness
@@ -211,7 +238,7 @@ function computeP1(ctx: HypothesisContext): HypothesisOutcome {
   details.recomputedMin_independent = min;
   const mc = num(s.minPreservedFraction_common);
   const value = `мин. доля сохранённого ранжирования ${ru(min, 3)} (независимый S защиты, ${worst}` +
-    (typeof s.worstPair_independent === 'string' ? `, пара ${s.worstPair_independent}` : '') + `) при пороге ${ru(P.threshold, 2)}` +
+    (typeof s.worstPair_independent === 'string' ? `, пара ${pairRu(s.worstPair_independent)}` : '') + `) при пороге ${ru(P.threshold, 2)}` +
     (mc !== null ? `; общий S защиты: ${ru(mc, 3)}` : '');
   return { verdict: holds ? 'confirmed' : 'falsified', value, details };
 }
@@ -272,23 +299,55 @@ function computeP2(ctx: HypothesisContext): HypothesisOutcome {
 // P3 — second independent measurement (summary keys written by scripts/validate_benchmark.ts)
 
 function computeP3(ctx: HypothesisContext): HypothesisOutcome {
-  const gate = preregGate(ctx, '08_second_measurement');
-  if (gate) return noData(gate);
-  const l = loadJson(ctx, RESULTS.P3);
-  const s = summaryOf(l);
-  if (!s) return noData(l.ok ? `в ${RESULTS.P3} нет summary` : l.reason.startsWith('нет файла') ? `второго измерения пока нет (${l.reason})` : l.reason);
+  // Same official-run gate as P1/P2 (prereg check, schema with data hashes, id, preregCommit, clean tree, not quick).
+  const o = officialSummary(ctx, RESULTS.P3, '08_second_measurement');
+  if ('reason' in o) return noData(o.reason.startsWith('нет файла') ? `второго измерения пока нет (${o.reason})` : o.reason);
+  const { s } = o;
+  const P = PREREG_08;
+  const off: string[] = [];
+  if (s.dRatioLo !== undefined && s.dRatioLo !== P.dRatio[0]) off.push(`нижняя граница отношения D ${String(s.dRatioLo)} (пререг ${P.dRatio[0]})`);
+  if (s.dRatioHi !== undefined && s.dRatioHi !== P.dRatio[1]) off.push(`верхняя граница отношения D ${String(s.dRatioHi)} (пререг ${P.dRatio[1]})`);
+  if (s.wSource !== 'monitor' && s.wSource !== 'manual') off.push("нет summary.wSource ('monitor' | 'manual')");
+  if (off.length) return noData(`${RESULTS.P3} сделан не по пререгу: ${off.join('; ')}`);
   if (typeof s.p3Holds !== 'boolean') return noData(`в ${RESULTS.P3} нет summary.p3Holds`);
-  if (s.wSource !== 'monitor' && s.wSource !== 'manual') return noData(`в ${RESULTS.P3} нет summary.wSource ('monitor' | 'manual')`);
-  const details = pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioD', 'ratioQ', 'qChecked', 'p3Holds', 'wSource', 'wManual', 'sepDaysSource']);
+  if (typeof s.qChecked !== 'boolean') return noData(`в ${RESULTS.P3} нет summary.qChecked`);
   const rD = num(s.ratioD);
-  const rQ = num(s.ratioQ);
-  const parts: string[] = [];
-  if (rD !== null) parts.push(`D_модель/D_изм = ${ru(rD, 2)}`);
-  if (rQ !== null) parts.push(`⟨Q⟩_модель/⟨Q⟩_изм = ${ru(rQ, 2)}`);
+  if (rD === null || !(rD > 0)) return noData(`${RESULTS.P3}: нет или неверно summary.ratioD — вердикт не пересчитать`);
+  for (const k of ['ratioQ', 'ratioH'] as const) {
+    if (s[k] !== undefined && !((num(s[k]) ?? 0) > 0)) return noData(`${RESULTS.P3}: неверно summary.${k} — вердикт не пересчитать`);
+  }
+
+  // Recompute per prereg/08: D ratio in [0.50; 0.70] and ⟨Q⟩ ratio > 1; if the source gives no ⟨Q⟩
+  // but gives H, ⟨Q⟩_meas = H/D, so the ⟨Q⟩ ratio is ratioH / ratioD; with neither only D is checked.
+  const storedQ = num(s.ratioQ);
+  const rH = num(s.ratioH);
+  const qFromHD = storedQ === null && rH !== null;
+  const rQ = storedQ ?? (rH !== null ? rH / rD : null);
+  const dIn = rD >= P.dRatio[0] && rD <= P.dRatio[1];
+  const holds = dIn && (rQ === null || rQ > 1);
+  // The stored ratios must agree with the stored model and measured values they come from.
+  const ratioOff: string[] = [];
+  const agree = (ratio: number | null, model: unknown, measured: unknown, name: string): void => {
+    const m = num(model);
+    const x = num(measured);
+    if (ratio === null || m === null || x === null || !(x > 0)) return;
+    if (Math.abs(m / x - ratio) > 1e-12 * Math.abs(ratio)) ratioOff.push(`${name} = ${ratio}, а ${m} / ${x} = ${m / x}`);
+  };
+  agree(rD, s.modelD, s.measuredD, 'ratioD');
+  agree(storedQ, s.modelQ, s.measuredQ, 'ratioQ');
+  if (holds !== s.p3Holds || s.qChecked !== (rQ !== null) || ratioOff.length) {
+    return noData(`inconsistent: в ${RESULTS.P3} p3Holds = ${String(s.p3Holds)}, qChecked = ${String(s.qChecked)}` +
+      (ratioOff.length ? `, ${ratioOff.join('; ')}` : '') +
+      `, а по сохранённым отношениям D ${rD}, ⟨Q⟩ ${rQ === null ? 'нет' : rQ} → p3Holds = ${holds}, qChecked = ${rQ !== null}`);
+  }
+  const details = pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioD', 'ratioQ', 'ratioH', 'qChecked', 'p3Holds', 'wSource', 'wManual', 'sepDaysSource']);
+  if (qFromHD && rQ !== null) details.recomputedRatioQ_fromHOverD = rQ;
+  const parts: string[] = [`D_модель/D_изм = ${ru(rD, 2)}`];
+  if (rQ !== null) parts.push(`⟨Q⟩_модель/⟨Q⟩_изм = ${ru(rQ, 2)}${qFromHD ? ' (⟨Q⟩_изм как H/D)' : ''}`);
   else parts.push('⟨Q⟩ источником не дан — проверена только часть про D');
   if (s.wManual === true || s.wSource === 'manual') parts.push('W задан вручную, не по записи монитора');
   if (s.sepDaysSource === 'cli') parts.push('дни SEP заданы флагом, а не в записи измерения');
-  return { verdict: s.p3Holds ? 'confirmed' : 'falsified', value: parts.join('; '), details };
+  return { verdict: holds ? 'confirmed' : 'falsified', value: parts.join('; '), details };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -364,4 +423,34 @@ export function preregCommitFor(h: Hypothesis, repoRoot: string): string | null 
   } catch {
     return null;
   }
+}
+
+/**
+ * Why writing `next` over the existing evidence/daryn/hypotheses.json (`existingText`, null if there
+ * is none) would destroy an official verdict: every hypothesis that is 'confirmed' or 'falsified'
+ * there and would become 'no-data' (including 'inconsistent:') or disappear. [] = safe to write.
+ * A file that cannot be read as a list of verdicts also blocks (nothing can be compared).
+ * The CLI refuses to write while this is non-empty, unless --force.
+ */
+export function overwriteBlockers(existingText: string | null, next: ReadonlyArray<{ id: string; verdict: Verdict; value: string }>): string[] {
+  if (existingText === null) return [];
+  let old: unknown;
+  try {
+    old = JSON.parse(existingText);
+  } catch {
+    return ['существующий hypotheses.json не читается как JSON'];
+  }
+  if (!Array.isArray(old)) return ['существующий hypotheses.json — не список гипотез'];
+  const label = (id: string): string => id.replace(/^P/, 'П');
+  const out: string[] = [];
+  for (const o of old as Array<Record<string, unknown>>) {
+    if (typeof o !== 'object' || o === null) continue;
+    const id = String(o.id);
+    if (o.verdict !== 'confirmed' && o.verdict !== 'falsified') continue;
+    const was = VERDICT_RU[o.verdict];
+    const n = next.find((h) => h.id === id);
+    if (!n) out.push(`${label(id)}: было «${was}», в новом расчёте гипотезы нет`);
+    else if (n.verdict === 'no-data') out.push(`${label(id)}: было «${was}», стало «${VERDICT_RU['no-data']}» — ${n.value}`);
+  }
+  return out;
 }

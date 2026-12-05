@@ -16,37 +16,13 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { startRun, finishRun, writeEvidence, preregCommitOf, validateAnalysisResult, REPO_ROOT, type AnalysisResult } from '../src/validation/experimentLog.js';
+import { startRun, finishRun, writeEvidence, preregCommitOf, validateAnalysisResult, REPO_ROOT, type AnalysisResult, ru } from '../src/validation/experimentLog.js';
+import { flagString, parseAnalysisArgs } from '../src/validation/cliArgs.js';
 import { buildDeficitBudget, type DeficitBudgetInputs } from '../src/validation/deficitBudget.js';
 
 const ID = '06_deficit_budget';
 
-function parseArgs(argv: string[]): { outDir: string; quick: boolean; flags: Record<string, string> } {
-  const flags: Record<string, string> = {};
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]!;
-    if (!a.startsWith('--')) continue;
-    const eq = a.indexOf('=');
-    if (eq > 0) flags[a.slice(2, eq)] = a.slice(eq + 1);
-    else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith('--')) flags[a.slice(2)] = argv[++i]!;
-    else flags[a.slice(2)] = 'true';
-  }
-  const quick = flags.quick === 'true';
-  // --out takes a directory: results.json and RESULTS.md are written into it
-  if (flags.out !== undefined && (flags.out === 'true' || /\.json$/i.test(flags.out))) {
-    console.error(`--out ожидает папку, а не файл: «${flags.out}». Пример: --out /tmp/out/${ID}`);
-    process.exit(1);
-  }
-  // a quick (non-official) run never lands in evidence/daryn/ by default
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-  const outDir = flags.out
-    ? resolve(flags.out)
-    : quick
-      ? join(REPO_ROOT, 'runs', `${stamp}_${ID}_quick`)
-      : join(REPO_ROOT, 'evidence', 'daryn', ID);
-  return { outDir, quick, flags };
-}
-const ru = (x: number, d: number): string => x.toFixed(d).replace('.', ',').replace(/^-/, '−');
+const parseArgs = (argv: string[]) => parseAnalysisArgs(argv, ID, REPO_ROOT, { mc: 'string' });
 const sha256 = (buf: string) => createHash('sha256').update(buf).digest('hex');
 const git = (args: string[]) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 const fail = (msg: string): never => {
@@ -71,11 +47,12 @@ function readCommitted(path: string): { text: string; source: string; commit: st
 }
 
 // official input: the COMMITTED 03 result; --mc <path> only for scratch/testing (not official)
-const mcSource: 'committed' | 'flag' = flags.mc ? 'flag' : 'committed';
+const mcFlag = flagString(flags, 'mc');
+const mcSource: 'committed' | 'flag' = mcFlag ? 'flag' : 'committed';
 const official = mcSource === 'committed';
-const mcFile = flags.mc
+const mcFile = mcFlag
   ? (() => {
-      const p = resolve(flags.mc!);
+      const p = resolve(mcFlag);
       let text = '';
       try {
         text = readFileSync(p, 'utf8');

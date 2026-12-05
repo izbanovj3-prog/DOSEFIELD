@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Benchmark } from '../../../data/benchmarks/TEMPLATE.js';
 import { computeShieldedDose } from '../../dose/shieldedDose.js';
-import { REPO_ROOT } from '../experimentLog.js';
+import { REPO_ROOT, type SummaryValue } from '../experimentLog.js';
 import { coversWindow, MIN_WINDOW_COVERAGE, parseMonitorCsv, parseUtc, windowCoverage, wForWindow, type DayRange, type MonitorRecord } from '../monitorW.js';
 
 export type { Benchmark };
@@ -303,6 +303,41 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
   out.p3Holds = dIn && (!out.qChecked || out.ratios.Q! > 1);
   out.verdict = out.p3Holds ? 'confirmed' : 'falsified';
   return finish(out);
+}
+
+/**
+ * The results.json summary of a complete evaluation (status 'ok'), as scripts/validate_benchmark.ts
+ * writes it to evidence/daryn/08_second_measurement/. `quick: false` marks it as a full run (the
+ * comparison has no reduced mode); the П3 verdict (hypotheses.ts computeP3) recomputes p3Holds and
+ * qChecked from ratioD / ratioQ (ratioH) and checks the ratios against modelD/measuredD, modelQ/measuredQ.
+ */
+export function p3Summary(ev: BenchmarkEvaluation): Record<string, SummaryValue> {
+  if (ev.status !== 'ok' || ev.W === undefined || ev.t_gcm2 === undefined || !ev.model || ev.measured.D === undefined || ev.ratios.D === undefined || ev.p3Holds === undefined || ev.wKind === undefined) {
+    throw new Error(`p3Summary: оценка ${ev.benchmarkId} не завершена (status ${ev.status})`);
+  }
+  const summary: Record<string, SummaryValue> = {
+    benchmarkId: ev.benchmarkId,
+    quick: false,
+    W: ev.W,
+    t_gcm2: ev.t_gcm2,
+    modelD: ev.model.D,
+    modelH: ev.model.H,
+    modelQ: ev.model.Q,
+    measuredD: ev.measured.D,
+    ratioD: ev.ratios.D,
+    dRatioLo: P3_D_RATIO_RANGE[0],
+    dRatioHi: P3_D_RATIO_RANGE[1],
+    qChecked: ev.qChecked,
+    p3Holds: ev.p3Holds,
+    wSource: ev.wKind,
+    wManual: ev.wManual,
+    wSourceDetail: ev.wSource ?? '',
+    sepDaysSource: ev.sepDaysSource,
+  };
+  if (ev.measured.Q !== undefined) summary.measuredQ = ev.measured.Q;
+  if (ev.ratios.Q !== undefined) summary.ratioQ = ev.ratios.Q;
+  if (ev.ratios.H !== undefined) summary.ratioH = ev.ratios.H;
+  return summary;
 }
 
 const VERDICT_TEXT = { confirmed: 'подтверждена', falsified: 'опровергнута', 'no-data': 'нет данных' } as const;

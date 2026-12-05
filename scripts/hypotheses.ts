@@ -5,24 +5,43 @@
  *                                              evidence/daryn/hypotheses.{json,md}
  *   npx tsx scripts/hypotheses.ts --quick      recomputes P1/P2 at small N, prints only (CI smoke test)
  *   npx tsx scripts/hypotheses.ts --worktree   reads uncommitted results, prints only (draft)
- *   [--repo <path>]
+ *   [--repo <path>] [--force] [--help]
+ *
+ * The official run refuses (exit 1, nothing written) to overwrite an existing hypotheses.json in
+ * which a hypothesis is confirmed or falsified while the new run gives «нет данных» for it (e.g. the
+ * pre-registration check fails because of a stray file in prereg/); --force writes anyway.
+ * Unknown flags, stray arguments and boolean flags with a value other than true/false: exit 2.
+ * The JSON is deterministic for a given HEAD; the .md also records the HEAD hash.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { REPO_ROOT } from '../src/validation/experimentLog.js';
-import { evaluateAll, preregCommitFor, VERDICT_RU } from '../src/validation/hypotheses.js';
+import { flagBool, flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
+import { evaluateAll, overwriteBlockers, preregCommitFor, VERDICT_RU } from '../src/validation/hypotheses.js';
 
-function argValue(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  if (i >= 0) return process.argv[i + 1];
-  const pre = process.argv.find((a) => a.startsWith(`${name}=`));
-  return pre ? pre.slice(name.length + 1) : undefined;
+const USAGE = 'npx tsx scripts/hypotheses.ts [--quick | --worktree] [--repo <путь>] [--force] [--help]';
+const HELP = [
+  `Использование: ${USAGE}`,
+  '',
+  '  (без флагов)  официальный вердикт по закоммиченным результатам; пишет evidence/daryn/hypotheses.{json,md}',
+  '  --quick       П1/П2 пересчитываются на малых N; только печать, ничего не записывается (дымовой тест)',
+  '  --worktree    черновик по незакоммиченным файлам; только печать, ничего не записывается',
+  '  --repo <путь> другой корень репозитория',
+  '  --force       записать, даже если подтверждённая или опровергнутая гипотеза стала «нет данных»',
+  '                (без него такой прогон завершается с кодом 1 и ничего не пишет)',
+  '  --help        эта справка',
+].join('\n');
+
+const flags = parseFlagsOrExit(process.argv.slice(2), { quick: 'boolean', worktree: 'boolean', force: 'boolean', help: 'boolean', repo: 'string' }, USAGE);
+if (flagBool(flags, 'help')) {
+  console.log(HELP);
+  process.exit(0);
 }
-
-const repoRoot = resolve(argValue('--repo') ?? REPO_ROOT);
-const quick = process.argv.includes('--quick');
-const worktree = process.argv.includes('--worktree');
+const repoRoot = resolve(flagString(flags, 'repo') ?? REPO_ROOT);
+const quick = flagBool(flags, 'quick');
+const worktree = flagBool(flags, 'worktree');
+const force = flagBool(flags, 'force');
 const official = !quick && !worktree;
 
 const t0 = Date.now();
@@ -64,6 +83,16 @@ if (official) {
   const dir = join(repoRoot, 'evidence', 'daryn');
   mkdirSync(dir, { recursive: true });
   const jsonPath = join(dir, 'hypotheses.json');
+  // Never silently replace an official verdict by «нет данных» (e.g. a failing prereg check).
+  const blockers = overwriteBlockers(existsSync(jsonPath) ? readFileSync(jsonPath, 'utf8') : null, rows);
+  if (blockers.length) {
+    console.error(`\n${force ? 'ВНИМАНИЕ (--force)' : 'ОТКАЗ'}: в ${relative(repoRoot, jsonPath)} есть официальные вердикты, которые этот прогон заменил бы на «нет данных»:`);
+    for (const b of blockers) console.error(`  - ${b}`);
+    if (!force) {
+      console.error('Ничего не записано. Исправьте причину (например, `npm run prereg:check`) или, если замена намеренная, запустите с --force.');
+      process.exit(1);
+    }
+  }
   writeFileSync(jsonPath, JSON.stringify(rows, null, 1) + '\n');
 
   let head = 'unknown';

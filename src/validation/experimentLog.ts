@@ -19,6 +19,11 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+/** Decimal comma and a true minus sign, for Russian prose (RESULTS.md, verdict texts). */
+export function ru(x: number, digits: number): string {
+  return x.toFixed(digits).replace('.', ',').replace(/^-/, '−');
+}
+
 export interface RunManifest {
   gitSha: string;
   dirty: boolean;

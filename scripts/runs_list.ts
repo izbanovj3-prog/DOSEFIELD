@@ -8,15 +8,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { REPO_ROOT } from '../src/validation/experimentLog.js';
+import { flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
 
-function argValue(name: string): string | undefined {
-  const pre = process.argv.find((a) => a.startsWith(`${name}=`));
-  if (pre) return pre.slice(name.length + 1);
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-}
-
-const runsDir = resolve(argValue('--runs') ?? join(REPO_ROOT, 'runs'));
+const flags = parseFlagsOrExit(process.argv.slice(2), { runs: 'string' }, 'npx tsx scripts/runs_list.ts [--runs <папка>]');
+const runsDir = resolve(flagString(flags, 'runs') ?? join(REPO_ROOT, 'runs'));
 const dirs = existsSync(runsDir) ? readdirSync(runsDir).filter((n) => statSync(join(runsDir, n)).isDirectory()).sort() : [];
 if (dirs.length === 0) {
   console.log(`журнал пуст (${runsDir})`);

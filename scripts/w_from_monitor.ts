@@ -15,6 +15,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { REPO_ROOT } from '../src/validation/experimentLog.js';
+import { flagBool, flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
 import {
   calibrateMonitor, FULL_CRUISE_WINDOW, meanRate, MIN_WINDOW_COVERAGE, OULU_RAD_FILE, ouluEquivalent, parseMonitorCsvDetailed,
   windowCoverage, wForWindow, ZEITLIN_WINDOW, type DayRange, type MonitorRecord, type MonitorWindow,
@@ -24,13 +25,13 @@ import {
   OULU_MEAN_ZEITLIN_WINDOW_SEP_MASKED_PER_MIN, SEP_MASK_DAYS_UTC, wFromOuluCountsPerMinute,
 } from '../data/gcr/matthia2013.js';
 
-function argValue(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  if (i >= 0 && process.argv[i + 1] && !process.argv[i + 1]!.startsWith('--')) return process.argv[i + 1];
-  const pre = process.argv.find((a) => a.startsWith(`${name}=`));
-  return pre ? pre.slice(name.length + 1) : undefined;
-}
-const has = (name: string): boolean => process.argv.includes(name);
+const FLAGS = parseFlagsOrExit(
+  process.argv.slice(2),
+  { 'check-rad': 'boolean', file: 'string', start: 'string', end: 'string', 'mask-sep': 'boolean', 'mask-days': 'string', calibrate: 'string', oulu: 'string', help: 'boolean' },
+  'npx tsx scripts/w_from_monitor.ts --check-rad | --file <oulu.csv> --start <UTC> --end <UTC> [--mask-sep | --mask-days A:B,…] | --calibrate <monitor.csv> --oulu <oulu.csv> --start <UTC> --end <UTC> [--mask-days …]',
+);
+const argValue = (name: string): string | undefined => flagString(FLAGS, name.replace(/^--/, ''));
+const has = (name: string): boolean => flagBool(FLAGS, name.replace(/^--/, ''));
 const ru = (x: number, d: number): string => x.toFixed(d).replace('.', ',');
 
 function fail(msg: string): never {

@@ -4,21 +4,16 @@
  *   npx tsx scripts/prereg_check.ts [--repo <path>]      (npm run prereg:check)
  *
  * Prints a table and exits 0 only if every pre-registration (and addendum) passes; 1 otherwise;
- * 2 if the directory is not a git repository or has no commits. In a shallow clone it warns and
+ * 2 if the directory is not a git repository or has no commits, or on an unknown flag / stray argument. In a shallow clone it warns and
  * fails only the items whose commits sit on the shallow boundary.
  */
 import { resolve } from 'node:path';
 import { REPO_ROOT } from '../src/validation/experimentLog.js';
+import { flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
 import { checkPreregistrations } from '../src/validation/preregistration.js';
 
-function argValue(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  if (i >= 0) return process.argv[i + 1];
-  const pre = process.argv.find((a) => a.startsWith(`${name}=`));
-  return pre ? pre.slice(name.length + 1) : undefined;
-}
-
-const repo = resolve(argValue('--repo') ?? REPO_ROOT);
+const flags = parseFlagsOrExit(process.argv.slice(2), { repo: 'string' }, 'npx tsx scripts/prereg_check.ts [--repo <путь>]');
+const repo = resolve(flagString(flags, 'repo') ?? REPO_ROOT);
 const r = checkPreregistrations(repo);
 
 if (r.problems.length) {
