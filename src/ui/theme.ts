@@ -50,8 +50,9 @@ export function applyTheme(theme: Theme): void {
   else delete root.dataset.theme; // light is the bare :root, not an override
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0f1115');
+  // The label names the action ("Dark" switches to dark), so no aria-pressed: a toggle state on
+  // top of a changing label would be announced as "Light, pressed".
   for (const btn of document.querySelectorAll<HTMLButtonElement>('.theme-toggle')) {
-    btn.setAttribute('aria-pressed', String(theme === 'dark'));
     btn.textContent = theme === 'light' ? 'Dark' : 'Light';
     btn.title = theme === 'light' ? 'Switch to the dark panel (dim room)' : 'Switch back to the light panel (projector, print, daylight)';
   }
