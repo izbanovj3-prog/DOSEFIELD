@@ -301,6 +301,7 @@ URL воркера (`/DOSEFIELD/assets/…` против `./assets/…`), как
 | раунд 1, `01_url_params_own_keys` | `src/ui/main.ts`, `applyURLParams` | ключи из URL (`preset`, `mat1`, `mat2`) ищутся только среди собственных свойств таблиц (`Object.hasOwn`): `?mat1=constructor` больше не подставляет функцию из `Object.prototype` и не роняет `postMessage` (`DataCloneError`) | `main.js` (новая функция `lookup`) |
 | раунд 1, `02_theme_toggle_no_aria_pressed` | `src/ui/theme.ts`, `index.html`, `methods.html` | у кнопки темы убран `aria-pressed`: подпись и так называет действие («Dark» / «Light»), иначе читалось «Light, pressed»; `title` оставлен | `theme.js`, обе HTML-страницы |
 | раунд 1, `03_methods_hash_by_id` | `src/ui/methods.ts` | якорь `methods.html#…` ищется через `getElementById`, а не `querySelector`: хеш вроде `#1x` или с одиночным `%` больше не бросает исключение | чанк `methods` |
+| этот коммит (цвета линий) | `src/ui/styles.css`, `src/ui/main.ts` | новые токены `--*-line` для штрихов кривых Fig. 1 (тёмнее в светлой теме, ≥ 3:1); в `main.ts` только `readPalette` (читает `--*-line`) и цвет штриха/точек кривых; расчёт и форматирование не тронуты | CSS и `main.js` |
 
 ## Проверки
 

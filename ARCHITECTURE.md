@@ -175,6 +175,14 @@ export const FONT_STACK: { serif: string[]; ui: string[]; mono: string[] }; // �
 контракт: не переименовываются и определены и в `:root`, и в `:root[data-theme="dark"]`
 (если тёмная тема их переопределяет — да; если нет — наследуются от `:root`).
 
+**Поправка 2026-12-05 (решение автора после аудита доступности).** В светлой теме линии Al,
+CH₄ и ПЭ цветами беты не достигали контраста 3:1 к фону (Al 2,33–2,55). Добавлены токены
+**только для линий кривых** `--al-line #b37b00`, `--methane-line #e7560c`, `--poly-line #00977a`,
+`--water-line` и `--hydrogen-line` (равны базовым); в тёмной теме каждый `*-line` равен своему
+базовому цвету. `palette.ts` экспортирует их как `LINE_COLOR`. Базовые токены и `PALETTE` не
+меняются: ими по-прежнему окрашены плашки, легенды и заливки. Старые имена токенов не
+переименовываются; список токенов, которые читает `main.ts`, дополняется пятью `*-line`.
+
 Шрифты рисунков стенда: если в `fonts/` (в `.gitignore`) лежат TTF/OTF, генератор регистрирует
 их через `GlobalFonts.registerFromPath`; иначе фолбэк: serif — Georgia → Liberation Serif → DejaVu
 Serif; ui — Segoe UI → Liberation Sans → DejaVu Sans; mono — Consolas → Liberation Mono → DejaVu

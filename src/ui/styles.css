@@ -27,6 +27,13 @@
   --poly: #00a383;
   --water: #257de0;
   --al: #d99500;
+  /* curve strokes only (main.ts Fig. 1): darker, same hue, ≥ 3:1 on --panel and --bg for thin lines.
+     Chips, legends and fills keep the base colours above. */
+  --hydrogen-line: #6a4ce2;
+  --methane-line: #e7560c;
+  --poly-line: #00977a;
+  --water-line: #257de0;
+  --al-line: #b37b00;
   --mark: #12151b;
   --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
   --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -62,6 +69,12 @@
   --poly: #00a888;
   --water: #338ced;
   --al: #d28e05;
+  /* on the dark ground the base colours already have ≥ 5:1, so the line colours equal them */
+  --hydrogen-line: #9887ef;
+  --methane-line: #e76624;
+  --poly-line: #00a888;
+  --water-line: #338ced;
+  --al-line: #d28e05;
   --mark: #f2f4f8;
   --grid: #2a3039;
   --grid-faint: #20252c;

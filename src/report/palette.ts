@@ -43,6 +43,19 @@ export const MATERIAL_COLOR: Record<MaterialKey, string> = {
   methane: PALETTE.methane,
 };
 
+/**
+ * Curve strokes only: the `--<material>-line` tokens of the light :root block in styles.css. Same
+ * hue as MATERIAL_COLOR, darker where the base colour has < 3:1 on --panel / --bg (Al, CH₄, PE),
+ * so that thin lines stay visible. Chips, legend swatches and fills keep MATERIAL_COLOR.
+ */
+export const LINE_COLOR: Record<MaterialKey, string> = {
+  aluminum: '#b37b00',
+  polyethylene: '#00977a',
+  water: '#257de0',
+  hydrogen: '#6a4ce2',
+  methane: '#e7560c',
+};
+
 /** Colour by meaning in the stand figures: model vs measurement, and the two verdict colours. */
 export const ROLE_COLOR = {
   model: PALETTE.accent,

@@ -36,6 +36,10 @@ function readPalette() {
   const v = (name: string): string => cs.getPropertyValue(name).trim();
   const trace = {} as Record<MaterialKey, string>;
   for (const k of MATERIAL_KEYS) trace[k] = v(MAT_VAR[k]);
+  // curve strokes only: a darker variant of each material colour (--al-line …) so thin lines
+  // keep ≥ 3:1 on the light panel; chips, legends and fills stay on the base tokens
+  const line = {} as Record<MaterialKey, string>;
+  for (const k of MATERIAL_KEYS) line[k] = v(`${MAT_VAR[k]}-line`);
   const spec: Record<string, string> = {};
   for (const k of Object.keys(SPEC_VAR)) spec[k] = v(SPEC_VAR[k]!);
   return {
@@ -43,11 +47,12 @@ function readPalette() {
     ink: v('--ink'), text: v('--text'), body: v('--body'), dim: v('--dim'),
     accent: v('--accent'), warn: v('--warn'), mark: v('--mark'),
     grid: v('--grid'), gridFaint: v('--grid-faint'), band: v('--band'),
-    trace, spec,
+    trace, line, spec,
   };
 }
 let PAL = readPalette();
 const TRACE = PAL.trace; // kept as the name the rest of the file (and its types) use
+const LINE = PAL.line; // curve strokes (Fig. 1): the *-line tokens
 const SPEC_ION_KEYS = ['H', 'He', 'C', 'O', 'Fe'] as const;
 
 interface Layer {
@@ -702,7 +707,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   // traces
   for (const m of ['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const) {
     const pts = curves[m]!;
-    ctx.strokeStyle = TRACE[m];
+    ctx.strokeStyle = LINE[m];
     ctx.lineWidth = m === state.material ? 3 : 1.8;
     ctx.globalAlpha = m === state.material ? 1 : 0.72;
     ctx.beginPath();
@@ -727,7 +732,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.textAlign = 'left';
     for (const lab of labels) {
       const x = cssW - pad.r + 8;
-      ctx.fillStyle = TRACE[lab.m];
+      ctx.fillStyle = LINE[lab.m]; // the label's line swatch matches its curve
       ctx.fillRect(x, lab.y - 1.5, 10, 3);
       ctx.font = lab.m === state.material ? '600 12.5px "IBM Plex Sans", system-ui, sans-serif' : '12px "IBM Plex Sans", system-ui, sans-serif';
       ctx.fillStyle = lab.m === state.material ? PAL.ink : PAL.body;
@@ -747,7 +752,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   ctx.setLineDash([]);
   ctx.fillStyle = PAL.mark;
   ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = TRACE[state.material]; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = LINE[state.material]; ctx.lineWidth = 2; ctx.stroke();
 
   // on-screen only: remember the plot geometry for the hover read-out, and draw its crosshair
   // and the five curve points at the hovered grid node (exports never carry a hover state)
@@ -761,7 +766,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
       for (const m of MATERIAL_KEYS) {
         const p = curves[m]!.find((q) => Math.abs(q.t - doseHoverT!) < 1e-9);
         if (p) {
-          ctx.fillStyle = TRACE[m];
+          ctx.fillStyle = LINE[m];
           ctx.beginPath(); ctx.arc(hx, yOf(p.H), 4, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.stroke();
         }
@@ -1538,6 +1543,7 @@ window.addEventListener('resize', () => { drawChart(); drawTimeline(); drawSpect
 window.addEventListener('themechange', () => {
   PAL = readPalette();
   for (const k of MATERIAL_KEYS) TRACE[k] = PAL.trace[k];
+  for (const k of MATERIAL_KEYS) LINE[k] = PAL.line[k];
   drawChart();
   drawTimeline();
   drawSpectrum();
@@ -1551,6 +1557,7 @@ initDoseTooltip();
 initTheme(); // before the first paint, so the charts are drawn in the remembered theme
 PAL = readPalette();
 for (const k of MATERIAL_KEYS) TRACE[k] = PAL.trace[k];
+for (const k of MATERIAL_KEYS) LINE[k] = PAL.line[k];
 renderProvenance(document.getElementById('provenance'));
 applyURLParams(); // restore a shared configuration before the first compute
 (['thickness', 'thickness2', 'duration', 'wSlider'] as const).forEach((id) => syncFill($<HTMLInputElement>(id)));
