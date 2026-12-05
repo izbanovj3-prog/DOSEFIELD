@@ -196,9 +196,11 @@ h3 {
 }
 .site-nav {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 .site-nav a {
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
@@ -1453,6 +1455,162 @@ input[type=range]:focus-visible {
 .doc-note {
   font-size: 13px;
   color: var(--dim);
+}
+/* ---- Evidence page (evidence.html) ---------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.doc-page.evidence-page {
+  max-width: 1100px;
+}
+.evidence-page:focus {
+  outline: none;
+}
+.doc-page table.hyp-table {
+  display: table;
+  table-layout: fixed;
+  overflow: visible;
+}
+.hyp-table th:nth-child(1) {
+  width: 11%;
+}
+.hyp-table th:nth-child(2) {
+  width: 35%;
+}
+.hyp-table th:nth-child(3) {
+  width: 25%;
+}
+.hyp-table th:nth-child(4) {
+  width: 14%;
+}
+.hyp-table th:nth-child(5) {
+  width: 15%;
+}
+.hyp-table td {
+  overflow-wrap: anywhere;
+}
+.hyp-table th[scope=row] {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+}
+.hyp-table p {
+  margin: 0 0 6px;
+}
+.hyp-pred,
+.hyp-src {
+  font-size: 13px;
+  color: var(--dim);
+}
+.hyp-table code,
+.fig-src code {
+  overflow-wrap: anywhere;
+}
+.hyp-posthoc {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.verdict {
+  font-weight: 600;
+  overflow-wrap: normal;
+}
+.verdict-confirmed {
+  color: var(--ok);
+}
+.verdict-falsified {
+  color: var(--warn);
+}
+.verdict-no-data {
+  color: var(--dim);
+}
+.fig-list {
+  display: grid;
+  gap: 44px;
+  margin-top: 20px;
+}
+.stand-fig {
+  margin: 0;
+  scroll-margin-top: 20px;
+}
+.doc-page a.fig-open {
+  display: block;
+  border-radius: var(--r-sm);
+}
+.fig-open:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* the stand figures are print artwork on white paper: they stay white in the dark theme too */
+.stand-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+}
+.stand-fig figcaption {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--body);
+}
+.stand-fig figcaption strong {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--ink);
+}
+.stand-fig figcaption p {
+  margin: 6px 0 0;
+}
+.doc-page .fig-src {
+  font-size: 13px;
+  color: var(--dim);
+}
+@media (max-width: 700px) {
+  .doc-page table.hyp-table,
+  .hyp-table tbody,
+  .hyp-table tr,
+  .hyp-table th[scope=row],
+  .hyp-table td {
+    display: block;
+    width: auto;
+  }
+  .hyp-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .hyp-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--edge-bright);
+  }
+  .hyp-table th[scope=row],
+  .hyp-table td {
+    padding: 4px 0;
+    border-bottom: none;
+  }
+  .hyp-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dim);
+  }
 }
 /* ---- colophon and provenance ---------------------------------------------------- */
 .colophon {

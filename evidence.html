@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOSEFIELD · Evidence</title>
+    <meta
+      name="description"
+      content="DOSEFIELD evidence: pre-registered hypotheses with their verdicts, and the ten stand figures with the committed result files behind every number."
+    />
+    <meta name="theme-color" content="#f4f5f7" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%2312110f'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23ffb02e'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffb02e' stroke-opacity='.55' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ffb02e' stroke-opacity='.22' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,650;8..60,700&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#doc">Skip to the evidence</a>
+    <div id="app">
+      <header class="masthead">
+        <div class="wordmark">
+          <h1>DOSEFIELD <span class="version"></span></h1>
+          <p class="subtitle">Evidence — pre-registered hypotheses, verdicts and the stand figures</p>
+        </div>
+        <nav class="site-nav">
+          <a href="./index.html">← Dosimeter</a>
+          <a href="./methods.html">Methods &amp; Limitations</a>
+          <a href="https://github.com/izbanovj3-prog/DOSEFIELD" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <button class="theme-toggle tool-btn" type="button">Dark</button>
+      </header>
+
+      <main class="doc-page evidence-page" id="doc" tabindex="-1">
+        <h1>Evidence</h1>
+        <p>
+          What was predicted before any number was computed, what came out, and the figures of the printed stand. Each
+          hypothesis was committed to <code>prereg/</code> before its analysis ran; the verdicts below are read from the
+          committed result files at build time and shown as they came out, including the falsified ones.
+        </p>
+        <p class="doc-note">
+          Hypothesis texts and figure captions are in Russian, exactly as on the stand and in
+          <code>evidence/daryn/</code>, so nothing is re-translated or re-typed (numbers use a decimal comma). The source
+          of every figure is given as a path in the repository; <code>figures/stand/INDEX.md</code> lists the JSON keys
+          behind each number.
+        </p>
+
+        <h2 id="hypotheses">Hypotheses and verdicts</h2>
+        <div id="hypTable"><p class="val-hint">Loading hypotheses…</p></div>
+        <p class="doc-note" id="hypNote"></p>
+
+        <h2 id="figures">Stand figures</h2>
+        <p>
+          Ten figures, 45 cm wide on the stand (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. Select a
+          figure to open it full size.
+        </p>
+        <div id="figList"></div>
+      </main>
+
+      <footer class="colophon">
+        <span class="colophon-text">
+          Compared with NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
+          deterministic 1D CSDA · fragmentation approximated (not a substitute for HZETRN).
+        </span>
+      </footer>
+      <p class="provenance" id="provenance"></p>
+    </div>
+
+    <script type="module" src="/src/ui/evidence.ts"></script>
+  </body>
+</html>
