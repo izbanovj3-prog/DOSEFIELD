@@ -12,6 +12,8 @@ import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import hypothesesRaw from '../../evidence/daryn/hypotheses.json?raw';
 import figuresRaw from '../../figures/stand/figures.json?raw';
+// type only (erased at build time): the figures.json entry type, shared with src/report/standFigures.ts
+import type { ManifestEntry } from '../report/palette.js';
 
 interface Hypothesis {
   id: string;
@@ -24,15 +26,6 @@ interface Hypothesis {
   verdict: 'confirmed' | 'falsified' | 'no-data';
   verdictRu: string;
   value: string;
-}
-interface FigureEntry {
-  n: number;
-  file: string;
-  title: string;
-  caption: string;
-  width: number;
-  height: number;
-  sources: string[];
 }
 
 // One literal `new URL(…)` per file so Vite copies (and fingerprints) exactly these ten SVGs.
@@ -50,15 +43,29 @@ const SVG_URL: Record<string, string> = {
 };
 
 const hypotheses = JSON.parse(hypothesesRaw) as Hypothesis[];
-const figures = JSON.parse(figuresRaw) as FigureEntry[];
+const figures = JSON.parse(figuresRaw) as ManifestEntry[];
 
 /** Russian label of a hypothesis id as used on the stand: P1 → П1, H0 stays. */
 const label = (id: string): string => id.replace(/^P/, 'П');
 
 /** Where the verdict of a hypothesis comes from (a path in the repository, shown as text). */
-function resultSource(h: Hypothesis): string {
+function resultPath(h: Hypothesis): string {
   if (h.preregFile) return h.preregFile.replace(/^prereg\//, 'evidence/daryn/').replace(/\.md$/, '/results.json');
   return 'evidence/paper1_results_0130722.json'; // H0: the frozen published comparison
+}
+
+/**
+ * The result-source line under a verdict. A path is shown only for a file that exists: when
+ * hypotheses.json says the result file is missing (verdict «нет данных», its value names the
+ * missing file), the line says so instead of pointing at a file that is not in the repository.
+ */
+function resultSource(h: Hypothesis): HTMLElement {
+  const p = resultPath(h);
+  if (h.verdict === 'no-data' && /нет файла/.test(h.value)) {
+    const when = /08_second_measurement/.test(p) ? 'после внесения второго измерения' : 'после расчёта';
+    return el('p', { cls: 'hyp-src', lang: 'ru', text: `нет данных — файл появится ${when}` });
+  }
+  return el('p', { cls: 'hyp-src' }, code(p));
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: { text?: string; cls?: string; lang?: string } = {}, ...kids: Node[]): HTMLElementTagNameMap[K] {
@@ -92,13 +99,14 @@ function renderHypotheses(host: HTMLElement): void {
       td.dataset.label = name;
       return td;
     };
-    const idCell = el('th', {}, el('strong', { text: label(h.id) }));
+    const idCell = el('th', {}, el('strong', { lang: 'ru', text: label(h.id) }));
     idCell.scope = 'row';
     if (h.posthoc) idCell.append(el('span', { cls: 'hyp-posthoc', text: 'post hoc' }));
     tr.append(idCell);
     tr.append(cell(head[1]!, el('p', { lang: 'ru', text: h.statement }), el('p', { lang: 'ru', cls: 'hyp-pred', text: h.prediction })));
-    tr.append(cell(head[2]!, el('p', { lang: 'ru', text: h.value }), el('p', { cls: 'hyp-src' }, code(resultSource(h)))));
-    tr.append(cell(head[3]!, el('span', { cls: `verdict verdict-${h.verdict}`, lang: 'ru', text: h.verdictRu })));
+    tr.append(cell(head[2]!, el('p', { lang: 'ru', text: h.value }), resultSource(h)));
+    // post hoc (H0): neutral colour, like on the stand figure 10
+    tr.append(cell(head[3]!, el('span', { cls: `verdict verdict-${h.verdict}${h.posthoc ? ' verdict-posthoc' : ''}`, lang: 'ru', text: h.verdictRu })));
     tr.append(
       cell(
         head[4]!,
@@ -123,21 +131,22 @@ function renderFigures(host: HTMLElement): void {
     }
     const img = el('img');
     img.src = url;
-    img.alt = f.title;
+    img.alt = f.title; // Russian, like everything in this <figure lang="ru">
     img.width = f.width;
     img.height = f.height;
     img.loading = 'lazy';
     img.decoding = 'async';
     const link = el('a', { cls: 'fig-open' }, img);
     link.href = url;
-    link.setAttribute('aria-label', `${f.title} — open the SVG full size`);
+    link.setAttribute('aria-label', `${f.title} — открыть SVG в полном размере`);
     const sources = el('p', { cls: 'fig-src' }, document.createTextNode('Источник: '));
     f.sources.forEach((s, i) => {
       if (i) sources.append(document.createTextNode(', '));
       sources.append(code(s));
     });
-    const cap = el('figcaption', { lang: 'ru' }, el('strong', { text: f.title }), el('p', { text: f.caption }), sources);
-    const fig = el('figure', { cls: 'stand-fig' }, link, cap);
+    const cap = el('figcaption', {}, el('strong', { text: f.title }), el('p', { text: f.caption }), sources);
+    // the whole figure is Russian: image alt, link label and caption
+    const fig = el('figure', { cls: 'stand-fig', lang: 'ru' }, link, cap);
     fig.id = `fig-${String(f.n).padStart(2, '0')}`;
     list.append(fig);
   }

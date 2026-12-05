@@ -25,7 +25,8 @@
     <div id="app">
       <header class="masthead">
         <div class="wordmark">
-          <h1>DOSEFIELD <span class="version"></span></h1>
+          <!-- the page's one h1 is «Evidence» in <main>; the wordmark is not a heading here -->
+          <p class="wordmark-name">DOSEFIELD <span class="version"></span></p>
           <p class="subtitle">Evidence — pre-registered hypotheses, verdicts and the stand figures</p>
         </div>
         <nav class="site-nav">
@@ -40,8 +41,10 @@
         <h1>Evidence</h1>
         <p>
           What was predicted before any number was computed, what came out, and the figures of the printed stand. Each
-          hypothesis was committed to <code>prereg/</code> before its analysis ran; the verdicts below are read from the
-          committed result files at build time and shown as they came out, including the falsified ones.
+          prediction (П1–П3, and those of analyses 01, 04–07) was committed to <code>prereg/</code> before its analysis
+          ran. H0 is different: it is an <em>a posteriori</em> observation, noticed in the already published comparison
+          with MSL/RAD, and was not pre-registered. The verdicts below are read from the committed result files at build
+          time and shown as they came out, including the falsified ones.
         </p>
         <p class="doc-note">
           Hypothesis texts and figure captions are in Russian, exactly as on the stand and in

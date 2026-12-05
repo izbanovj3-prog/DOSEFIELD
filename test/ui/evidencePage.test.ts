@@ -85,3 +85,52 @@ describe('page wiring', () => {
     });
   }
 });
+
+describe('Evidence page: headings, language and honest wording', () => {
+  const html = rd('evidence.html');
+  const htmlNoComments = html.replace(/<!--[\s\S]*?-->/g, '');
+
+  it('has exactly one <h1> (the page title «Evidence» in <main>; the wordmark is not a heading)', () => {
+    expect(htmlNoComments.match(/<h1\b/g)).toHaveLength(1);
+    expect(htmlNoComments).toMatch(/<main\b[\s\S]*<h1>Evidence<\/h1>/);
+    expect(htmlNoComments).toMatch(/<p class="wordmark-name">DOSEFIELD/);
+    expect(rd('src', 'ui', 'styles.css')).toMatch(/\.wordmark \.wordmark-name\s*\{[^}]*font-family: var\(--serif\)/);
+  });
+
+  it('does not claim that every hypothesis was pre-registered: H0 is a posteriori', () => {
+    expect(htmlNoComments).not.toMatch(/Each\s+hypothesis\s+was\s+committed/);
+    expect(htmlNoComments).toMatch(/H0[\s\S]{0,40}a posteriori/);
+  });
+
+  it('Russian content is marked lang="ru": whole figures, hypothesis ids, texts and verdicts', () => {
+    expect(code).toMatch(/el\('figure',\s*\{\s*cls:\s*'stand-fig',\s*lang:\s*'ru'\s*\}/);
+    expect(code).toMatch(/el\('strong',\s*\{\s*lang:\s*'ru',\s*text:\s*label\(h\.id\)\s*\}\)/);
+    // the link label is Russian too, not a mix
+    expect(code).not.toMatch(/open the SVG/);
+    expect(code).toMatch(/открыть SVG в полном размере/);
+  });
+
+  it('a post-hoc verdict (H0) gets the neutral verdict-posthoc class, styled after the green one', () => {
+    expect(code).toMatch(/verdict-\$\{h\.verdict\}\$\{h\.posthoc \? ' verdict-posthoc' : ''\}/);
+    const css = rd('src', 'ui', 'styles.css');
+    expect(css).toMatch(/\.verdict\.verdict-posthoc\s*\{\s*color: var\(--ink\);/);
+    expect(css.indexOf('.verdict.verdict-posthoc')).toBeGreaterThan(css.indexOf('.verdict-confirmed'));
+  });
+
+  it('a missing result file is not shown as a path: «нет данных — файл появится …»', () => {
+    expect(code).toMatch(/нет данных — файл появится \$\{when\}/);
+    expect(code).toMatch(/после внесения второго измерения/);
+    // and only when hypotheses.json reports the file as missing
+    expect(code).toMatch(/h\.verdict === 'no-data' && \/нет файла\/\.test\(h\.value\)/);
+  });
+
+  it('the figures.json entry type is imported type-only from the browser-safe palette module, not redefined', () => {
+    expect(code).not.toMatch(/interface\s+FigureEntry\b/);
+    expect(code).toMatch(/^import type \{ ManifestEntry \} from '\.\.\/report\/palette\.js';$/m);
+    // nothing (not even a type) from the Node generator
+    expect(code).not.toMatch(/standFigures/);
+    const palette = rd('src', 'report', 'palette.ts');
+    expect(stripComments(palette)).not.toMatch(/^\s*import\b/m);
+    expect(palette).toMatch(/export interface ManifestEntry\b/);
+  });
+});
