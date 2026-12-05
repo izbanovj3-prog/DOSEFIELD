@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="5315" height="5034" viewBox="0 0 5315 5034" role="img">
+<title>Рис. 4. Модель и измерения MSL/RAD на перелёте к Марсу</title>
+	<rect fill="white" width="5315" height="5034"/>
+	<text fill="#12151B" font-size="165" font-weight="600" font-family="'Source Serif 4', Georgia, 'Liberation Serif', 'DejaVu Serif', serif" x="200, 300.78857, 395.85693, 469.0918, 510.3418, 551.5918, 634.0918, 675.3418, 716.5918, 870.15137, 947.89795, 1031.3647, 1104.5996, 1197.1704, 1284.4238, 1325.6738, 1420.7422, 1461.9922, 1557.0605, 1621.0303, 1733.4204, 1806.6553, 1898.4204, 1971.6553, 2066.7236, 2161.792, 2251.0596, " y="350.46167, ">
+			Рис. 4. Модель и измерения 
+	</text>
+	<text fill="#12151B" font-size="165" font-weight="600" font-family="'Source Serif 4', Georgia, 'Liberation Serif', 'DejaVu Serif', serif" x="2292.3096, 2448.0444, 2539.8096, 2649.8633, 2695.7056, 2814.8633, 2934.021, 3053.1787, " y="350.46167, ">
+			MSL/RAD 
+	</text>
+	<text fill="#12151B" font-size="165" font-weight="600" font-family="'Source Serif 4', Georgia, 'Liberation Serif', 'DejaVu Serif', serif" x="3094.4287, 3189.4971, 3271.9971, 3313.2471, 3408.3154, 3481.5503, 3573.3154, 3646.5503, 3739.1211, 3812.356, 3893.4058, 3966.6406, 4007.8906, 4102.959, 4144.209, 4299.9438, 4382.4438, 4474.209, 4545.2686, " y="350.46167, ">
+			на перелёте к Марсу
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 286.66016, 320, 440, " y="640.4043, ">
+			D — 
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="473.33984, 545.82031, 619.12109, 666.11328, 740.76172, 814.0625, 915.3125, 982.05078, 1054.5312, 1127.0117, 1193.75, 1263.7695, 1297.1094, 1373.2812, 1445, 1503.0664, " y="640.4043, ">
+			поглощённая доза
+	</text>
+	<text fill="#12151B" font-size="108" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 278.46875, 343.01562, 411.57031, 471.63477, 540.24219, 606.63477, 636.64062, 666.64648, 696.65234, 763.04492, 814.03906, 893.93164, 953.99609, 1019.9668, 1080.0312, 1145.2637, 1211.2344, 1241.2402, 1304.3105, 1334.3164, 1394.3809, 1424.3867, 1484.4512, " y="780.46387, ">
+			модель / измерено = 0,58
+	</text>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m539.05511 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m598.11023 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m657.16534 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m716.22046 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m775.27557 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m834.33069 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m893.3858 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m952.44092 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1011.496 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1070.5511 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1129.6063 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1188.6614 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1247.7166 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1306.7716 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1365.8268 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1424.8818 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1483.937 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1542.9921 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1602.0472 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m1661.1024 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2750l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2690.9448l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2631.8896l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2572.8347l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2513.7795l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2454.7244l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2395.6692l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2336.6143l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2277.5591l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2218.5039l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2159.4487l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2100.3938l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 2041.3386l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1982.2834l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1923.2284l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1864.1732l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1805.1182l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1746.063l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1687.0079l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1627.9528l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1568.8976l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1509.8425l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1450.7874l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1391.7323l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1332.6771l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1273.6221l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1214.5669l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1155.5118l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m480 1096.4567l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 2750l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 2410l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 2070l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 1730l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 1390l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m480 1050l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m480 2750l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m480 1050l0 1700"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="2786, ">
+			0,1
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="2446, ">
+			0,2
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="2106, ">
+			0,3
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="1766, ">
+			0,4
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="1426, ">
+			0,5
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="299.42999, 357.26984, 386.16437, " y="1086, ">
+			0,6
+	</text>
+	<text fill="#232833" font-size="108" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 274.25, 326.66797, 386.73242, 416.73828, 470.73828, 524.73828, " y="980.46387, ">
+			мГр/сут
+	</text>
+	<path fill="#12151B" d="m480 1530.8l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m745.09998 1641.6l0 -217.59998"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m695.09998 1641.6l100 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m695.09998 1424l100 0"/>
+	<path fill="#12151B" d="m783.09998 1532.8l-0.57727051 6.5986328l-1.7143555 6.3980713l-2.7993774 6.0032959l-3.7992554 5.4259033l-4.6837769 4.6837158l-5.4259644 3.7993164l-6.0032349 2.7993164l-6.3981323 1.7143555l-6.5986328 0.57739258l-6.5986328 -0.57739258l-6.3981323 -1.7143555l-6.0032349 -2.7993164l-5.4259033 -3.7993164l-4.6837769 -4.6837158l-3.7992554 -5.4259033l-2.7993774 -6.0032959l-1.7143555 -6.3980713l-0.57733154 -6.5986328l0.57733154 -6.5986328l1.7143555 -6.3981934l2.7993774 -6.0031738l3.7992554 -5.4260254l4.6837769 -4.6837158l5.4259033 -3.7993164l6.0032349 -2.7993164l6.3981323 -1.7143555l6.5986328 -0.57727051l6.5986328 0.57727051l6.3981323 1.7143555l6.0032349 2.7993164l5.4259644 3.7993164l4.6837769 4.6837158l3.7992554 5.4260254l2.7993774 6.0031738l1.7143555 6.3981934l0.57727051 6.5986328Z"/>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="1148.9" y="1938.0956" width="60" height="531.98328"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="1108.9" y="2070.7744" width="140" height="272.04199"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m1108.9 2207.7896l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1148.61, " y="2873.2793, ">
+			К
+	</text>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="1438.1" y="2007.6677" width="60" height="387.93359"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="1398.1" y="2107.8853" width="140" height="195.98535"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m1398.1 2206.3115l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1430.5449, " y="2873.2793, ">
+			Н
+	</text>
+	<path fill="white" d="m1323.5 2147.0874l46 46l-46 46l-46 -46l46 -46Z"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="5" stroke-miterlimit="10" d="m1323.5 2147.0874l46 46l-46 46l-46 -46l46 -46Z"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="642.01495, 700.1087, 747.7923, 819.2923, " y="2873.2793, ">
+			изм.
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1145.005, 1216.505, 1272.0597, 1332.7433, 1387.13, 1447.8136, " y="3003.2793, ">
+			модель
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1905, 1991.6602, 2025, 2145, " y="640.4043, ">
+			H — 
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2178.3398, 2244.6094, 2304.668, 2378.4375, 2452.207, 2524.3945, 2591.1328, 2665.7812, 2732.5195, 2805, 2863.7695, 2936.25, 3002.9883, 3073.0078, 3106.3477, 3182.5195, 3254.2383, 3312.3047, " y="640.4043, ">
+			эквивалентная доза
+	</text>
+	<text fill="#12151B" font-size="108" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1905, 1983.4688, 2048.0156, 2116.5703, 2176.6348, 2245.2422, 2311.6348, 2341.6406, 2371.6465, 2401.6523, 2468.0449, 2519.0391, 2598.9316, 2658.9961, 2724.9668, 2785.0312, 2850.2637, 2916.2344, 2946.2402, 3009.3105, 3039.3164, 3099.3809, 3129.3867, 3189.4512, " y="780.46387, ">
+			модель / измерено = 0,75
+	</text>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2244.0552 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2303.1104 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2362.1653 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2421.2205 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2480.2756 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2539.3308 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2598.3857 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2657.4409 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2716.4961 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2775.5513 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2834.6062 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2893.6614 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2952.7166 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3011.7717 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3070.8267 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3129.8818 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3188.937 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3247.9922 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3307.0474 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3366.1023 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2750l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2690.9448l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2631.8896l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2572.8347l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2513.7795l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2454.7244l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2395.6692l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2336.6143l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2277.5591l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2218.5039l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2159.4487l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2100.3938l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 2041.3386l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1982.2834l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1923.2284l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1864.1732l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1805.1182l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1746.063l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1687.0079l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1627.9528l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1568.8976l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1509.8425l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1450.7874l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1391.7323l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1332.6771l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1273.6221l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1214.5669l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1155.5118l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m2185 1096.4567l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m2185 2750l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m2185 2325l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m2185 1900l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m2185 1475l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m2185 1050l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m2185 2750l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m2185 1050l0 1700"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2004.4299, 2062.2698, 2091.1643, " y="2786, ">
+			0,5
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2004.4299, 2062.2698, 2091.1643, " y="2361, ">
+			1,0
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2004.4299, 2062.2698, 2091.1643, " y="1936, ">
+			1,5
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2004.4299, 2062.2698, 2091.1643, " y="1511, ">
+			2,0
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2004.4299, 2062.2698, 2091.1643, " y="1086, ">
+			2,5
+	</text>
+	<text fill="#232833" font-size="108" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1905, 1979.25, 2044.4824, 2101.8574, 2131.8633, 2185.8633, 2239.8633, " y="980.46387, ">
+			мЗв/сут
+	</text>
+	<path fill="#12151B" d="m2185 1685.5l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m2450.1001 1942.5l0 -510"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m2400.1001 1942.5l100 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m2400.1001 1432.5l100 0"/>
+	<path fill="#12151B" d="m2488.1001 1687.5l-0.57739258 6.5986328l-1.7143555 6.3981934l-2.7993164 6.0031738l-3.7993164 5.4259033l-4.6838379 4.6838379l-5.4257812 3.7991943l-6.003418 2.7994385l-6.3979492 1.7143555l-6.5986328 0.57727051l-6.5986328 -0.57727051l-6.3981934 -1.7143555l-6.0031738 -2.7994385l-5.4260254 -3.7991943l-4.6838379 -4.6838379l-3.7993164 -5.4259033l-2.7993164 -6.0031738l-1.7143555 -6.3981934l-0.57714844 -6.5986328l0.57714844 -6.5986328l1.7143555 -6.3981934l2.7993164 -6.0031738l3.7993164 -5.4259033l4.6838379 -4.6838379l5.4260254 -3.7991943l6.0031738 -2.7994385l6.3981934 -1.7143555l6.5986328 -0.57727051l6.5986328 0.57727051l6.3979492 1.7143555l6.003418 2.7994385l5.4257812 3.7991943l4.6838379 4.6838379l3.7993164 5.4259033l2.7993164 6.0031738l1.7143555 6.3981934l0.57739258 6.5986328Z"/>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="2853.8999" y="1640.6532" width="60" height="818.55627"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="2813.8999" y="1844.2255" width="140" height="423.52795"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m2813.8999 2061.7637l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2853.6099, " y="2873.2793, ">
+			К
+	</text>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="3143.1001" y="1678.4989" width="60" height="722.15906"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="3103.1001" y="1881.2173" width="140" height="358.42407"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m3103.1001 2062.8728l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3135.5452, " y="2873.2793, ">
+			Н
+	</text>
+	<path fill="white" d="m3028.5 2008.9062l46 46l-46 46l-46 -46l46 -46Z"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="5" stroke-miterlimit="10" d="m3028.5 2008.9062l46 46l-46 46l-46 -46l46 -46Z"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2347.0151, 2405.1089, 2452.7925, 2524.2925, " y="2873.2793, ">
+			изм.
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2850.0049, 2921.5049, 2977.0596, 3037.7432, 3092.1299, 3152.8135, " y="3003.2793, ">
+			модель
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3610, " y="639.61328, ">
+			⟨
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3664.8438, " y="639.61328, ">
+			Q
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3758.1836, " y="639.61328, ">
+			⟩
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3846.3672, 3966.3672, " y="639.61328, ">
+			— 
+	</text>
+	<text fill="#12151B" font-size="120" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3999.707, 4058.1836, 4129.9023, 4196.1719, 4301.1719, 4406.1719, 4439.5117, 4472.8516, 4532.9102, 4596.6602, 4666.3281, 4731.4844, 4798.2227, 4856.9922, 4929.1797, " y="639.61328, ">
+			коэфф. качества
+	</text>
+	<text fill="#12151B" font-size="108" font-weight="600" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3610, 3688.4688, 3753.0156, 3821.5703, 3881.6348, 3950.2422, 4016.6348, 4046.6406, 4076.6465, 4106.6523, 4173.0449, 4224.0391, 4303.9316, 4363.9961, 4429.9668, 4490.0312, 4555.2637, 4621.2344, 4651.2402, 4714.3105, 4744.3164, 4804.3809, 4834.3867, 4894.4512, " y="780.46387, ">
+			модель / измерено = 1,31
+	</text>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3949.0552 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4008.1104 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4067.1653 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4126.2207 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4185.2754 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4244.3306 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4303.3857 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4362.4409 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4421.4961 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4480.5513 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4539.6064 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4598.6616 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4657.7163 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4716.7715 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4775.8267 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4834.8818 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4893.937 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m4952.9922 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m5012.0474 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m5071.1025 1050l0 1700"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2750l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2690.9448l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2631.8896l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2572.8347l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2513.7795l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2454.7244l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2395.6692l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2336.6143l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2277.5591l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2218.5039l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2159.4487l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2100.3938l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 2041.3386l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1982.2834l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1923.2284l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1864.1732l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1805.1182l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1746.063l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1687.0079l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1627.9528l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1568.8976l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1509.8425l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1450.7874l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1391.7323l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1332.6771l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1273.6221l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1214.5669l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1155.5118l1205 0"/>
+	<path fill="none" stroke="#EEF0F4" stroke-width="2" stroke-miterlimit="10" d="m3890 1096.4567l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m3890 2750l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m3890 2325l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m3890 1900l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m3890 1475l1205 0"/>
+	<path fill="none" stroke="#E3E6EC" stroke-width="4" stroke-miterlimit="10" d="m3890 1050l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m3890 2750l1205 0"/>
+	<path fill="none" stroke="#5B6372" stroke-width="5" stroke-miterlimit="10" d="m3890 1050l0 1700"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3796.1599, " y="2786, ">
+			3
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3796.1599, " y="2361, ">
+			4
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3796.1599, " y="1936, ">
+			5
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3796.1599, " y="1511, ">
+			6
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3796.1599, " y="1086, ">
+			7
+	</text>
+	<text fill="#232833" font-size="108" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3610, 3670.6445, 3728.3359, 3777.8535, 3837.918, 3896.7695, 3946.2871, 4020.5371, 4080.6016, 4140.666, 4200.3086, 4277.9336, " y="980.46387, ">
+			безразмерный
+	</text>
+	<path fill="#12151B" d="m3890 2399.5l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0m42 -4l24 0l0 4l-24 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m4155.1001 2507.75l0 -212.5"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m4105.1001 2507.75l100 0"/>
+	<path fill="none" stroke="#12151B" stroke-width="9" stroke-miterlimit="10" d="m4105.1001 2295.25l100 0"/>
+	<path fill="#12151B" d="m4193.1001 2401.5l-0.57763672 6.5986328l-1.7143555 6.3981934l-2.7993164 6.0031738l-3.7993164 5.4260254l-4.6835938 4.6835938l-5.4257812 3.7993164l-6.003418 2.7993164l-6.3979492 1.7143555l-6.5986328 0.57739258l-6.5986328 -0.57739258l-6.3984375 -1.7143555l-6.0029297 -2.7993164l-5.4262695 -3.7993164l-4.6835938 -4.6835938l-3.7993164 -5.4260254l-2.7993164 -6.0031738l-1.7143555 -6.3981934l-0.57714844 -6.5986328l0.57714844 -6.5986328l1.7143555 -6.3981934l2.7993164 -6.0031738l3.7993164 -5.4260254l4.6835938 -4.6835938l5.4262695 -3.7993164l6.0029297 -2.7993164l6.3984375 -1.7143555l6.5986328 -0.57739258l6.5986328 0.57739258l6.3979492 1.7143555l6.003418 2.7993164l5.4257812 3.7993164l4.6835938 4.6835938l3.7993164 5.4260254l2.7993164 6.0031738l1.7143555 6.3981934l0.57763672 6.5986328Z"/>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="4558.8999" y="1723.9598" width="60" height="348.58264"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="4518.8999" y="1801.3613" width="140" height="168.41626"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m4518.8999 1882.9795l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="4558.6099, " y="2873.2793, ">
+			К
+	</text>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="4848.1001" y="1305.1113" width="60" height="1117.1318"/>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="4808.1001" y="1602.7218" width="140" height="547.74329"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="6" stroke-miterlimit="10" d="m4808.1001 1877.8602l140 0"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="4840.5449, " y="2873.2793, ">
+			Н
+	</text>
+	<path fill="white" d="m4733.5 1855.9846l46 46l-46 46l-46 -46l46 -46Z"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="5" stroke-miterlimit="10" d="m4733.5 1855.9846l46 46l-46 46l-46 -46l46 -46Z"/>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="4052.0151, 4110.1089, 4157.7925, 4229.2925, " y="2873.2793, ">
+			изм.
+	</text>
+	<text fill="#3B4250" font-size="104" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="4555.0049, 4626.5049, 4682.0596, 4742.7432, 4797.1299, 4857.8135, " y="3003.2793, ">
+			модель
+	</text>
+	<path fill="#12151B" d="m283 3170l-0.57730103 6.5986328l-1.714386 6.3981934l-2.7993469 6.0031738l-3.7992859 5.4260254l-4.6837463 4.6835938l-5.4259338 3.7993164l-6.0032349 2.7993164l-6.3981323 1.7143555l-6.5986328 0.57739258l-6.5986328 -0.57739258l-6.3981323 -1.7143555l-6.0032349 -2.7993164l-5.4259338 -3.7993164l-4.6837616 -4.6835938l-3.7992706 -5.4260254l-2.7993469 -6.0031738l-1.714386 -6.3981934l-0.57730103 -6.5986328l0.57730103 -6.5986328l1.714386 -6.3981934l2.7993469 -6.0031738l3.7992706 -5.4260254l4.6837616 -4.6835938l5.4259338 -3.7993164l6.0032349 -2.7993164l6.3981323 -1.7143555l6.5986328 -0.57739258l6.5986328 0.57739258l6.3981323 1.7143555l6.0032349 2.7993164l5.4259338 3.7993164l4.6837463 4.6835938l3.7992859 5.4260254l2.7993469 6.0031738l1.714386 6.3981934l0.57730103 6.5986328Z"/>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="320, 375.85938, 421.70898, 490.45898, 546.07422, 601.68945, 657.30469, 712.5293, 768.14453, " y="3204.5, ">
+			измерено 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="795.92773, 879.22852, 945.92773, 1001.543, 1029.3262, 1101.543, 1168.2422, 1240.459, 1268.2422, 1323.125, 1350.9082, " y="3204.5, ">
+			MSL/RAD ± 1
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1406.5234, " y="3204.5, ">
+			σ
+	</text>
+	<path fill="white" d="m1623.24 3124l46 46l-46 46l-46 -46l46 -46Z"/>
+	<path fill="none" stroke="#1F47B8" stroke-width="5" stroke-miterlimit="10" d="m1623.24 3124l46 46l-46 46l-46 -46l46 -46Z"/>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1698.24, 1766.99, 1820.408, 1878.7576, 1931.0525, 1989.4021, 2041.5017, 2069.2849, " y="3204.5, ">
+			модель: 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2097.0681, 2191.4529, 2219.2361, 2277.6345, 2305.4177, 2361.033, 2416.6482, 2444.4314, 2500.0466, 2555.6619, 2583.4451, 2605.7107, 2672.4099, 2694.6267, 2722.4099, 2778.0251, 2833.6404, " y="3204.5, ">
+			W = 47,50, Al 16 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2861.4236, 2897.8982, 2925.6814, 2975.6814, 3044.4314, 3077.7322, 3105.5154, 3133.2986, 3187.449, 3243.0642, 3298.6794, 3351.8044, 3407.6638, 3459.7634, 3514.988, 3586.863, 3642.4783, 3670.2615, 3724.4119, 3782.7615, 3838.3767, " y="3204.5, ">
+			г/см², первичные ядра
+	</text>
+	<rect fill="#1F47B8" fill-opacity="0.60000002" x="200" y="3295" width="90" height="90"/>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="320, 375.61523, 431.23047, 459.01367, 547.92969, 575.71289, 628.83789, 700.71289, 757.98828, 813.60352, 869.21875, 924.83398, 968.58398, 996.36719, 1079.668, " y="3374.5, ">
+			68 % выборок МК
+	</text>
+	<rect fill="#1F47B8" fill-opacity="0.24705882" x="1247.9199" y="3295" width="90" height="90"/>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1367.9199, 1423.5352, 1479.1504, 1506.9336, " y="3374.5, ">
+			95 %
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1705.85, 1739.1508, 1794.766, 1850.3812, 1905.9965, 1961.6117, 1989.3949, 2042.5199, 2114.395, 2171.6704, 2227.2856, 2282.9009, 2338.5161, 2382.2661, 2410.0493, 2463.1743, 2512.0513, 2565.4692, 2623.8188, 2679.4341, 2732.5591, 2760.3423, 2844.7661, 2900.3813, 2955.606, 3000.2837, 3055.8989, 3089.1997, 3147.4517, 3203.0669, 3255.2642, 3314.7368, 3370.3521, 3398.1353, " y="3374.5, ">
+			(4000 выборок входов Монте-Карло, 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3425.9185, 3475.9185, 3531.5337, 3587.1489, 3642.7642, 3670.5474, 3726.1626, 3781.7778, 3837.3931, 3893.0083, 3941.2017, 3996.8169, 4052.4321, 4108.0474, " y="3374.5, ">
+			seed 20261128)
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 258.25195, 286.03516, 386.03516, 413.81836, 467.96875, 521.38672, 566.06445, 621.67969, 665.42969, 693.21289, 747.36328, 805.61523, 871.24023, 899.02344, 943.89648, 999.51172, 1055.127, 1110.7422, 1163.0371, 1221.3867, 1277.2461, 1332.8613, 1388.4766, 1440.4785, 1496.0938, 1551.3184, 1579.1016, 1633.252, 1688.8672, 1716.6504, 1753.125, 1807.6172, 1857.6172, 1911.7676, 1965.918, 2021.5332, 2090.2832, " y="3544.5, ">
+			К — поток ГКЛ коррелирован по группам 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2118.0664, 2179.1504, 2206.9336, " y="3544.5, ">
+			Z, 
+	</text>
+	<text fill="#3B4250" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2234.7168, 2306.9336, 2334.7168, 2434.7168, 2462.5, 2517.7246, 2571.1426, 2616.9922, 2672.6074, 2725.7324, 2781.5918, 2831.5918, 2887.4512, 2956.2012, 2983.9844, 3038.1348, 3093.75, 3121.5332, 3158.0078, 3212.5, 3262.5, 3316.6504, 3370.8008, 3426.416, " y="3544.5, ">
+			Н — независим по группам
+	</text>
+	<path fill="none" stroke="#E1E4EA" stroke-width="4" stroke-miterlimit="10" d="m200 3710l4915 0"/>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 294.55469, 354.38281, 419.73438, 478.30469, 543.65625, 602.00781, 633.125, 684.47656, 746.76562, 808.61719, 871.17969, 946.10156, 1008.3906, 1066.9609, 1118.2578, " y="3880.0391, ">
+			Модель занижает 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1149.375, 1230.2578, 1261.375, " y="3880.0391, ">
+			D (
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1298.6719, 1358.5, 1409.7969, 1471.6484, 1533.9375, 1623.7891, 1686.0781, 1747.9297, 1810.4922, 1872.7812, 1903.8984, 1966.1875, 1997.3047, 2059.5938, 2121.8828, 2159.1797, 2190.2969, 2252.8594, " y="3880.0391, ">
+			отношение 0,58) и 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2283.9766, 2364.8594, 2395.9766, 2433.2734, 2495.5625, 2526.6797, 2588.9688, 2651.2578, 2688.5547, " y="3880.0391, ">
+			H (0,75) 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2719.6719, 2782.2344, 2813.3516, 2864.7031, 2926.9922, 2986.4922, 3066.9922, 3156.8438, 3219.1328, 3277.7031, 3329, " y="3880.0391, ">
+			и завышает 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3360.1172, " y="3880.0391, ">
+			⟨
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3403.8125, " y="3880.0391, ">
+			Q
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3490.9297, " y="3880.0391, ">
+			⟩
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3565.7422, 3603.0391, 3665.3281, 3696.4453, 3758.7344, 3821.0234, 3858.3203, 3889.4375, " y="3880.0391, ">
+			(1,31); 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3920.5547, 3982.4062, 4040.9766, 4091.0156, 4150.8438, 4209.1953, 4271.0469, 4333.3359, 4389.3359, 4440.6328, 4498.9844, 4530.1016, 4589.6016, 4644.3438, 4704.1719, 4769.5234, 4831.8125, 4891.3125, 4922.4297, 4984.2812, " y="3880.0391, ">
+			неточность входов не
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 262.28906, 322.71875, 392.71875, 453.36719, 509.36719, 571.21875, 631.86719, 690.4375, 741.73438, 772.85156, 835.14062, 896.17188, 947.52344, 1009.8125, 1090.3125, 1149.8125, 1180.9297, 1241.5781, 1303.8672, " y="4031.7773, ">
+			объясняет разрыв по 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1334.9844, 1415.8672, 1446.9844, 1558.9844, " y="4031.7773, ">
+			D — 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1590.1016, 1648.3438, 1710.6328, 1771.6641, 1827.6641, 1889.5156, 1950.1641, 2010.8125, 2041.9297, 2082.7812, 2145.0703, 2207.3594, 2269.2109, 2331.7734, 2395.9219, 2458.2109, 2489.3281, 2549.9766, 2609.8047, 2676.4141, 2738.7031, 2794.7031, 2875.2031, 2906.3203, 2968.6094, 3030.8984, 3062.0156, 3161.6016, 3192.7188, 3230.0156, 3292.3047, 3323.4219, 3385.7109, 3448, 3510.2891, 3547.5859, 3578.7031, 3640.5547, 3703.1172, 3778.0391, 3840.3281, 3871.4453, 3934.0078, 3985.3594, 4062.3594, 4124.6484, 4186.9375, 4249.2266, 4311.0781, 4372.9297, 4453.4297, 4509.4297, 4540.5469, 4602.8359, 4633.9531, 4696.2422, 4758.5312, " y="4031.7773, ">
+			верхняя граница полосы 95 % (0,339) ниже измеренных 0,458
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 277, 331.35938, 393.64844, 424.76562, 480.76562, 536.76562, 575.64844, 606.76562, 637.88281, 700.17188, 731.28906, 793.85156, 845.20312, 922.20312, 984.49219, 1046.7812, 1109.0703, 1170.9219, 1232.7734, 1295.0625, 1355.7109, " y="4183.7773, ">
+			мГр/сут, а измеренная 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1386.8281, 1467.7109, " y="4183.7773, ">
+			H 
+	</text>
+	<text fill="#232833" font-size="112" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="1498.8281, 1564.1797, 1625.2109, 1700.1328, 1762.6953, 1813.9922, 1845.1094, 1901.1094, 1932.2266, 1990.4688, 2052.7578, 2113.7891, 2169.7891, 2231.6406, 2293.9297, 2332.3203, 2394.6094, 2425.7266, 2474.7266, 2537.0156, 2599.3047, 2659.9531, 2691.0703, 2751.7188, 2811.5469, 2878.1562, 2940.4453, 2996.4453, 3076.9453, 3108.0625, 3170.3516, 3232.6406, 3263.7578, 3363.3438, " y="4183.7773, ">
+			лежит у верхнего края полосы 95 %.
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 271.875, 321.875, 366.55273, 419.9707, 472.07031, 527.29492, 583.1543, 626.9043, 654.6875, " y="4385.8369, ">
+			Источник: 
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="682.4707, 738.08594, 788.08594, 810.30273, 865.91797, 921.5332, 977.14844, 1027.1484, 1082.7637, 1110.5469, 1166.1621, 1221.7773, 1277.3926, 1333.0078, 1366.3086, 1421.9238, 1477.5391, 1510.8398, 1566.4551, 1616.4551, 1672.0703, 1694.2871, 1722.0703, 1772.0703, 1827.6855, 1883.3008, 1938.916, 1994.5312, 2050.1465, 2105.7617, 2161.377, 2216.9922, 2244.7754, 2266.9922, 2316.9922, 2372.6074, 2428.2227, 2456.0059, 2489.3066, 2522.6074, 2578.2227, 2633.8379, 2661.6211, 2744.9219, 2800.5371, 2856.1523, 2911.7676, 2933.9844, 2961.7676, 2995.166, 3067.3828, 3095.166, 3167.3828, 3195.166, 3272.9492, 3300.7324, 3389.5996, 3417.3828, 3467.3828, 3522.998, 3545.2148, 3600.8301, 3623.0469, 3678.6621, 3700.8789, 3756.4941, 3812.1094, 3845.5078, 3873.291, 3901.0742, 3934.375, 3989.9902, 4045.6055, 4073.3887, 4156.6895, 4212.3047, 4267.9199, 4317.9199, 4373.5352, 4406.8359, 4462.4512, 4518.0664, " y="4385.8369, ">
+			evidence/paper1_results_0130722.json (rad.model.{D,H,Q,W,shielding}, rad.measured,
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 233.30078, 288.91602, 344.53125, 372.31445, 405.61523, 461.23047, 489.01367, 511.23047, 566.8457, 639.0625, 666.8457, 700.14648, 755.76172, 783.54492, 805.76172, 861.37695, 933.59375, 961.37695, 994.67773, 1050.293, 1078.0762, 1100.293, 1155.9082, 1233.6914, 1261.4746, 1289.2578, 1322.5586, 1378.1738, 1433.7891, 1517.0898, 1572.7051, 1628.3203, 1678.3203, 1733.9355, 1767.2363, 1822.8516, 1878.4668, 1906.25, 1945.166, 2000.7812, 2050.7812, 2072.998, 2128.6133, 2211.9141, 2267.5293, 2300.8301, 2328.6133, 2356.3965, 2412.0117, 2462.0117, 2484.2285, 2539.8438, 2595.459, 2651.0742, 2701.0742, 2756.6895, 2784.4727, 2840.0879, 2895.7031, 2951.3184, 3034.6191, 3084.6191, 3112.4023, 3145.7031, 3201.3184, 3251.3184, 3306.9336, 3329.1504, 3356.9336, 3406.9336, 3434.7168, 3456.9336, 3506.9336, 3562.5488, " y="4521.8369, ">
+			rad.ratioD/ratioH/ratioQ, radMeasured.*_sigma); evidence/uq_mc/results.json
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 233.30078, 283.30078, 333.30078, 388.91602, 444.53125, 500.14648, 533.44727, 555.66406, 611.2793, 661.2793, 689.0625, 722.46094, 772.46094, 828.07617, 861.37695, 894.67773, 950.29297, 972.50977, 1028.125, 1055.9082, 1111.5234, 1167.1387, 1194.9219, 1217.1387, 1272.7539, 1328.3691, 1383.9844, 1439.5996, 1495.2148, 1550.8301, 1606.4453, 1662.0605, 1717.6758, 1745.459, 1778.8574, 1806.6406, 1840.0391, 1912.2559, 1940.0391, 2012.2559, 2040.0391, 2117.8223, 2151.2207, 2179.0039, 2212.4023, 2268.0176, 2323.6328, 2379.248, 2434.8633, 2462.6465, 2518.2617, 2573.877, 2629.4922, 2657.2754, 2740.5762, 2796.1914, 2851.8066, 2874.0234, 2929.6387, 2985.2539, 3013.0371, 3068.6523, 3124.2676, 3179.8828, 3207.666, 3263.2812, 3318.8965, 3374.5117, 3430.127, 3485.7422, 3519.1406, 3546.9238, 3574.707, 3624.707, 3680.3223, 3735.9375, 3763.7207, 3785.9375, 3841.5527, 3869.3359, 3924.9512, 3952.7344, 3980.5176, 4030.5176, 4086.1328, 4141.748, 4169.5312, 4191.748, 4247.3633, 4275.1465, 4325.1465, 4380.7617, 4436.377, 4491.9922, 4525.293, " y="4657.8369, ">
+			(scenarios.{correlated,independent}.{D,H,Q}.{p2_5,p16,median,p84,p97_5}; config.n, config.seed);
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="200, 255.61523, 305.61523, 327.83203, 383.44727, 439.0625, 494.67773, 544.67773, 600.29297, 628.07617, 683.69141, 739.30664, 772.60742, 822.60742, 878.22266, 906.00586, 961.62109, 1011.6211, 1067.2363, 1122.8516, 1150.6348, 1206.25, 1261.8652, 1311.8652, 1367.4805, 1417.4805, 1445.2637, 1467.4805, 1517.4805, 1573.0957, 1628.7109, 1656.4941, 1689.7949, 1762.0117, 1817.627, 1845.4102, 1901.0254, 1956.6406, 1984.4238, 2040.0391, 2062.2559, 2084.4727, 2134.4727, 2162.2559, " y="4793.8369, ">
+			evidence/daryn/hypotheses.json (H0.details (
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="2195.5566, 2245.5566, 2297.5586, 2353.1738, 2408.7891, 2454.7363, 2510.3516, 2538.1348, 2591.5527, 2637.3535, 2692.5781, 2748.1934, 2828.418, 2884.0332, 2939.2578, 2995.1172, 3050.9766, 3084.2773, 3117.5781, 3145.3613, 3173.1445, 3231.3965, 3287.0117, 3355.7617, 3411.377, 3466.6016, 3524.9512, 3580.5664, 3608.3496, " y="4793.8369, ">
+			сверка отношений)). Команда: 
+	</text>
+	<text fill="#5B6372" font-size="100" font-family="'IBM Plex Sans', 'Segoe UI', 'Liberation Sans', 'DejaVu Sans', sans-serif" x="3636.1328, 3691.748, 3747.3633, 3830.6641, 3858.4473, 3891.748, 3947.3633, 4002.9785, 4030.7617, 4058.5449, 4080.7617, 4136.377, 4191.9922, 4225.293, 4280.9082, 4330.9082, 4358.6914, 4408.6914, 4436.4746, 4492.0898, 4547.7051, 4603.3203, " y="4793.8369, ">
+			npm run figures:stand.
+	</text>
+</svg>
