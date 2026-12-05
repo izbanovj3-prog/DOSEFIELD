@@ -37,11 +37,54 @@ export const OULU_RAD_FILE = 'data/monitors/OULU_2011-11-26_2012-08-07.csv';
 
 const TS_RE = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*(Z|UTC|[+-]00:?00)?\s*$/i;
 
-/** Parse a UTC timestamp ("2011-11-26 00:00:00", ISO with Z, or a bare date) to ms; NaN if not. */
+/**
+ * Parse a UTC timestamp ("2011-11-26 00:00:00", ISO with Z, or a bare date) to ms; NaN if it is not
+ * one or names an impossible date/time (2012-02-30, 24:00, 12:60 — no silent roll-over).
+ */
 export function parseUtc(s: string): number {
   const m = TS_RE.exec(s.replace(/^"|"$/g, ''));
   if (!m) return Number.NaN;
-  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0));
+  const [y, mo, d, h, mi, se] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)];
+  const t = Date.UTC(y, mo - 1, d, h, mi, se);
+  const back = new Date(t);
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d ||
+      back.getUTCHours() !== h || back.getUTCMinutes() !== mi || back.getUTCSeconds() !== se) return Number.NaN;
+  return t;
+}
+
+/** Split one CSV line on `sep`, honouring double quotes ("" = a literal quote). */
+export function splitCsvLine(line: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === sep) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+/**
+ * A count-rate cell as a number. '' or text without digits ('null', 'NaN', '-') → NaN (the sample is
+ * skipped). Accepted: plain numbers; "6,123.4" thousands commas; with `;` separators also a decimal
+ * comma "6357,04" and "6.123,4". Anything else containing digits (e.g. "6,12" in a comma-separated
+ * file) is ambiguous and throws — a value is never silently truncated.
+ */
+export function parseRate(raw: string, sep: string, where: string): number {
+  const v = raw.trim().replace(/\s+/g, '');
+  if (v === '' || !/\d/.test(v)) return Number.NaN;
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v)) return Number(v);
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v) && !(sep === ';' && !v.includes('.'))) return Number(v.replace(/,/g, ''));
+  if (sep === ';' && /^[+-]?\d+,\d+$/.test(v)) return Number(v.replace(',', '.'));
+  if (sep === ';' && /^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(v)) return Number(v.replace(/\./g, '').replace(',', '.'));
+  throw new Error(`CSV монитора, ${where}: значение «${raw}» не распознано как число однозначно`);
 }
 
 const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -59,8 +102,9 @@ export interface ParsedMonitorCsv {
 /**
  * Parse an Oulu-webform CSV (`Timestamp`, `CorrectedCountRate[cts/min]`). Tolerates `;` or `,`
  * separators, quoted headers, comment lines starting with '#', header spelling variants (case,
- * spaces, underscores) and a decimal comma when the separator is `;`. Samples with a missing,
- * non-numeric or non-positive rate are skipped. A rate column in counts/s is converted to counts/min.
+ * spaces, underscores), quoted cells, thousands separators and a decimal comma when the separator is
+ * `;` (see parseRate). Samples with a missing, non-numeric or non-positive rate, or an impossible
+ * timestamp, are skipped; a row with the wrong number of fields or an ambiguous number throws. A rate column in counts/s is converted to counts/min.
  */
 export function parseMonitorCsvDetailed(text: string): ParsedMonitorCsv {
   const lines = text.split(/\r?\n/);
@@ -69,7 +113,7 @@ export function parseMonitorCsvDetailed(text: string): ParsedMonitorCsv {
   if (h >= lines.length) throw new Error('CSV монитора: не найдена строка заголовка (нужен столбец Timestamp)');
   const headerLine = lines[h]!;
   const sep = (headerLine.match(/;/g)?.length ?? 0) > (headerLine.match(/,/g)?.length ?? 0) ? ';' : (headerLine.includes(',') ? ',' : (headerLine.includes('\t') ? '\t' : ','));
-  const header = headerLine.split(sep);
+  const header = splitCsvLine(headerLine, sep);
   const hn = header.map(norm);
   const tCol = hn.findIndex((c) => c === 'timestamp' || c.startsWith('timestamp') || c === 'datetime' || c === 'time' || c === 'date');
   let rCol = hn.findIndex((c) => c.includes('corrected') && (c.includes('count') || c.includes('rate')));
@@ -86,11 +130,12 @@ export function parseMonitorCsvDetailed(text: string): ParsedMonitorCsv {
   for (let i = h + 1; i < lines.length; i++) {
     const line = lines[i]!;
     if (line.trim() === '' || line.trim().startsWith('#')) continue;
-    const cells = line.split(sep);
+    const cells = splitCsvLine(line, sep);
+    if (cells.length !== header.length) {
+      throw new Error(`CSV монитора, строка ${i + 1}: полей ${cells.length}, в заголовке ${header.length} — возможно, разделитель «${sep}» внутри числа без кавычек`);
+    }
     const t = parseUtc(cells[tCol] ?? '');
-    let raw = (cells[rCol] ?? '').trim().replace(/^"|"$/g, '');
-    if (sep === ';') raw = raw.replace(',', '.');
-    const v = raw === '' ? Number.NaN : Number(raw);
+    const v = parseRate(cells[rCol] ?? '', sep, `строка ${i + 1}`);
     if (!Number.isFinite(t) || !Number.isFinite(v) || !(v > 0)) {
       skipped++;
       continue;
@@ -150,6 +195,35 @@ export function coversWindow(records: readonly MonitorRecord[], window: MonitorW
   const step = records[1]!.t - records[0]!.t;
   return records[0]!.t <= parseUtc(window.startUtc) && records[records.length - 1]!.t >= parseUtc(window.endUtc) - Math.max(0, step);
 }
+
+export interface WindowCoverage {
+  /** UTC days touched by the window, masked days excluded */
+  expectedDays: number;
+  /** of those, days with at least one sample */
+  daysWithData: number;
+  fraction: number;
+}
+
+/** Day coverage of a window by the record (whole UTC days; a partly covered day counts as covered). */
+export function windowCoverage(records: readonly MonitorRecord[], window: MonitorWindow, maskDays: readonly DayRange[] = []): WindowCoverage {
+  const a = parseUtc(window.startUtc);
+  const b = parseUtc(window.endUtc);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a > b) throw new RangeError(`окно задано неверно: ${window.startUtc} … ${window.endUtc}`);
+  const have = new Set<string>();
+  for (const r of records) if (r.t >= a && r.t <= b) have.add(r.day);
+  let expectedDays = 0;
+  let daysWithData = 0;
+  for (let d = Date.UTC(new Date(a).getUTCFullYear(), new Date(a).getUTCMonth(), new Date(a).getUTCDate()); d <= b; d += 86_400_000) {
+    const day = dayOf(d);
+    if (inMask(day, maskDays)) continue;
+    expectedDays++;
+    if (have.has(day)) daysWithData++;
+  }
+  return { expectedDays, daysWithData, fraction: expectedDays ? daysWithData / expectedDays : 0 };
+}
+
+/** Minimum share of window days with data for a W to be computed (w_from_monitor, benchmarks). */
+export const MIN_WINDOW_COVERAGE = 0.9;
 
 export interface DailyMean {
   day: string;

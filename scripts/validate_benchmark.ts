@@ -4,6 +4,10 @@
  *   npx tsx scripts/validate_benchmark.ts --id=<id> [--sep-days=A:B,…] [--t-range=<min>:<max>]
  *                                         [--W=<w> --w-source="…"] [--out <path>] [--dry]
  *
+ * W: from data/monitors/OULU_*.csv over the window (summary.wSource = 'monitor'); --W only with a
+ * --w-source text, recorded as wSource = 'manual', wManual = true and flagged in the verdict.
+ * SEP days: from the record's `sepDays`; --sep-days only when the record has none (flagged).
+ *
  * Without data/benchmarks/<id>.ts: prints «нет данных: … не найден», exit 0.
  * With it: schema check (exit 1 on errors), model under the prereg/08 rules, ratios. The result is
  * written to evidence/daryn/08_second_measurement/results.json (or --out) only when the comparison
@@ -58,6 +62,8 @@ if (schema.length) {
 const opts: EvaluateOptions = {};
 const sep = argValue('--sep-days');
 if (sep) {
+  const recs = Array.isArray(data) ? data : [data];
+  if (recs.some((r) => r.sepDays && r.sepDays.length)) fail('дни SEP уже заданы в записи (sepDays) — флаг --sep-days не допускается');
   opts.sepDays = sep.split(',').map((r): DayRange => {
     const [a, b] = r.split(':');
     if (!a || !/^\d{4}-\d{2}-\d{2}$/.test(a) || (b !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(b))) fail(`--sep-days: «${r}» не в формате ГГГГ-ММ-ДД[:ГГГГ-ММ-ДД]`);
@@ -72,16 +78,17 @@ if (tr) {
 }
 const wArg = argValue('--W');
 if (wArg !== undefined) {
+  const wSrc = argValue('--w-source');
+  if (!wSrc || !wSrc.trim()) fail('--W задаёт W вручную: нужен --w-source="откуда W" (prereg/08 требует W по записи монитора за окно)');
   opts.W = Number(wArg);
-  opts.wSource = argValue('--w-source') ?? 'задан флагом --W';
-  if (!argValue('--w-source')) console.log('ВНИМАНИЕ: W задан вручную без --w-source; prereg/08 требует W по записи монитора за окно.');
+  opts.wSource = wSrc;
 }
 
 const ev = evaluateBenchmark(data, opts);
 const records = Array.isArray(data) ? data : [data];
 console.log(`Измерение ${ev.benchmarkId}: ${records[0]!.mission}, ${records[0]!.detector}, ${records[0]!.period.startUtc} … ${records[0]!.period.endUtc}`);
 console.log(`  статус записи: ${ev.checkedByAuthor ? 'checked-by-author' : 'draft (не сверено автором)'}`);
-if (ev.W !== undefined) console.log(`  W = ${ru(ev.W, 2)} (${ev.wSource})`);
+if (ev.W !== undefined) console.log(`  W = ${ru(ev.W, 2)} (${ev.wManual ? 'ВРУЧНУЮ: ' : 'по монитору: '}${ev.wSource})`);
 if (ev.t_gcm2 !== undefined) console.log(`  защита: ${ru(ev.t_gcm2, 2)} г/см² Al`);
 if (ev.model) console.log(`  модель («первичные»): D = ${ru(ev.model.D, 3)} мГр/сут, H = ${ru(ev.model.H, 3)} мЗв/сут, ⟨Q⟩ = ${ru(ev.model.Q, 3)}`);
 const m = ev.measured;
@@ -92,7 +99,7 @@ for (const s of ev.sensitivity ?? []) {
   console.log(`  чувствительность, t = ${ru(s.t_gcm2, 1)}: D отн. ${s.ratioD !== undefined ? ru(s.ratioD, 3) : '—'}, ⟨Q⟩ отн. ${s.ratioQ !== undefined ? ru(s.ratioQ, 3) : '—'}`);
 }
 for (const r of ev.reasons) console.log(`  · ${r}`);
-console.log(`Вердикт П3: ${ev.verdict === 'confirmed' ? 'подтверждена' : ev.verdict === 'falsified' ? 'опровергнута' : 'нет данных'}`);
+console.log(`Вердикт П3: ${ev.verdictText}`);
 
 if (ev.status !== 'ok') process.exit(0);
 if (process.argv.includes('--dry')) {
@@ -117,6 +124,10 @@ const summary: Record<string, SummaryValue> = {
   dRatioHi: P3_D_RATIO_RANGE[1],
   qChecked: ev.qChecked,
   p3Holds: ev.p3Holds!,
+  wSource: ev.wKind!,
+  wManual: ev.wManual,
+  wSourceDetail: ev.wSource ?? '',
+  sepDaysSource: ev.sepDaysSource,
 };
 if (ev.measured.Q !== undefined) summary.measuredQ = ev.measured.Q;
 if (ev.ratios.Q !== undefined) summary.ratioQ = ev.ratios.Q;

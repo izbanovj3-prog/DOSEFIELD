@@ -16,8 +16,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { REPO_ROOT } from '../src/validation/experimentLog.js';
 import {
-  calibrateMonitor, FULL_CRUISE_WINDOW, meanRate, OULU_RAD_FILE, ouluEquivalent, parseMonitorCsvDetailed,
-  wForWindow, ZEITLIN_WINDOW, type DayRange, type MonitorWindow,
+  calibrateMonitor, FULL_CRUISE_WINDOW, meanRate, MIN_WINDOW_COVERAGE, OULU_RAD_FILE, ouluEquivalent, parseMonitorCsvDetailed,
+  windowCoverage, wForWindow, ZEITLIN_WINDOW, type DayRange, type MonitorRecord, type MonitorWindow,
 } from '../src/validation/monitorW.js';
 import {
   OULU_MEAN_FULL_CRUISE_PER_MIN, OULU_MEAN_FULL_CRUISE_SEP_MASKED_PER_MIN, OULU_MEAN_ZEITLIN_WINDOW_PER_MIN,
@@ -47,6 +47,14 @@ function loadCsv(path: string) {
   return p.records;
 }
 
+/** Print the day coverage of the window; refuse (exit 1) below MIN_WINDOW_COVERAGE. */
+function requireCoverage(records: readonly MonitorRecord[], window: MonitorWindow, mask: readonly DayRange[], what: string): void {
+  const c = windowCoverage(records, window, mask);
+  const pct = ru(100 * c.fraction, 1);
+  console.log(`  покрытие окна (${what}): ${c.daysWithData} из ${c.expectedDays} дней с данными (${pct} %)`);
+  if (c.fraction < MIN_WINDOW_COVERAGE) fail(`запись покрывает ${pct} % дней окна, нужно не меньше ${ru(100 * MIN_WINDOW_COVERAGE, 0)} % — W не считается`);
+}
+
 function maskFromArgs(): DayRange[] {
   if (has('--mask-sep')) return SEP_MASK_DAYS_UTC.map(([a, b]) => [a, b] as const);
   const s = argValue('--mask-days');
@@ -73,6 +81,7 @@ if (has('--check-rad')) {
   }
   const records = loadCsv(abs);
   const mask = SEP_MASK_DAYS_UTC;
+  requireCoverage(records, FULL_CRUISE_WINDOW, [], 'весь перелёт');
   const cases = [
     { name: 'окно Zeitlin, без дней SEP (заголовочное)', w: ZEITLIN_WINDOW, mask, ref: OULU_MEAN_ZEITLIN_WINDOW_SEP_MASKED_PER_MIN, gate: true },
     { name: 'весь перелёт, без дней SEP (проверка)', w: FULL_CRUISE_WINDOW, mask, ref: OULU_MEAN_FULL_CRUISE_SEP_MASKED_PER_MIN, gate: true },
@@ -100,6 +109,7 @@ if (argValue('--calibrate')) {
   const target = loadCsv(argValue('--calibrate')!);
   const oulu = loadCsv(ouluPath);
   const cal = calibrateMonitor(target, oulu, { excludeWindow: window, maskDays: mask });
+  requireCoverage(target, window, mask, 'калибруемый монитор');
   const tm = meanRate(target, window, mask);
   if (!tm.n) fail('в целевом окне нет отсчётов калибруемого монитора');
   const eq = ouluEquivalent(cal, tm.mean);
@@ -119,7 +129,9 @@ if (!file) {
 }
 const window = windowFromArgs();
 const mask = maskFromArgs();
-const r = wForWindow(loadCsv(file), window, mask);
+const records = loadCsv(file);
+requireCoverage(records, window, mask, 'Оулу');
+const r = wForWindow(records, window, mask);
 if (!r.n) fail('в окне нет отсчётов');
 console.log(`\nокно ${window.startUtc} … ${window.endUtc}${mask.length ? `, исключено диапазонов дней: ${mask.length}` : ''}`);
 console.log(`  ${r.days} дней, ${r.n} отсчётов, среднее ${ru(r.mean, 2)} отсч./мин → W = ${ru(r.W, 2)}`);

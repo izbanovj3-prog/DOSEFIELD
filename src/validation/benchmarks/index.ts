@@ -17,11 +17,13 @@ import { pathToFileURL } from 'node:url';
 import type { Benchmark } from '../../../data/benchmarks/TEMPLATE.js';
 import { computeShieldedDose } from '../../dose/shieldedDose.js';
 import { REPO_ROOT } from '../experimentLog.js';
-import { coversWindow, parseMonitorCsv, parseUtc, wForWindow, type DayRange, type MonitorRecord } from '../monitorW.js';
+import { coversWindow, MIN_WINDOW_COVERAGE, parseMonitorCsv, parseUtc, windowCoverage, wForWindow, type DayRange, type MonitorRecord } from '../monitorW.js';
 
 export type { Benchmark };
 
 export const P3_D_RATIO_RANGE: readonly [number, number] = [0.5, 0.7];
+/** W range of the model and the site (W_SOLAR_MIN … W_SOLAR_MAX); outside it no comparison is made. */
+export const W_RANGE: readonly [number, number] = [0, 130];
 
 const ID_RE = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 
@@ -90,6 +92,12 @@ function validateOne(x: unknown, where: string): string[] {
     if (src.extraction === 'table' && src.digitizationUncertainty !== undefined) e.push(`${where}.source.digitizationUncertainty: только для extraction 'digitized'`);
   }
   if (b.status !== 'draft' && b.status !== 'checked-by-author') e.push(`${where}.status: 'draft' | 'checked-by-author'`);
+  if (b.sepDays !== undefined) {
+    if (!Array.isArray(b.sepDays)) e.push(`${where}.sepDays: массив дат «ГГГГ-ММ-ДД»`);
+    else b.sepDays.forEach((d, i) => {
+      if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !Number.isFinite(parseUtc(d))) e.push(`${where}.sepDays[${i}]: «${String(d)}» — не дата «ГГГГ-ММ-ДД»`);
+    });
+  }
   return e;
 }
 
@@ -100,8 +108,8 @@ export function validateBenchmarkRecord(x: unknown): string[] {
     const e = x.flatMap((r, i) => validateOne(r, `[${i}]`));
     if (e.length) return e;
     const rs = x as Benchmark[];
-    const key = (r: Benchmark): string => JSON.stringify([r.id, r.mission, r.detector, r.period.startUtc, r.period.endUtc, r.shielding.arealDensity_gcm2 ?? null, r.shielding.material ?? null]);
-    if (new Set(rs.map(key)).size !== 1) e.push('все записи массива должны относиться к одному измерению (id, миссия, детектор, окно, защита)');
+    const key = (r: Benchmark): string => JSON.stringify([r.id, r.mission, r.detector, r.period.startUtc, r.period.endUtc, r.shielding.arealDensity_gcm2 ?? null, r.shielding.material ?? null, [...(r.sepDays ?? [])].sort()]);
+    if (new Set(rs.map(key)).size !== 1) e.push('все записи массива должны относиться к одному измерению (id, миссия, детектор, окно, защита, дни SEP)');
     const q = rs.map((r) => r.quantity);
     if (new Set(q).size !== q.length) e.push('величина (quantity) повторяется в массиве');
     return e;
@@ -119,7 +127,15 @@ export interface BenchmarkEvaluation {
   /** every record is 'checked-by-author' */
   checkedByAuthor: boolean;
   W?: number;
+  /** human-readable provenance of W */
   wSource?: string;
+  /** 'monitor' — from the Oulu record over the window (prereg/08); 'manual' — given by --W */
+  wKind?: 'monitor' | 'manual';
+  wManual: boolean;
+  /** where the masked SEP days came from: the record (as the source names them), the CLI flag, or none */
+  sepDaysSource: 'record' | 'cli' | 'none';
+  /** verdict as shown to people; prefixed «черновик, не вердикт» for a record not checked by the author */
+  verdictText: string;
   t_gcm2?: number;
   model?: { D: number; H: number; Q: number };
   measured: { D?: number; H?: number; Q?: number; qFromHOverD?: boolean };
@@ -133,10 +149,10 @@ export interface BenchmarkEvaluation {
 
 export interface EvaluateOptions {
   repoRoot?: string;
-  /** W supplied directly (e.g. from a calibrated non-Oulu monitor); otherwise from data/monitors/OULU_*.csv */
+  /** W supplied by hand (e.g. from a calibrated non-Oulu monitor); requires `wSource`; flagged as manual */
   W?: number;
   wSource?: string;
-  /** whole UTC days of SEP events named by the source */
+  /** SEP days from the command line; refused when the record has its own `sepDays` */
   sepDays?: readonly DayRange[];
   /** thickness range for sensitivity [min, max], g/cm² Al */
   tRange?: readonly [number, number];
@@ -150,7 +166,7 @@ const H_UNITS = /^(мзв\/сут|msv\/d(ay)?|msvd-1|msvd⁻¹|msv\/сут)$/i;
 const OK_MEDIUM = /^(water|tissue|вода|ткань)$/i;
 const AL = /^(al|aluminum|aluminium|алюминий)$/i;
 
-/** Find an Oulu record in data/monitors/ that covers the window; returns the records and the file. */
+/** Find an Oulu record in data/monitors/ that spans the window with data on ≥ 90 % of its days. */
 export function findOuluRecord(window: { startUtc: string; endUtc: string }, repoRoot: string = REPO_ROOT): { file: string; records: MonitorRecord[] } | null {
   const dir = join(repoRoot, 'data', 'monitors');
   let names: string[] = [];
@@ -161,7 +177,7 @@ export function findOuluRecord(window: { startUtc: string; endUtc: string }, rep
   }
   for (const n of names) {
     const records = parseMonitorCsv(readFileSync(join(dir, n), 'utf8'));
-    if (coversWindow(records, window)) return { file: `data/monitors/${n}`, records };
+    if (coversWindow(records, window) && windowCoverage(records, window).fraction >= MIN_WINDOW_COVERAGE) return { file: `data/monitors/${n}`, records };
   }
   return null;
 }
@@ -179,11 +195,29 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     ratios: {},
     qChecked: false,
     verdict: 'no-data',
+    wManual: false,
+    sepDaysSource: 'none',
+    verdictText: 'нет данных',
   };
   const schema = validateBenchmarkRecord(input);
   if (schema.length || !first) {
     out.reasons.push(...schema.map((s) => `схема: ${s}`));
-    return out;
+    return finish(out);
+  }
+
+  // SEP days: only those the source names, written into the record; the CLI flag only if it has none.
+  let sepDays: readonly DayRange[] = [];
+  if (first.sepDays && first.sepDays.length) {
+    if (opts.sepDays?.length) {
+      out.reasons.push('дни SEP уже заданы в записи (sepDays) — флаг --sep-days не допускается');
+      return finish(out);
+    }
+    sepDays = first.sepDays.map((d) => [d, d] as const);
+    out.sepDaysSource = 'record';
+  } else if (opts.sepDays?.length) {
+    sepDays = opts.sepDays;
+    out.sepDaysSource = 'cli';
+    out.reasons.push('дни SEP заданы флагом --sep-days, а не в записи измерения');
   }
 
   // Shielding: Al-equivalent areal density, as the source gives it.
@@ -194,22 +228,28 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
   else out.t_gcm2 = sh.arealDensity_gcm2;
 
   // W from the monitor record over the measurement window.
+  const [wLo, wHi] = W_RANGE;
   if (opts.W !== undefined) {
-    if (!(Number.isFinite(opts.W) && opts.W >= 0 && opts.W <= 200)) out.reasons.push(`W = ${opts.W} вне области модели 0…200`);
+    if (!opts.wSource || !opts.wSource.trim()) out.reasons.push('W задан вручную без описания источника (wSource) — не используется');
+    else if (!(Number.isFinite(opts.W) && opts.W >= wLo && opts.W <= wHi)) out.reasons.push(`W = ${opts.W} вне области модели ${wLo}…${wHi}`);
     else {
       out.W = opts.W;
-      out.wSource = opts.wSource ?? 'задан явно';
+      out.wSource = opts.wSource.trim();
+      out.wKind = 'manual';
+      out.wManual = true;
+      out.reasons.push('W задан вручную, а не по записи монитора за окно (prereg/08)');
     }
   } else {
     const rec = findOuluRecord(first.period, opts.repoRoot ?? REPO_ROOT);
-    if (!rec) out.reasons.push(`нет записи Оулу за окно ${first.period.startUtc} … ${first.period.endUtc} в data/monitors/ (см. data/monitors/README.md)`);
+    if (!rec) out.reasons.push(`нет записи Оулу в data/monitors/, которая охватывает окно ${first.period.startUtc} … ${first.period.endUtc} и имеет данные не меньше чем за ${Math.round(100 * MIN_WINDOW_COVERAGE)} % его дней (см. data/monitors/README.md)`);
     else {
-      const w = wForWindow(rec.records, first.period, opts.sepDays ?? []);
+      const w = wForWindow(rec.records, first.period, sepDays);
       if (!w.n) out.reasons.push(`в ${rec.file} нет отсчётов в окне измерения`);
-      else if (!(w.W >= 0 && w.W <= 200)) out.reasons.push(`W = ${w.W.toFixed(2)} по ${rec.file} вне области модели 0…200`);
+      else if (!(w.W >= wLo && w.W <= wHi)) out.reasons.push(`W = ${w.W.toFixed(2)} по ${rec.file} вне области модели ${wLo}…${wHi}`);
       else {
         out.W = w.W;
-        out.wSource = `${rec.file}: ${w.n} отсчётов, ${w.days} дней, среднее ${w.mean.toFixed(2).replace('.', ',')} отсч./мин` + (opts.sepDays?.length ? `, исключено диапазонов дней SEP: ${opts.sepDays.length}` : '');
+        out.wKind = 'monitor';
+        out.wSource = `${rec.file}: ${w.n} отсчётов, ${w.days} дней, среднее ${w.mean.toFixed(2).replace('.', ',')} отсч./мин` + (sepDays.length ? `, исключено дней SEP: ${sepDays.length}` : '');
       }
     }
   }
@@ -235,7 +275,7 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     out.measured.qFromHOverD = true;
   }
 
-  if (out.W === undefined || out.t_gcm2 === undefined) return out;
+  if (out.W === undefined || out.t_gcm2 === undefined) return finish(out);
   const perDecade = opts.perDecade ?? 100;
   const m = computeShieldedDose('aluminum', out.t_gcm2, out.W, perDecade);
   out.model = { D: m.absorbedDose_mGy_day, H: m.doseEquivalent_mSv_day, Q: m.meanQ };
@@ -254,7 +294,7 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     });
   }
 
-  if (out.ratios.D === undefined) return out; // the D part is required for a verdict
+  if (out.ratios.D === undefined) return finish(out); // the D part is required for a verdict
   out.status = 'ok';
   const [lo, hi] = P3_D_RATIO_RANGE;
   const dIn = out.ratios.D >= lo && out.ratios.D <= hi;
@@ -262,5 +302,16 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
   if (!out.qChecked) out.reasons.push('⟨Q⟩ (или H) источником не дан — проверена только часть про D');
   out.p3Holds = dIn && (!out.qChecked || out.ratios.Q! > 1);
   out.verdict = out.p3Holds ? 'confirmed' : 'falsified';
+  return finish(out);
+}
+
+const VERDICT_TEXT = { confirmed: 'подтверждена', falsified: 'опровергнута', 'no-data': 'нет данных' } as const;
+
+/** Human verdict text: a draft record never yields a verdict, only a labelled preview. */
+function finish(out: BenchmarkEvaluation): BenchmarkEvaluation {
+  const base = VERDICT_TEXT[out.verdict];
+  out.verdictText = out.checkedByAuthor || out.verdict === 'no-data' ? base : `черновик, не вердикт: ${base}`;
+  if (out.verdict !== 'no-data' && out.wManual) out.verdictText += ' (W задан вручную)';
+  if (out.verdict !== 'no-data' && out.sepDaysSource === 'cli') out.verdictText += ' (дни SEP заданы флагом)';
   return out;
 }

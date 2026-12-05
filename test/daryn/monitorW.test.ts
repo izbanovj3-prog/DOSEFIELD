@@ -5,8 +5,9 @@
  * headline W values from the real Oulu record runs only when the author has put that file into
  * data/monitors/.
  */
-import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { describe, it, expect, afterAll } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   calibrateMonitor,
@@ -16,12 +17,15 @@ import {
   OULU_RAD_FILE,
   ouluEquivalent,
   parseMonitorCsv,
+  parseUtc,
+  windowCoverage,
   wForWindow,
   ZEITLIN_WINDOW,
   type MonitorRecord,
 } from '../../src/validation/monitorW.js';
 import { SEP_MASK_DAYS_UTC, wFromOuluCountsPerMinute } from '../../data/gcr/matthia2013.js';
 import { REPO_ROOT } from '../../src/validation/experimentLog.js';
+import { cleanupTempDirs, tempDir } from './tempRepo.js';
 
 const HOURS = ['00:00:00', '06:00:00', '12:00:00', '18:00:00'];
 /** Four samples per day whose mean is exactly `level`. */
@@ -142,4 +146,64 @@ describe('reproduction of the headline W from the Oulu record', () => {
       expect(Math.abs(full.W - 49.88)).toBeLessThan(0.01);
     },
   );
+});
+
+afterAll(cleanupTempDirs);
+
+describe('parseUtc: impossible dates and times are rejected, not rolled over', () => {
+  for (const bad of ['2012-02-30', '2011-02-29', '2012-01-01 24:00:00', '2012-01-01 12:60:00', '2012-13-01', '2012-01-01T23:59:60Z']) {
+    it(`rejects ${bad}`, () => {
+      expect(parseUtc(bad)).toBeNaN();
+    });
+  }
+  it('accepts real dates (incl. 29 Feb of a leap year) in the supported spellings', () => {
+    expect(parseUtc('2012-02-29')).toBe(Date.UTC(2012, 1, 29));
+    expect(parseUtc('2011-11-26 00:00:00')).toBe(Date.UTC(2011, 10, 26));
+    expect(parseUtc('2012-07-14T23:55:00Z')).toBe(Date.UTC(2012, 6, 14, 23, 55));
+  });
+});
+
+describe('parseMonitorCsv: number formats and malformed rows', () => {
+  it('comma separator, quoted thousands "6,123.4" → 6123.4', () => {
+    const rec = parseMonitorCsv('Timestamp,CorrectedCountRate[cts/min]\n2012-01-01 00:00:00,"6,123.4"\n');
+    expect(rec.map((r) => r.rate)).toEqual([6123.4]);
+  });
+
+  it('comma separator, quoted "6,12" (ambiguous) → throws', () => {
+    expect(() => parseMonitorCsv('Timestamp,CorrectedCountRate[cts/min]\n2012-01-01 00:00:00,"6,12"\n')).toThrow();
+  });
+
+  it('semicolon separator with a decimal comma 6357,04 → 6357.04', () => {
+    const rec = parseMonitorCsv('Timestamp;CorrectedCountRate[cts/min]\n2012-01-01 00:00:00;6357,04\n');
+    expect(rec.map((r) => r.rate)).toEqual([6357.04]);
+  });
+
+  it('a row with the wrong number of fields → throws, naming the line', () => {
+    const text = 'Timestamp,CorrectedCountRate[cts/min]\n2012-01-01 00:00:00,6000\n2012-01-01 00:05:00,6,123.4\n';
+    expect(() => parseMonitorCsv(text)).toThrow(/строка 3/);
+  });
+});
+
+describe('window coverage', () => {
+  const dir = tempDir('daryn-monitor-');
+  const csv = join(dir, 'oulu_4days.csv');
+  // data on 1–4 Jan only
+  writeFileSync(csv, ['Timestamp,CorrectedCountRate[cts/min]', ...['01', '02', '03', '04'].flatMap((d) => HOURS.map((h) => `2012-01-${d} ${h},6200`))].join('\n') + '\n');
+  const run = (end: string) =>
+    spawnSync('npx', ['tsx', 'scripts/w_from_monitor.ts', '--file', csv, '--start', '2012-01-01T00:00:00Z', '--end', end], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 });
+
+  it('windowCoverage counts days with data among the window days', () => {
+    const rec = parseMonitorCsv(readFileSync(csv, 'utf8'));
+    expect(windowCoverage(rec, { startUtc: '2012-01-01T00:00:00Z', endUtc: '2012-01-10T23:55:00Z' })).toMatchObject({ expectedDays: 10, daysWithData: 4, fraction: 0.4 });
+    expect(windowCoverage(rec, { startUtc: '2012-01-01T00:00:00Z', endUtc: '2012-01-04T23:55:00Z' }).fraction).toBe(1);
+  });
+
+  it('CLI: coverage below 90 % → exit 1; full coverage → exit 0 with W', () => {
+    const low = run('2012-01-10T23:55:00Z');
+    expect(low.status).toBe(1);
+    expect(low.stderr).toContain('покрывает');
+    const full = run('2012-01-04T23:55:00Z');
+    expect(full.status).toBe(0);
+    expect(full.stdout).toContain('W = ');
+  }, 60_000);
 });
