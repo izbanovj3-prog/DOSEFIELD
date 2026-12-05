@@ -1,12 +1,18 @@
 /**
  * Hypotheses H0 and P1–P3 and their verdicts (ARCHITECTURE.md §4).
  *
- * Official verdicts are read from COMMITTED result files (the HEAD version, so a verdict always
- * belongs to evidence that passed the pre-registration order check):
+ * Official verdicts are read from COMMITTED result files (the HEAD version). Every verdict read from
+ * a file is gated: it is 'no-data' (with the reason) unless
+ *   - `checkPreregistrations` passes for its pre-registration (and prereg/ holds no stray files),
+ *   - the file passes `validateAnalysisResult`, is not a quick run and was made with exactly the
+ *     pre-registered N, seed, thicknesses / scenario / threshold (P1) or N, seed, family (P2),
+ *   - the stored boolean (p1Holds / p2Holds) equals the one recomputed here from the stored numbers
+ *     ('inconsistent' otherwise).
  *   P1 ← evidence/daryn/02_ranking_robustness/results.json
  *   P2 ← evidence/daryn/03_mc_deficit/results.json
  *   P3 ← evidence/daryn/08_second_measurement/results.json
  *   H0 ← evidence/paper1_results_0130722.json (frozen headline numbers; post-hoc, not a prediction)
+ * The gate lives inside each compute(), so calling a Hypothesis directly cannot bypass it.
  * A missing file gives 'no-data'. `quick` recomputes P1 and P2 at small N without writing anything
  * (a CI smoke test, never a verdict). `source: 'worktree'` reads uncommitted files instead of HEAD
  * (a draft view; the CLI never writes it). Texts shown to people are in Russian.
@@ -15,7 +21,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAD_CRUISE } from '../../data/rad/zeitlin2013.js';
-import { preregCommitOf } from './experimentLog.js';
+import { preregCommitOf, validateAnalysisResult } from './experimentLog.js';
+import { checkPreregistrations } from './preregistration.js';
 import { minPreserved, p1HoldsFrom, RANKING_PREREG, runRankingRobustness } from './rankingRobustness.js';
 import { p2HoldsFrom, runMcDeficit } from './mcDeficit.js';
 
@@ -53,6 +60,11 @@ export const QUICK_MC_N = 200;
 export const MC_DEFICIT_SEED = 20261206; // prereg/03_mc_deficit.md
 export const MEASURED_D_MGY_DAY = RAD_CRUISE.doseRate_mGy_day; // 0.458, prereg/03
 export const P1_THRESHOLD = 0.95; // prereg/02
+
+/** Values fixed by the pre-registrations; an official result must have been made with exactly these. */
+export const PREREG_02 = { n: 1000, seed: 20261205, thicknesses: [5, 10, 20, 30, 40], verdictScenario: 'independent', threshold: 0.95 } as const;
+export const PREREG_03 = { n: 4000, seed: 20261206, measuredD: 0.458 } as const;
+const FLUX = ['correlated', 'independent'] as const;
 
 const PAPER1_FROZEN = 'evidence/paper1_results_0130722.json';
 const RESULTS = {
@@ -112,6 +124,36 @@ function pickFlat(s: Record<string, unknown>, keys: string[]): Record<string, nu
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+/** 'no-data' reason if the pre-registration check fails for this analysis id, else null. */
+function preregGate(ctx: HypothesisContext, id: string): string | null {
+  const r = checkPreregistrations(ctx.repoRoot);
+  if (r.problems.length) return `проверка пререгов не пройдена: ${r.problems[0]}`;
+  if (r.strayFiles.length) return `проверка пререгов не пройдена: посторонние файлы в prereg/ (${r.strayFiles.join(', ')})`;
+  const item = r.items.find((i) => i.id === id);
+  if (!item) return `проверка пререгов: нет пункта ${id}`;
+  if (!item.ok) return `проверка пререга ${id} не пройдена: ${item.problems[0] ?? ''}`;
+  const badAdd = r.addenda.find((a) => a.baseId === id && !a.ok);
+  if (badAdd) return `проверка аддендума ${badAdd.id} не пройдена: ${badAdd.problems[0] ?? ''}`;
+  return null;
+}
+
+/** Shared checks of an official result file; returns the summary or a 'no-data' reason. */
+function officialSummary(ctx: HypothesisContext, rel: string, id: string): { s: Record<string, unknown>; json: Json } | { reason: string } {
+  const gate = preregGate(ctx, id);
+  if (gate) return { reason: gate };
+  const l = loadJson(ctx, rel);
+  if (!l.ok) return { reason: l.reason };
+  const errs = validateAnalysisResult(l.json);
+  if (errs.length) return { reason: `${rel} не проходит схему результата: ${errs[0]}` };
+  if (l.json.id !== id) return { reason: `${rel}: id = «${String(l.json.id)}», ожидался «${id}»` };
+  const s = l.json.summary as Record<string, unknown>;
+  const inputs = ((l.json.manifest as Json).inputs ?? {}) as Json;
+  if (s.quick !== false || inputs.quick === true) return { reason: `${rel} — не официальный прогон (quick или без summary.quick = false)` };
+  return { s, json: l.json };
+}
+
+const sameList = (a: unknown, b: readonly number[]): boolean => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
+
 // ---------------------------------------------------------------------------------------------
 // P1 — ranking robustness
 
@@ -131,21 +173,47 @@ function computeP1(ctx: HypothesisContext): HypothesisOutcome {
       `${ind.flux === 'correlated' ? 'коррелированный' : 'независимый'}); общий S защиты: ${ru(com.value, 3)}`;
     return { verdict: holds ? 'confirmed' : 'falsified', value, details };
   }
-  const l = loadJson(ctx, RESULTS.P1);
-  const s = summaryOf(l);
-  if (!s) return noData(l.ok ? `в ${RESULTS.P1} нет summary` : l.reason);
+  const o = officialSummary(ctx, RESULTS.P1, '02_ranking_robustness');
+  if ('reason' in o) return noData(o.reason);
+  const { s, json } = o;
+  const manifest = json.manifest as Json;
+  const inputs = (manifest.inputs ?? {}) as Json;
+  const P = PREREG_02;
+  const off: string[] = [];
+  if (s.n !== P.n) off.push(`N = ${String(s.n)} (пререг ${P.n})`);
+  if (s.seed !== P.seed || manifest.seed !== P.seed) off.push(`seed = ${String(s.seed)}/${String(manifest.seed)} (пререг ${P.seed})`);
+  if (!sameList(inputs.thicknesses, P.thicknesses)) off.push(`толщины ${JSON.stringify(inputs.thicknesses)} (пререг ${JSON.stringify(P.thicknesses)})`);
+  if (s.verdictScenario !== P.verdictScenario) off.push(`сценарий вердикта «${String(s.verdictScenario)}» (пререг «${P.verdictScenario}»)`);
+  if (s.threshold !== P.threshold) off.push(`порог ${String(s.threshold)} (пререг ${P.threshold})`);
+  if (off.length) return noData(`${RESULTS.P1} сделан не по пререгу: ${off.join('; ')}`);
   if (typeof s.p1Holds !== 'boolean') return noData(`в ${RESULTS.P1} нет summary.p1Holds`);
-  const details = pickFlat(s, ['n', 'seed', 'verdictScenario', 'p1Holds', 'minPreservedFraction_independent', 'minPreservedFraction_common', 'worstT_independent', 'worstPair_independent']);
-  const mi = num(s.minPreservedFraction_independent);
-  const mc = num(s.minPreservedFraction_common);
-  const parts: string[] = [];
-  if (mi !== null) {
-    parts.push(`мин. доля сохранённого ранжирования ${ru(mi, 3)} (независимый S защиты` +
-      (s.worstT_independent !== undefined ? `, t = ${String(s.worstT_independent)} г/см²` : '') +
-      (typeof s.worstPair_independent === 'string' ? `, пара ${s.worstPair_independent}` : '') + `) при пороге ${ru(P1_THRESHOLD, 2)}`);
+
+  // Recompute the verdict from the stored fractions: independent shield-S scenario, every t, both flux scenarios.
+  let min = Infinity;
+  let worst = '';
+  for (const t of P.thicknesses) {
+    for (const f of FLUX) {
+      const k = `preserved_independent_${f}_t${t}`;
+      const v = num(s[k]);
+      if (v === null || v < 0 || v > 1) return noData(`${RESULTS.P1}: нет или неверно summary.${k} — вердикт не пересчитать`);
+      if (v < min) {
+        min = v;
+        worst = `t = ${t} г/см², поток ${f === 'correlated' ? 'коррелированный' : 'независимый'}`;
+      }
+    }
   }
-  if (mc !== null) parts.push(`общий S защиты: ${ru(mc, 3)}`);
-  return { verdict: s.p1Holds ? 'confirmed' : 'falsified', value: parts.join('; ') || (s.p1Holds ? 'p1Holds = true' : 'p1Holds = false'), details };
+  const holds = min >= P.threshold;
+  const mi = num(s.minPreservedFraction_independent);
+  if (holds !== s.p1Holds || (mi !== null && Math.abs(mi - min) > 1e-12)) {
+    return noData(`inconsistent: в ${RESULTS.P1} p1Holds = ${String(s.p1Holds)}, minPreservedFraction_independent = ${String(mi)}, а по сохранённым долям мин. = ${min} → p1Holds = ${holds}`);
+  }
+  const details = pickFlat(s, ['n', 'seed', 'verdictScenario', 'threshold', 'p1Holds', 'minPreservedFraction_independent', 'minPreservedFraction_common', 'worstT_independent', 'worstPair_independent']);
+  details.recomputedMin_independent = min;
+  const mc = num(s.minPreservedFraction_common);
+  const value = `мин. доля сохранённого ранжирования ${ru(min, 3)} (независимый S защиты, ${worst}` +
+    (typeof s.worstPair_independent === 'string' ? `, пара ${s.worstPair_independent}` : '') + `) при пороге ${ru(P.threshold, 2)}` +
+    (mc !== null ? `; общий S защиты: ${ru(mc, 3)}` : '');
+  return { verdict: holds ? 'confirmed' : 'falsified', value, details };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -167,36 +235,59 @@ function computeP2(ctx: HypothesisContext): HypothesisOutcome {
     const value = `quick N = ${QUICK_MC_N}: max D (МК) ${ru(maxMc, 3)}` + (maxFam !== null ? `, max D (семейство) ${ru(maxFam, 3)}` : '') + ` против ${ru(measured, 3)} мГр/сут`;
     return { verdict: holds ? 'confirmed' : 'falsified', value, details };
   }
-  const l = loadJson(ctx, RESULTS.P2);
-  const s = summaryOf(l);
-  if (!s) return noData(l.ok ? `в ${RESULTS.P2} нет summary` : l.reason);
+  const o = officialSummary(ctx, RESULTS.P2, '03_mc_deficit');
+  if ('reason' in o) return noData(o.reason);
+  const { s, json } = o;
+  const manifest = json.manifest as Json;
+  const mcConfig = (((manifest.inputs ?? {}) as Json).mcConfig ?? {}) as Json;
+  const P = PREREG_03;
+  const off: string[] = [];
+  if (s.n !== P.n || (mcConfig.n !== undefined && mcConfig.n !== P.n)) off.push(`N = ${String(s.n)} на сценарий потока (пререг ${P.n})`);
+  if (s.seed !== P.seed || manifest.seed !== P.seed) off.push(`seed = ${String(s.seed)}/${String(manifest.seed)} (пререг ${P.seed})`);
+  if (s.measuredD !== P.measuredD) off.push(`measuredD = ${String(s.measuredD)} (пререг ${P.measuredD})`);
+  const keys = ['maxD_mc_correlated', 'maxD_mc_independent', 'maxD_family_primaries', 'maxD_family_fragmentation'] as const;
+  const vals = keys.map((k) => num(s[k]));
+  if (vals[2] === null || vals[3] === null) off.push('нет части Б (семейство толщин, оба режима)');
+  if (off.length) return noData(`${RESULTS.P2} сделан не по пререгу: ${off.join('; ')}`);
+  if (vals.some((v) => v === null)) return noData(`${RESULTS.P2}: нет одного из ${keys.join(', ')} — вердикт не пересчитать`);
   if (typeof s.p2Holds !== 'boolean') return noData(`в ${RESULTS.P2} нет summary.p2Holds`);
+
+  // Recompute: every maximum (MC both flux scenarios, family both modes) below the measured D.
+  const [mcC, mcI, famP, famF] = vals as number[];
+  const maxMc = Math.max(mcC!, mcI!);
+  const maxFam = Math.max(famP!, famF!);
+  const holds = maxMc < P.measuredD && maxFam < P.measuredD;
+  const nMc = num(s.nAtOrAboveMeasured_mc);
+  const nFam = num(s.nFamilyAtOrAboveMeasured);
+  const countsAgree = (nMc === null || (nMc === 0) === (maxMc < P.measuredD)) && (nFam === null || (nFam === 0) === (maxFam < P.measuredD));
+  if (holds !== s.p2Holds || !countsAgree) {
+    return noData(`inconsistent: в ${RESULTS.P2} p2Holds = ${String(s.p2Holds)} (выборок ≥ измеренного: МК ${String(nMc)}, семейство ${String(nFam)}), а по сохранённым максимумам ${maxMc} / ${maxFam} против ${P.measuredD} → p2Holds = ${holds}`);
+  }
   const details = pickFlat(s, ['n', 'seed', 'measuredD', 'p2Holds', 'maxD_mc_correlated', 'maxD_mc_independent', 'maxD_family_primaries', 'maxD_family_fragmentation', 'nAtOrAboveMeasured_mc', 'nFamilyAtOrAboveMeasured']);
-  const measured = num(s.measuredD) ?? MEASURED_D_MGY_DAY;
-  const mcVals = [num(s.maxD_mc_correlated), num(s.maxD_mc_independent)].filter((v): v is number => v !== null);
-  const famVals = [num(s.maxD_family_primaries), num(s.maxD_family_fragmentation)].filter((v): v is number => v !== null);
-  const parts: string[] = [];
-  if (mcVals.length) parts.push(`max D (МК входов) ${ru(Math.max(...mcVals), 3)}`);
-  if (famVals.length) parts.push(`max D (семейство толщин) ${ru(Math.max(...famVals), 3)}`);
-  const value = parts.length ? `${parts.join(', ')} против ${ru(measured, 3)} мГр/сут` : `p2Holds = ${String(s.p2Holds)}`;
-  return { verdict: s.p2Holds ? 'confirmed' : 'falsified', value, details };
+  const value = `max D (МК входов) ${ru(maxMc, 3)}, max D (семейство толщин) ${ru(maxFam, 3)} против ${ru(P.measuredD, 3)} мГр/сут`;
+  return { verdict: holds ? 'confirmed' : 'falsified', value, details };
 }
 
 // ---------------------------------------------------------------------------------------------
 // P3 — second independent measurement (summary keys written by scripts/validate_benchmark.ts)
 
 function computeP3(ctx: HypothesisContext): HypothesisOutcome {
+  const gate = preregGate(ctx, '08_second_measurement');
+  if (gate) return noData(gate);
   const l = loadJson(ctx, RESULTS.P3);
   const s = summaryOf(l);
   if (!s) return noData(l.ok ? `в ${RESULTS.P3} нет summary` : l.reason.startsWith('нет файла') ? `второго измерения пока нет (${l.reason})` : l.reason);
   if (typeof s.p3Holds !== 'boolean') return noData(`в ${RESULTS.P3} нет summary.p3Holds`);
-  const details = pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioD', 'ratioQ', 'qChecked', 'p3Holds']);
+  if (s.wSource !== 'monitor' && s.wSource !== 'manual') return noData(`в ${RESULTS.P3} нет summary.wSource ('monitor' | 'manual')`);
+  const details = pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioD', 'ratioQ', 'qChecked', 'p3Holds', 'wSource', 'wManual', 'sepDaysSource']);
   const rD = num(s.ratioD);
   const rQ = num(s.ratioQ);
   const parts: string[] = [];
   if (rD !== null) parts.push(`D_модель/D_изм = ${ru(rD, 2)}`);
   if (rQ !== null) parts.push(`⟨Q⟩_модель/⟨Q⟩_изм = ${ru(rQ, 2)}`);
   else parts.push('⟨Q⟩ источником не дан — проверена только часть про D');
+  if (s.wManual === true || s.wSource === 'manual') parts.push('W задан вручную, не по записи монитора');
+  if (s.sepDaysSource === 'cli') parts.push('дни SEP заданы флагом, а не в записи измерения');
   return { verdict: s.p3Holds ? 'confirmed' : 'falsified', value: parts.join('; '), details };
 }
 
