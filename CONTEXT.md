@@ -25,7 +25,7 @@ DOSEFIELD — открытая одномерная модель дозы гал
 
 ## Стек
 
-TypeScript 5.7, Node 22 (`engines`, `.nvmrc`), Vite 6 (две страницы: `index.html`, `methods.html`),
+TypeScript 5.7, Node 22 (`engines`, `.nvmrc`), Vite 6 (три страницы: `index.html`, `methods.html`, `evidence.html`),
 Web Worker для расчёта, рукописный Canvas 2D без библиотек графиков, vitest 2, tsx,
 `@napi-rs/canvas` 1.0 (PNG и SVG рисунков на Node), marked. Python 3 только стандартной библиотекой
 (сверочные скрипты). GitHub Actions: `ci.yml` (все проверки на каждый push), `deploy.yml`
