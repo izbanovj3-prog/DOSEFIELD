@@ -51,8 +51,9 @@ if (r.addenda.length) {
 }
 
 const bad = [...r.items.filter((i) => !i.ok), ...r.addenda.filter((a) => !a.ok)];
-if (bad.length) {
+if (bad.length || r.strayFiles.length) {
   console.log('\nНарушения:');
+  for (const f of r.strayFiles) console.log(`  ${f}: посторонний файл в prereg/ — допускаются только NN_<имя>.md и NN_<имя>.addendum-<k>.md`);
   for (const b of bad) for (const p of b.problems) console.log(`  ${b.id}: ${p}`);
 }
 console.log(`\nИтог: ${r.ok ? 'все пререги в порядке' : 'есть нарушения'} (${r.items.length} пререгов, ${r.addenda.length} аддендумов).`);

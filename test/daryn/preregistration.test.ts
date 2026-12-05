@@ -4,102 +4,45 @@
  * GIT_COMMITTER_DATE so the "prereg date later than results" rule can be exercised.
  */
 import { describe, it, expect, afterAll } from 'vitest';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { appendFileSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { checkPreregistrations } from '../../src/validation/preregistration.js';
 import { REPO_ROOT } from '../../src/validation/experimentLog.js';
 import { preregHistoryProblem, REQUIRE_HISTORY } from './gitHistory.js';
+import { baseEnv, cleanupTempDirs, tempDir, TempRepo } from './tempRepo.js';
 
 const ID = '01_demo';
 const PREREG = `prereg/${ID}.md`;
 const EVID = `evidence/daryn/${ID}`;
 
-const tmpDirs: string[] = [];
-afterAll(() => {
-  for (const d of tmpDirs) rmSync(d, { recursive: true, force: true });
-});
+afterAll(cleanupTempDirs);
 
-/** Isolated environment: no global/system git config (no signing hooks, no templates). */
-const baseEnv = (): NodeJS.ProcessEnv => ({
-  ...process.env,
-  GIT_CONFIG_NOSYSTEM: '1',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-});
-
-class TempRepo {
-  readonly dir: string;
-  private day = 1;
-
-  constructor() {
-    this.dir = mkdtempSync(join(tmpdir(), 'daryn-prereg-'));
-    tmpDirs.push(this.dir);
-    this.git(['init', '-q']);
-    this.git(['config', 'user.name', 'Test Author']);
-    this.git(['config', 'user.email', 'test@example.invalid']);
-    this.git(['config', 'commit.gpgsign', 'false']);
-    this.commit({ 'README.md': '# demo\n' }, 'init');
-  }
-
-  git(args: string[], env: NodeJS.ProcessEnv = baseEnv()): string {
-    return execFileSync('git', args, { cwd: this.dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  }
-
-  write(files: Record<string, string | null>): void {
-    for (const [p, content] of Object.entries(files)) {
-      const abs = join(this.dir, p);
-      if (content === null) unlinkSync(abs);
-      else {
-        mkdirSync(dirname(abs), { recursive: true });
-        writeFileSync(abs, content);
-      }
-    }
-  }
-
-  /**
-   * Commit `files` (null = delete). Dates advance one day per commit unless `date` is given
-   * (ISO, used for both author and committer date). Returns the full commit hash.
-   */
-  commit(files: Record<string, string | null>, msg: string, date?: string): string {
-    this.write(files);
-    this.git(['add', '-A']);
-    const when = date ?? `2026-11-${String(this.day++).padStart(2, '0')}T12:00:00Z`;
-    this.git(['commit', '-q', '-m', msg], { ...baseEnv(), GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
-    return this.git(['rev-parse', 'HEAD']);
-  }
-
-  check() {
-    return checkPreregistrations(this.dir);
-  }
+/**
+ * A schema-valid results.json for `id`, pointing at `preregCommit`, made by a run at commit
+ * `run.gitSha` (a real commit of the temp repo that already contains the prereg) on a clean tree
+ * unless `run.dirty` says otherwise.
+ */
+function resultsObject(id: string, preregCommit: string, run: { gitSha: string; dirty?: boolean }): Record<string, any> {
+  return {
+    id,
+    preregCommit,
+    manifest: {
+      gitSha: run.gitSha,
+      dirty: run.dirty ?? false,
+      node: 'v22.0.0',
+      os: 'linux test x64',
+      seed: 1,
+      command: 'test',
+      startedUtc: '2026-11-10T00:00:00.000Z',
+      finishedUtc: '2026-11-10T00:00:01.000Z',
+      inputs: {},
+      dataSha256: { 'data/x.ts': '0'.repeat(64) },
+    },
+    summary: { x: 1 },
+  };
 }
-
-/** A schema-valid results.json for `id`, pointing at `preregCommit`. */
-function resultsJson(id: string, preregCommit: string): string {
-  return (
-    JSON.stringify(
-      {
-        id,
-        preregCommit,
-        manifest: {
-          gitSha: 'f'.repeat(40),
-          dirty: false,
-          node: 'v22.0.0',
-          os: 'linux test x64',
-          seed: 1,
-          command: 'test',
-          startedUtc: '2026-11-10T00:00:00.000Z',
-          finishedUtc: '2026-11-10T00:00:01.000Z',
-          inputs: {},
-          dataSha256: { 'data/x.ts': '0'.repeat(64) },
-        },
-        summary: { x: 1 },
-      },
-      null,
-      1,
-    ) + '\n'
-  );
-}
+const toJson = (o: unknown): string => JSON.stringify(o, null, 1) + '\n';
+const resultsJson = (id: string, preregCommit: string, run: { gitSha: string; dirty?: boolean }): string => toJson(resultsObject(id, preregCommit, run));
 
 const itemOf = (res: ReturnType<typeof checkPreregistrations>, id: string) => res.items.find((i) => i.id === id);
 
@@ -107,8 +50,8 @@ describe('checkPreregistrations on temporary git repositories', () => {
   it('correct order (prereg → results with the right preregCommit) → ok', () => {
     const repo = new TempRepo();
     const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
-    repo.commit({ 'src/analysis.ts': 'export {};\n' }, 'code');
-    const ec = repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc), [`${EVID}/RESULTS.md`]: 'ok\n' }, 'results');
+    const code = repo.commit({ 'src/analysis.ts': 'export {};\n' }, 'code');
+    const ec = repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc, { gitSha: code }), [`${EVID}/RESULTS.md`]: 'ok\n' }, 'results');
     const res = repo.check();
     const item = itemOf(res, ID)!;
     expect(item, 'item for the prereg').toBeDefined();
@@ -173,7 +116,7 @@ describe('checkPreregistrations on temporary git repositories', () => {
     const repo = new TempRepo();
     const other = repo.git(['rev-parse', 'HEAD']); // the init commit — a real commit, but not the prereg's
     const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
-    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, other) }, 'results');
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, other, { gitSha: pc }) }, 'results');
     const res = repo.check();
     const item = itemOf(res, ID)!;
     expect(item.preregCommit).toBe(pc);
@@ -184,7 +127,8 @@ describe('checkPreregistrations on temporary git repositories', () => {
 
   it('evidence without any prereg → not ok', () => {
     const repo = new TempRepo();
-    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, 'a'.repeat(40)) }, 'orphan results');
+    const init = repo.git(['rev-parse', 'HEAD']);
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, 'a'.repeat(40), { gitSha: init }) }, 'orphan results');
     const res = repo.check();
     const item = itemOf(res, ID);
     expect(item, 'the orphan evidence folder is reported as an item').toBeDefined();
@@ -215,7 +159,7 @@ describe('checkPreregistrations on temporary git repositories', () => {
     const repo = new TempRepo();
     const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
     repo.commit({ [`prereg/${ID}.addendum-1.md`]: '# addendum 1\nreason: clarification\n' }, 'addendum');
-    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc) }, 'results');
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc, { gitSha: pc }) }, 'results');
     const res = repo.check();
     expect(itemOf(res, ID)?.ok).toBe(true);
     expect(res.items.some((i) => i.id.includes('addendum'))).toBe(false);
@@ -225,7 +169,7 @@ describe('checkPreregistrations on temporary git repositories', () => {
   it('an addendum written after the results is still allowed (flagged post hoc, not a failure)', () => {
     const repo = new TempRepo();
     const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
-    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc) }, 'results');
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc, { gitSha: pc }) }, 'results');
     repo.commit({ [`prereg/${ID}.addendum-1.md`]: '# addendum 1\nreason: typo\n' }, 'addendum after results');
     const res = repo.check();
     expect(itemOf(res, ID)?.ok).toBe(true);
@@ -246,12 +190,153 @@ describe('checkPreregistrations on temporary git repositories', () => {
   it('one bad item makes the whole check fail while the good one stays ok', () => {
     const repo = new TempRepo();
     const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
-    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc) }, 'results');
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc, { gitSha: pc }) }, 'results');
     repo.commit({ 'evidence/daryn/02_other/RESULTS.md': 'no prereg\n' }, 'orphan');
     const res = repo.check();
     expect(itemOf(res, ID)?.ok).toBe(true);
     expect(itemOf(res, '02_other')?.ok).toBe(false);
     expect(res.ok).toBe(false);
+  });
+});
+
+const hasProblem = (problems: string[], text: string): boolean => problems.some((p) => p.includes(text));
+
+describe('line endings and worktrees (B1)', () => {
+  it('core.autocrlf=true checkout (CRLF on disk) is not an edit; appending text is', () => {
+    const repo = new TempRepo();
+    const P = 'prereg/02_x.md';
+    repo.commit({ [P]: '# prereg 02\nline two\n' }, 'prereg');
+    repo.git(['config', 'core.autocrlf', 'true']);
+    unlinkSync(join(repo.dir, P));
+    repo.git(['checkout', '--', P]);
+    expect(readFileSync(join(repo.dir, P), 'utf8')).toContain('\r\n'); // the case under test really happened
+    const res = repo.check();
+    expect(itemOf(res, '02_x')?.problems).toEqual([]);
+    expect(itemOf(res, '02_x')?.ok).toBe(true);
+    expect(res.ok).toBe(true);
+
+    appendFileSync(join(repo.dir, P), 'appended\r\n');
+    const res2 = repo.check();
+    const item = itemOf(res2, '02_x')!;
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'в рабочем дереве отличается от HEAD')).toBe(true);
+    expect(res2.ok).toBe(false);
+  });
+
+  it('works inside a `git worktree add` checkout (no shallow/structure error)', () => {
+    const repo = new TempRepo();
+    const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
+    repo.commit({ [`${EVID}/results.json`]: resultsJson(ID, pc, { gitSha: pc }) }, 'results');
+    const wt = tempDir('daryn-wt-');
+    rmSync(wt, { recursive: true, force: true }); // git worktree add wants a fresh path
+    repo.git(['worktree', 'add', '-q', '-b', 'wt-branch', wt]);
+    const res = checkPreregistrations(wt);
+    expect(res.problems).toEqual([]);
+    expect(res.shallow).toBe(false);
+    expect(itemOf(res, ID)?.ok).toBe(true);
+    expect(res.ok).toBe(true);
+  });
+});
+
+describe('pre-registration touched by exactly one commit; no stray files (M2)', () => {
+  it('edit then revert (P → Q → P) → not ok, "менялся в 3 коммитах"', () => {
+    const repo = new TempRepo();
+    repo.commit({ [PREREG]: 'P\n' }, 'prereg');
+    repo.commit({ [PREREG]: 'Q\n' }, 'edit');
+    repo.commit({ [PREREG]: 'P\n' }, 'revert');
+    const item = itemOf(repo.check(), ID)!;
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'менялся в 3 коммитах')).toBe(true);
+  });
+
+  it('the same edit + revert on a side branch merged back → not ok', () => {
+    const repo = new TempRepo();
+    repo.commit({ [PREREG]: 'P\n' }, 'prereg');
+    const main = repo.git(['rev-parse', '--abbrev-ref', 'HEAD']);
+    repo.git(['checkout', '-q', '-b', 'side']);
+    repo.commit({ [PREREG]: 'Q\n' }, 'edit on side');
+    repo.commit({ [PREREG]: 'P\n' }, 'revert on side');
+    repo.git(['checkout', '-q', main]);
+    repo.commit({ 'notes/other.md': 'unrelated\n' }, 'main moves on');
+    const when = '2026-11-28T12:00:00Z';
+    repo.git(['merge', '-q', '--no-ff', '-m', 'merge side', 'side'], { ...baseEnv(), GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
+    expect(readFileSync(join(repo.dir, PREREG), 'utf8')).toBe('P\n'); // HEAD content equals the original
+    const item = itemOf(repo.check(), ID)!;
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'менялся в 3 коммитах')).toBe(true);
+  });
+
+  it('an addendum edited once after its creation → not ok', () => {
+    const repo = new TempRepo();
+    repo.commit({ [PREREG]: 'P\n' }, 'prereg');
+    repo.commit({ [`prereg/${ID}.addendum-1.md`]: 'A1\n' }, 'addendum');
+    repo.commit({ [`prereg/${ID}.addendum-1.md`]: 'A1 edited\n' }, 'edit addendum');
+    const res = repo.check();
+    const add = res.addenda.find((a) => a.id === `${ID}.addendum-1`)!;
+    expect(add.ok).toBe(false);
+    expect(hasProblem(add.problems, 'менялся в 2 коммитах')).toBe(true);
+    expect(res.ok).toBe(false);
+  });
+
+  for (const [name, committed] of [
+    ['02_x.addendum.md', true],
+    ['notes.txt', true],
+    ['02_x.addendum.md', false],
+    ['notes.txt', false],
+  ] as const) {
+    it(`a stray ${committed ? 'committed' : 'untracked'} prereg/${name} → listed in strayFiles, ok false`, () => {
+      const repo = new TempRepo();
+      repo.commit({ [PREREG]: 'P\n' }, 'prereg');
+      if (committed) repo.commit({ [`prereg/${name}`]: 'stray\n' }, 'stray');
+      else repo.write({ [`prereg/${name}`]: 'stray\n' });
+      const res = repo.check();
+      expect(res.strayFiles).toContain(`prereg/${name}`);
+      expect(itemOf(res, ID)?.ok).toBe(true); // the real prereg itself is fine
+      expect(res.ok).toBe(false);
+    });
+  }
+});
+
+describe('committed results.json must come from a clean run at a commit after the prereg (M3)', () => {
+  /** prereg → code → results with the given results object; returns the check of the item. */
+  function withResults(make: (pc: string, code: string, init: string) => unknown) {
+    const repo = new TempRepo();
+    const init = repo.git(['rev-parse', 'HEAD']);
+    const pc = repo.commit({ [PREREG]: '# demo prereg\n' }, 'prereg');
+    const code = repo.commit({ 'src/analysis.ts': 'export {};\n' }, 'code');
+    repo.commit({ [`${EVID}/results.json`]: toJson(make(pc, code, init)) }, 'results');
+    return itemOf(repo.check(), ID)!;
+  }
+
+  it('control: a clean run at a commit after the prereg → ok', () => {
+    expect(withResults((pc, code) => resultsObject(ID, pc, { gitSha: code })).ok).toBe(true);
+  });
+
+  it('manifest.dirty: true → not ok', () => {
+    const item = withResults((pc, code) => resultsObject(ID, pc, { gitSha: code, dirty: true }));
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'manifest.dirty')).toBe(true);
+  });
+
+  it('manifest.gitSha = a commit older than the prereg → not ok', () => {
+    const item = withResults((pc, _code, init) => resultsObject(ID, pc, { gitSha: init }));
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'не является предком коммита, на котором сделан прогон')).toBe(true);
+  });
+
+  it("manifest.gitSha = 'b'.repeat(40) (not in the repository) → not ok", () => {
+    const item = withResults((pc) => resultsObject(ID, pc, { gitSha: 'b'.repeat(40) }));
+    expect(item.ok).toBe(false);
+    expect(hasProblem(item.problems, 'отсутствует в истории')).toBe(true);
+  });
+
+  it('no manifest → not ok', () => {
+    const item = withResults((pc, code) => {
+      const r = resultsObject(ID, pc, { gitSha: code });
+      delete r.manifest;
+      return r;
+    });
+    expect(item.ok).toBe(false);
   });
 });
 
