@@ -21,7 +21,12 @@
     "verify:deployed": "tsx src/validation/verifyDeployed.ts",
     "report": "tsx src/report/generateReport.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json",
+    "prereg:check": "tsx scripts/prereg_check.ts",
+    "hypotheses": "tsx scripts/hypotheses.ts",
+    "validate:benchmark": "tsx scripts/validate_benchmark.ts",
+    "runs:list": "tsx scripts/runs_list.ts",
+    "figures:stand": "tsx src/report/standFigures.ts"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.0.0",
