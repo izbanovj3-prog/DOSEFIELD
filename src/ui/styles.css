@@ -27,8 +27,9 @@
   --poly: #00a383;
   --water: #257de0;
   --al: #d99500;
-  /* curve strokes only (main.ts Fig. 1): darker, same hue, ≥ 3:1 on --panel and --bg for thin lines.
-     Chips, legends and fills keep the base colours above. */
+  /* curve strokes only (main.ts: Fig. 1 curves and the per-ion overlays of Fig. 3–4, both drawn
+     opaque — see FIG1_CURVE / ION_OVERLAY_ALPHA): darker, same hue, ≥ 3:1 as drawn on --panel and
+     --bg (test/daryn/palette.test.ts). Chips, legends and fills keep the base colours above. */
   --hydrogen-line: #6a4ce2;
   --methane-line: #e7560c;
   --poly-line: #00977a;
@@ -162,7 +163,8 @@ h3 {
       var(--water) 17px 19.5px,
       transparent 20px);
 }
-.wordmark h1 {
+.wordmark h1,
+.wordmark .wordmark-name {
   margin: 0;
   font-family: var(--serif);
   font-size: 30px;
@@ -1535,6 +1537,10 @@ input[type=range]:focus-visible {
 .verdict-no-data {
   color: var(--dim);
 }
+/* a post-hoc observation (H0) is not a prediction: its verdict is never the green of a confirmed one */
+.verdict.verdict-posthoc {
+  color: var(--ink);
+}
 .fig-list {
   display: grid;
   gap: 44px;
@@ -1734,7 +1740,8 @@ input[type=range]:focus-visible {
   .presets {
     border-radius: 14px;
   }
-  .wordmark h1 {
+  .wordmark h1,
+  .wordmark .wordmark-name {
     font-size: 24px;
   }
   .wordmark:before {

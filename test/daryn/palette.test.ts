@@ -168,3 +168,73 @@ describe('LINE_COLOR (curve strokes) and the --<material>-line tokens', () => {
     for (const mat of Object.keys(LINE_COLOR) as Array<keyof typeof LINE_COLOR>) expect(dominant(LINE_COLOR[mat]), mat).toBe(dominant(MATERIAL_COLOR[mat]));
   });
 });
+
+/**
+ * What Fig. 1 actually draws: main.ts strokes every curve with the --<material>-line token at
+ * FIG1_CURVE.alpha over the panel. With alpha < 1 the visible colour is the blend, so the contrast
+ * is computed on the blend (source-over onto the ground), in both themes, against --panel and --bg.
+ */
+describe('Fig. 1 curves as drawn (src/ui/main.ts FIG1_CURVE)', () => {
+  const mainTs = readFileSync(join(REPO_ROOT, 'src', 'ui', 'main.ts'), 'utf8');
+  const decl = /const\s+FIG1_CURVE\s*=\s*\{([^}]*)\}\s*as\s+const/.exec(mainTs);
+  const field = (k: string): number => {
+    const m = new RegExp(`\\b${k}\\s*:\\s*([0-9.]+)`).exec(decl?.[1] ?? '');
+    if (!m) throw new Error(`main.ts FIG1_CURVE.${k} not found`);
+    return Number(m[1]);
+  };
+  const hex = (rgb: number[]): string => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  const rgbOf = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.trim().slice(i, i + 2), 16));
+  const over = (fg: string, bg: string, a: number): string => hex(rgbOf(fg).map((c, i) => a * c + (1 - a) * rgbOf(bg)[i]!));
+  const themes = { light: light, dark: new Map([...light, ...darkRootTokens(css)]) };
+  const lineToken = (mat: keyof typeof MATERIAL_TOKEN): string => `${MATERIAL_TOKEN[mat]}-line`;
+
+  it('FIG1_CURVE is declared once, and the trace loop uses it (no other alpha for the curves)', () => {
+    expect(decl, 'const FIG1_CURVE = { … } as const in main.ts').not.toBeNull();
+    expect(mainTs.match(/const\s+FIG1_CURVE\s*=/g)).toHaveLength(1);
+    const loop = /\/\/ traces[\s\S]*?ctx\.globalAlpha = 1;/.exec(mainTs);
+    expect(loop, 'the Fig. 1 trace loop').not.toBeNull();
+    const alphas = [...loop![0].matchAll(/ctx\.globalAlpha\s*=\s*([^;]+);/g)].map((m) => m[1]!.trim());
+    expect(alphas).toEqual(['FIG1_CURVE.alpha', '1']);
+    expect(loop![0]).toContain('ctx.strokeStyle = LINE[m]');
+  });
+
+  it('the per-ion overlays of the spectrum charts stroke the *-line tokens at ION_OVERLAY_ALPHA', () => {
+    const m = /const\s+ION_OVERLAY_ALPHA\s*=\s*([0-9.]+)\s*;/.exec(mainTs);
+    expect(m, 'const ION_OVERLAY_ALPHA in main.ts').not.toBeNull();
+    const calls = [...mainTs.matchAll(/trace\(data\.perIon\[k\][^;]*;/g)].map((x) => x[0]);
+    expect(calls).toEqual(['trace(data.perIon[k] ?? [], PAL.specLine[k]!, 1.3, ION_OVERLAY_ALPHA);']);
+    expect(mainTs).toMatch(/specLine\[k\] = v\(`\$\{SPEC_VAR\[k\]!\}-line`\)/);
+    const alpha = Number(m![1]);
+    const low: string[] = [];
+    for (const [theme, t] of Object.entries(themes))
+      for (const mat of Object.keys(MATERIAL_TOKEN) as Array<keyof typeof MATERIAL_TOKEN>) {
+        const g = t.get('--panel')!;
+        const r = contrast(over(t.get(lineToken(mat))!, g, alpha), g);
+        if (r < 3) low.push(`${theme} ${mat}: ${r.toFixed(2)}:1`);
+      }
+    expect(low).toEqual([]);
+  });
+
+  it('the over-blend helper is right (alpha 0.5 of black on white = #808080)', () => {
+    expect(over('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(over('#123456', '#abcdef', 1)).toBe('#123456');
+  });
+
+  it('every curve as drawn has ≥ 3:1 against --panel and --bg, light and dark theme', () => {
+    const alpha = field('alpha');
+    expect(alpha).toBeGreaterThan(0);
+    expect(alpha).toBeLessThanOrEqual(1);
+    expect(field('selectedWidth')).toBeGreaterThan(field('otherWidth'));
+    const low: string[] = [];
+    for (const [theme, t] of Object.entries(themes))
+      for (const mat of Object.keys(MATERIAL_TOKEN) as Array<keyof typeof MATERIAL_TOKEN>)
+        for (const ground of ['--panel', '--bg']) {
+          const g = t.get(ground)!;
+          // the stroke sits on the panel (the canvas is transparent); against --bg the blend is onto --bg
+          const drawn = over(t.get(lineToken(mat))!, g, alpha);
+          const r = contrast(drawn, g);
+          if (r < 3) low.push(`${theme} ${mat} drawn ${drawn} on ${ground} ${g}: ${r.toFixed(2)}:1`);
+        }
+    expect(low).toEqual([]);
+  });
+});

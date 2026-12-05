@@ -40,19 +40,29 @@ function readPalette() {
   // keep ≥ 3:1 on the light panel; chips, legends and fills stay on the base tokens
   const line = {} as Record<MaterialKey, string>;
   for (const k of MATERIAL_KEYS) line[k] = v(`${MAT_VAR[k]}-line`);
-  const spec: Record<string, string> = {};
-  for (const k of Object.keys(SPEC_VAR)) spec[k] = v(SPEC_VAR[k]!);
+  // per-ion overlay strokes of the spectrum charts: the same *-line tokens as the Fig. 1 curves
+  const specLine: Record<string, string> = {};
+  for (const k of Object.keys(SPEC_VAR)) specLine[k] = v(`${SPEC_VAR[k]!}-line`);
   return {
     panel: v('--panel'), well: v('--well'), edge: v('--edge'),
     ink: v('--ink'), text: v('--text'), body: v('--body'), dim: v('--dim'),
     accent: v('--accent'), warn: v('--warn'), mark: v('--mark'),
     grid: v('--grid'), gridFaint: v('--grid-faint'), band: v('--band'),
-    trace, line, spec,
+    trace, line, specLine,
   };
 }
 let PAL = readPalette();
 const TRACE = PAL.trace; // kept as the name the rest of the file (and its types) use
 const LINE = PAL.line; // curve strokes (Fig. 1): the *-line tokens
+/**
+ * Fig. 1 curve strokes. `alpha` applies to every curve, selected or not: below 1 the drawn colour
+ * is the *-line token blended into the panel and falls under 3:1 (WCAG 1.4.11; at 0.72 it was
+ * 2.3–2.7:1 for Al, CH₄, PE and water). test/daryn/palette.test.ts reads these values from this
+ * file and checks the drawn contrast in both themes.
+ */
+const FIG1_CURVE = { selectedWidth: 3, otherWidth: 1.8, alpha: 1 } as const;
+/** Per-ion overlays of the spectrum charts (Fig. 3–4): opaque, on the *-line tokens; checked like FIG1_CURVE. */
+const ION_OVERLAY_ALPHA = 1;
 const SPEC_ION_KEYS = ['H', 'He', 'C', 'O', 'Fe'] as const;
 
 interface Layer {
@@ -704,12 +714,13 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.fill();
   }
 
-  // traces
+  // traces: every curve fully opaque (FIG1_CURVE.alpha), so each keeps its ≥ 3:1 *-line contrast;
+  // the selected one stands out by width and by its bold label
   for (const m of ['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const) {
     const pts = curves[m]!;
     ctx.strokeStyle = LINE[m];
-    ctx.lineWidth = m === state.material ? 3 : 1.8;
-    ctx.globalAlpha = m === state.material ? 1 : 0.72;
+    ctx.lineWidth = m === state.material ? FIG1_CURVE.selectedWidth : FIG1_CURVE.otherWidth;
+    ctx.globalAlpha = FIG1_CURVE.alpha;
     ctx.beginPath();
     pts.forEach((p, i) => { const x = xOf(p.t); const y = yOf(p.H); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
@@ -1052,7 +1063,8 @@ function renderSpectrumChart(
 
   // per-ion overlays first (under the total)
   if (showIons) {
-    for (const k of SPEC_ION_KEYS) trace(data.perIon[k] ?? [], PAL.spec[k]!, 1.3, 0.8);
+    // opaque *-line strokes: ≥ 3:1 on the panel in both themes (base colours at alpha 0.8 were 2.1:1)
+    for (const k of SPEC_ION_KEYS) trace(data.perIon[k] ?? [], PAL.specLine[k]!, 1.3, ION_OVERLAY_ALPHA);
   }
   // total — the headline trace
   trace(data.total, PAL.mark, 2.4);
