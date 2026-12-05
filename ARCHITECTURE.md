@@ -28,7 +28,7 @@
 
 | агент | владеет | читает, но не меняет |
 |---|---|---|
-| **Science** | `src/validation/{experimentLog,preregistration,hypotheses,pstarStats,sobol,rankingRobustness,mcDeficit,deficitBudget,monitorW}.ts`, `src/validation/benchmarks/**`, `scripts/{ranking_robustness,mc_deficit,sobol_rad,deficit_budget,repeatability,w_from_monitor,perf_bench,pstar_stats,prereg_check,hypotheses,validate_benchmark,runs_list}.ts`, `scripts/check_numbers_ru.py`, `data/benchmarks/**`, `data/monitors/README.md`, `evidence/daryn/NN_*/**`, `evidence/daryn/hypotheses.{json,md}` | `src/physics`, `src/dose`, `data/*`, `prereg/**`, всё остальное |
+| **Science** | `src/validation/{experimentLog,preregistration,hypotheses,pstarStats,sobol,rankingRobustness,mcDeficit,deficitBudget,monitorW,cliArgs}.ts`, `src/validation/benchmarks/**`, `scripts/{ranking_robustness,mc_deficit,sobol_rad,deficit_budget,repeatability,w_from_monitor,perf_bench,pstar_stats,prereg_check,hypotheses,validate_benchmark,runs_list}.ts`, `scripts/check_numbers_ru.py`, `data/benchmarks/**`, `data/monitors/README.md`, `evidence/daryn/NN_*/**`, `evidence/daryn/hypotheses.{json,md}` | `src/physics`, `src/dose`, `data/*`, `prereg/**`, всё остальное |
 | **UI** | `index.html`, `methods.html`, `evidence.html`, `vite.config.ts` (только новый вход `evidence`), `src/ui/**` (кроме `dose.worker.ts`, `selfChecks.ts`, `spectrum.ts` — их не менять), `src/report/standFigures.ts`, `src/report/palette.ts`, `figures/stand/**`, `docs/screenshot.png`, `evidence/daryn/ui_port_check.md`, `evidence/daryn/screens/**` | вся расчётная часть |
 | **Tests** | `test/daryn/**`, `test/ui/**`, `.github/workflows/ci.yml` (только **новые** шаги после существующих) | всё остальное |
 | **оркестратор** | `package.json` (скрипты), `README.md`, `AI_USAGE_LOG.md`, `CONTEXT.md`, `PLAN.md`, `ARCHITECTURE.md`, `.gitignore`, `prereg/**`, `evidence/daryn/{BASELINE,SUMMARY,beta_diff}.md` | — |
@@ -152,6 +152,19 @@ preregCommit, verdict, verdictRu, value, details}`) и `hypotheses.md` (табл
 
 Сценарий вердикта П1 — **независимая** погрешность S защиты по материалам (решение Р3); общий
 сценарий считается и печатается рядом для сравнения.
+
+**Поправка 2026-12-05 (круги починки 1–3).** Официальный вердикт П1–П3 даётся только по файлу,
+который: проходит `checkPreregistrations` (в `prereg/` нет посторонних файлов; игнорируемые git,
+как `.DS_Store`, не считаются), проходит схему `AnalysisResult`, ссылается на коммит, создавший
+пререг, получен на чистом дереве (`manifest.dirty = false`) и не быстрым прогоном
+(`summary.quick = false`); сохранённый булев вердикт должен совпасть с пересчитанным, иначе —
+`no-data` с причиной «inconsistent: …». П3 дополнительно: `evaluateBenchmark` повторяется на
+`manifest.inputs` (записи, W, дни SEP, сетка) и все поля summary должны совпасть; W вручную или
+`--sep-days` дают вердикт только при аддендуме `prereg/08_second_measurement.addendum-<k>.md`,
+закоммиченном до результатов. `npm run hypotheses` отказывается заменить вердикт «подтверждена /
+опровергнута» на «нет данных» (`--force` — заменить). Флаги всех CLI анализа разбирает
+`src/validation/cliArgs.ts` (неизвестный флаг или значение — выход 2; `--quick` с `--out` внутри
+`evidence/` — выход 1). Тесты запускаются с `test/setup/isolateGit.ts` (vitest `setupFiles`).
 
 ## 5. Палитра и шрифты — единый источник
 

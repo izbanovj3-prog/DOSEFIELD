@@ -116,24 +116,40 @@ npm run build && npm run preview                  # сайт на http://localho
 - 2026-12-05. Рабочая ветка создана локально как `daryn/evidence-and-redesign` от `main`
   (`e3cd7d4`). Сессионная ветка `claude/gracious-allen-qt2ldm` указывает на тот же коммит; куда
   пушить — решается при выпуске.
+- 2026-12-05. Опровергнутые П1 и прогноз 07 и невыполненная часть прогноза 04 записаны как есть;
+  решение автора — продолжать без нового анализа. Линии кривых — тёмные варианты цветов Al, CH₄,
+  ПЭ (решение автора, `ARCHITECTURE.md` §5).
+- 2026-12-05. Три круга починки после критиков (1/4, 2/4, 3/4); 4/4 не понадобился.
+- 2026-12-05. П3: W только по записи Оулу и дни SEP из источника (prereg/08); W вручную или
+  `--sep-days` дают официальный вердикт только при аддендуме к пререгу 08, закоммиченном до
+  результатов; вердикт П3 пересчитывается из `manifest.inputs`.
+- 2026-12-05. Тесты не наследуют `GIT_DIR` и др. от родительского git (`test/setup/isolateGit.ts`):
+  прогон под `git rebase -x` однажды записал `core.bare = true` в `.git/config` (исправлено).
 
 ## Критерии приёмки
 
-- [ ] `npm ci && npm run typecheck && npm test` — зелёные; число тестов записано.
-- [ ] `validate:phase1..5`, `verify:deployed`, `npm run build` — зелёные.
-- [ ] `reproduce_paper1` совпадает с `evidence/paper1_results_0130722.json` (кроме provenance).
-- [ ] `npm run prereg:check` — 0; `npm run hypotheses` даёт таблицу П1–П3 (П3 — «нет данных»).
-- [ ] `evidence/daryn/`: BASELINE, pstar_stats, sobol, ranking_robustness, repeatability,
+Проверено заново при ревью 2026-12-05 на свежем клоне (`npm ci`), HEAD `5d0357e`.
+
+- [x] `npm ci && npm run typecheck && npm test` — зелёные; 636 тестов (634 прошли, 2 пропущены:
+      нет записи Оулу; медленная пересборка Рис. 5).
+- [x] `validate:phase1..5`, `verify:deployed`, `npm run build` — зелёные.
+- [x] `reproduce_paper1` совпадает с `evidence/paper1_results_0130722.json` (кроме provenance).
+- [x] `npm run prereg:check` — 0; `npm run hypotheses` даёт таблицу П1–П3 (П3 — «нет данных»).
+- [x] `evidence/daryn/`: BASELINE, pstar_stats, sobol, ranking_robustness, repeatability,
       deficit_budget, perf_bench, ui_port_check, screens, SUMMARY.
-- [ ] `figures/stand/`: 10 рисунков SVG+PNG и INDEX.md; каждый открыт и просмотрен.
-- [ ] Сайт: светлая тема по умолчанию, Fig. 1–4, hover-подсказка, тёмная тема, 390 px, офлайн —
-      проверено скриншотами.
-- [ ] `ui_port_check.md`: все расчётные вызовы эквивалентны.
-- [ ] README: «Пакет доказательств для конкурса» и раздел о дизайне и офлайн-запуске; число
+- [x] `figures/stand/`: 10 рисунков SVG+PNG и INDEX.md; каждый открыт и просмотрен; повторный
+      `npm run figures:stand` даёт побайтно те же файлы.
+- [x] Сайт: светлая тема по умолчанию, Fig. 1–4, hover-подсказка, тёмная тема, 390 px, офлайн —
+      проверено скриншотами (`offline.png` снят до того, как кривые стали непрозрачными).
+- [x] `ui_port_check.md`: все расчётные вызовы эквивалентны.
+- [x] README: «Пакет доказательств для конкурса» и раздел о дизайне и офлайн-запуске; число
       тестов совпадает с фактическим.
-- [ ] `CONTEXT.md`, `PLAN.md`, `ARCHITECTURE.md` актуальны.
-- [ ] `AI_USAGE_LOG.md` дополнен; все коммиты с трейлером `Co-Authored-By`.
-- [ ] Весь diff прочитан; нет секретов, отладочного вывода и мёртвого кода.
+- [x] `CONTEXT.md`, `PLAN.md`, `ARCHITECTURE.md` актуальны.
+- [x] `AI_USAGE_LOG.md` дополнен; все коммиты ИИ с трейлером `Co-Authored-By` (два слитых коммита
+      автора — без него).
+- [x] Diff прочитан критиками в трёх кругах и оркестратором; нет секретов, отладочного вывода и
+      мёртвого кода (в `src/physics`, `src/dose`, `data/pstar|astar|gcr|rad` изменений нет; новых
+      зависимостей нет).
 
 ## Открытые вопросы (к автору)
 
