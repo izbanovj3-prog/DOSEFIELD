@@ -17,4 +17,8 @@ export default defineConfig(({ command, isPreview }) => ({
       },
     },
   },
+  // vitest: drop GIT_DIR & co. inherited from a parent git process (test/setup/isolateGit.ts)
+  test: {
+    setupFiles: ['test/setup/isolateGit.ts'],
+  },
 }));
