@@ -2,8 +2,10 @@
  * The inline <head> script of each page picks the language before the first paint (no flash of the
  * English markup on a Russian page). It duplicates the rule of resolveLang in src/ui/i18n.ts, so it
  * is run here in a sandbox for a grid of addresses and stored values and must agree with
- * resolveLang every time: it sets <html lang> and, for Russian, the `i18n-pending` class that the
- * page's <style> hides (with a 2 s fallback reveal) until applyStatic removes it.
+ * resolveLang every time: for Russian it sets the `i18n-pending` class that the page's <style>
+ * hides (with a fallback reveal of at most 3 s) until applyStatic removes it. It leaves
+ * <html lang="en"> alone: if the module never runs, the page that shows is the English markup.
+ * (applyStatic itself — class removed, lang set — is exercised in pageLang.test.ts.)
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { runInNewContext } from 'node:vm';
@@ -53,7 +55,7 @@ describe.each(PAGES)('%s head script', (page) => {
       for (const stored of STORED) {
         const want = resolveLang(search, stored === 'throws' ? null : stored);
         const got = run(code, search, stored);
-        if (got.lang !== want || got.pending !== (want !== 'en')) diffs.push(`${search} / ${String(stored)}: got ${JSON.stringify(got)}, want ${want}`);
+        if (got.lang !== 'en' || got.pending !== (want !== 'en')) diffs.push(`${search} / ${String(stored)}: got ${JSON.stringify(got)}, want ${want}`);
       }
     }
     expect(diffs).toEqual([]);
@@ -63,12 +65,22 @@ describe.each(PAGES)('%s head script', (page) => {
     const head = /<head>([\s\S]*?)<\/head>/.exec(html)![1]!;
     const style = /<style>([\s\S]*?)<\/style>/.exec(head)?.[1] ?? '';
     expect(style).toMatch(/html\.i18n-pending\s+body\s*\{[^}]*visibility:\s*hidden/);
-    expect(style).toMatch(/animation:\s*i18n-reveal\s+0s\s+\d+(?:\.\d+)?s\s+forwards/);
+    const delay = /animation:\s*i18n-reveal\s+0s\s+(\d+(?:\.\d+)?)s\s+forwards/.exec(style);
+    expect(delay, 'fallback reveal animation').not.toBeNull();
+    expect(Number(delay![1]), 'fallback reveal delay, s (a blank page longer than this is not acceptable)').toBeGreaterThan(0);
+    expect(Number(delay![1])).toBeLessThanOrEqual(3);
     expect(style).toMatch(/@keyframes\s+i18n-reveal\s*\{\s*to\s*\{\s*visibility:\s*visible/);
     expect(head.indexOf('<style>'), 'the hiding rule must come before the stylesheets').toBeLessThan(head.indexOf('rel="stylesheet"'));
   });
+
+  it('the markup itself is <html lang="en"> (the fallback the head script never changes)', () => {
+    expect(html).toMatch(/^<!doctype html>\s*<html lang="en">/i);
+  });
 });
 
-it('src/ui/i18n.ts applyStatic removes the pending class', () => {
-  expect(rd('src/ui/i18n.ts')).toMatch(/classList\.remove\(\s*['"]i18n-pending['"]\s*\)/);
+it('the head script and its style are the same in all three pages', () => {
+  const block = (p: string): string => /<head>[\s\S]*?(<script>[\s\S]*?<\/style>)/.exec(rd(p))?.[1] ?? '';
+  expect(block('index.html').length).toBeGreaterThan(100);
+  expect(block('methods.html')).toBe(block('index.html'));
+  expect(block('evidence.html')).toBe(block('index.html'));
 });

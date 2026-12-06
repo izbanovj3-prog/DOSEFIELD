@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- language before the first paint (ARCHITECTURE.md §10): the rule of resolveLang in src/ui/i18n.ts
          (test/i18n/headScript.test.ts keeps them equal). A Russian page stays hidden until applyStatic has
-         translated the English markup; if the module never runs, the English page shows after 2 s. -->
+         translated the English markup and set <html lang>; if the module never runs, the English page
+         shows after 2 s, still with lang="en" (so a screen reader reads it in English). -->
     <script>
       (function () {
         var d = document.documentElement, q = null, s = null;
         try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
         try { s = localStorage.getItem('dosefield.lang.v1'); } catch (e) {}
         var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : 'ru';
-        d.lang = l;
         if (l !== 'en') d.classList.add('i18n-pending');
       })();
     </script>
