@@ -183,6 +183,7 @@ h3 {
   color: var(--dim);
   flex: 1 1 260px;
   min-width: 0;
+  text-wrap: balance; /* two even lines when it wraps, not a lone "equivalent" */
 }
 .version {
   font-family: var(--mono);

@@ -543,6 +543,17 @@ const CURVE_LABEL: Record<MaterialKey, string> = {
 /** Axis titles of every chart: heavier and larger than the tick labels, readable from 1–2 m. */
 const AXIS_LABEL_FONT = '600 13px "IBM Plex Sans", system-ui, sans-serif';
 
+/**
+ * fillText that narrows the text only when it is wider than maxW (phones; the Russian labels are
+ * longer). When it fits, this is the plain call — wide screens draw exactly what they drew before.
+ */
+function fillFit(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number): void {
+  if (ctx.measureText(text).width > maxW) ctx.fillText(text, x, y, Math.max(1, maxW));
+  else ctx.fillText(text, x, y);
+}
+/** Room for a label centred at cx on a canvas cssW wide. */
+const centredRoom = (cx: number, cssW: number): number => 2 * Math.min(cx, cssW - cx) - 4;
+
 function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number, caption: string): void {
   ctx.strokeStyle = PAL.grid;
   ctx.lineWidth = 1;
@@ -700,9 +711,9 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText(t('chart.dose.x'), pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, t('chart.dose.x'), pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText(t('chart.dose.y'), 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.dose.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   // Phase A: shaded ±input-uncertainty band around the ACTIVE material's curve
   // (H·(1±bandRel); input propagation only — the un-modeled-secondaries gap is separate).
@@ -912,9 +923,9 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText(t('chart.timeline.x'), pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, t('chart.timeline.x'), pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText(t('chart.timeline.y'), 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.timeline.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   const refLine = (sv: number, color: string, label: string): void => {
     if (sv > yMax) return;
@@ -922,7 +933,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
     ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(label, pad.l + 6, y - 5);
+    ctx.fillStyle = color; ctx.textAlign = 'left'; fillFit(ctx, label, pad.l + 6, y - 5, cssW - 2 - (pad.l + 6));
   };
   refLine(ANNUAL, PAL.dim, t('chart.timeline.annual'));
   refLine(CAREER, PAL.warn, t('chart.timeline.career'));
@@ -942,7 +953,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.setLineDash([]);
       ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
       const reached = tf('chart.timeline.reached', { day: Math.round(crossDay) });
-      ctx.fillText(reached, clampCenter(x, ctx.measureText(reached).width, cssW), pad.t + plotH - 8);
+      ctx.fillText(reached, clampCenter(x, ctx.measureText(reached).width, pad.l + 2, cssW - 2), pad.t + plotH - 8);
     }
     ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
@@ -959,9 +970,9 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
 //   · shielded panel  → RESIDUAL energy E_out at the scoring point behind the stack, 1…1e5
 // The two are different physical variables. Nothing is re-projected from one axis onto the
 // other, and they are never superimposed: side by side, separately labelled, separate scales.
-/** x for a centred label of width w that keeps it inside the canvas (a no-op when it fits). */
-function clampCenter(x: number, w: number, cssW: number): number {
-  return Math.max(2 + w / 2, Math.min(x, cssW - 2 - w / 2));
+/** x for a centred label of width w that keeps it within [lo, hi] (a no-op when it fits). */
+function clampCenter(x: number, w: number, lo: number, hi: number): number {
+  return Math.max(lo + w / 2, Math.min(x, hi - w / 2));
 }
 
 function fmtEnergy(T: number): string {
@@ -1060,9 +1071,9 @@ function renderSpectrumChart(
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText(axis.xLabel, pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, axis.xLabel, pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText(t('chart.spec.y'), 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.spec.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   const trace = (ys: number[], color: string, width: number, alpha = 1): void => {
     ctx.strokeStyle = color;
@@ -1095,13 +1106,25 @@ function renderSpectrumChart(
   ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
   ctx.setLineDash([]);
-  // right of the marker, or left of it near the right edge — and left of it whenever the label
-  // would not fit on the right (narrow screens)
+  // right of the marker, or left of it near the right edge (as on wide screens always); on a narrow
+  // screen the other side if the usual one has no room, and if neither has, kept inside the plot
+  // area (never over the y-axis ticks), narrowed if it is wider than the plot
   const peakLabel = tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) });
   const peakW = ctx.measureText(peakLabel).width;
-  const peakLeft = px > pad.l + plotW * 0.7 || px + 6 + peakW > cssW - 2;
-  ctx.fillStyle = PAL.accent; ctx.textAlign = peakLeft ? 'right' : 'left';
-  ctx.fillText(peakLabel, peakLeft ? Math.max(px - 6, 2 + peakW) : px + 6, pad.t + 12);
+  const lo = pad.l + 4;
+  const hi = cssW - 2;
+  const fitsRight = px + 6 + peakW <= hi;
+  const fitsLeft = px - 6 - peakW >= lo;
+  const usualLeft = px > pad.l + plotW * 0.7;
+  const left = usualLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
+  ctx.fillStyle = PAL.accent;
+  if (left ? fitsLeft : fitsRight) {
+    ctx.textAlign = left ? 'right' : 'left';
+    ctx.fillText(peakLabel, left ? px - 6 : px + 6, pad.t + 12);
+  } else {
+    ctx.textAlign = 'right';
+    fillFit(ctx, peakLabel, hi, pad.t + 12, hi - lo);
+  }
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
 }
