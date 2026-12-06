@@ -1,10 +1,10 @@
 /**
  * Every translation key the site uses exists in both dictionaries, and every page has the language
  * button next to the theme button — ARCHITECTURE.md §10. Static checks, nothing is built:
- *   - `data-i18n="key"` and `data-i18n-attr="attr:key;attr2:key2"` in index.html, methods.html,
- *     evidence.html (each page must use at least one);
- *   - literal keys of `t('key')` / `t("key")` calls in src/ui/**\/*.ts (comments stripped; keys
- *     built at run time cannot be checked statically and are not looked for);
+ *   - `data-i18n="key"`, `data-i18n-html="key"` and `data-i18n-attr="attr:key;attr2:key2"` in
+ *     index.html, methods.html, evidence.html (each page must use at least one);
+ *   - literal keys of `t('key')` / `tf('key', …)` calls in src/ui/**\/*.ts (comments stripped;
+ *     keys built at run time cannot be checked statically and are not looked for);
  *   - exactly one `.lang-toggle` and one `.theme-toggle` per page, both inside the masthead.
  */
 import { describe, it, expect } from 'vitest';
@@ -16,7 +16,7 @@ const PAGES = ['index.html', 'methods.html', 'evidence.html'] as const;
 function htmlKeys(html: string): { keys: string[]; malformed: string[] } {
   const keys: string[] = [];
   const malformed: string[] = [];
-  for (const m of html.matchAll(/\sdata-i18n\s*=\s*(["'])(.*?)\1/g)) keys.push(m[2]!.trim());
+  for (const m of html.matchAll(/\sdata-i18n(?:-html)?\s*=\s*(["'])(.*?)\1/g)) keys.push(m[2]!.trim());
   for (const m of html.matchAll(/\sdata-i18n-attr\s*=\s*(["'])(.*?)\1/g)) {
     for (const item of m[2]!.split(';').map((s) => s.trim()).filter(Boolean)) {
       const mm = /^([A-Za-z][\w:-]*?)\s*:\s*(\S+)$/.exec(item);
@@ -27,9 +27,9 @@ function htmlKeys(html: string): { keys: string[]; malformed: string[] } {
   return { keys, malformed };
 }
 
-/** Literal keys of t('…') / t("…") calls (not `.t(` members of other objects named differently). */
+/** Literal keys of t('…') / tf('…', …) calls (not `.t(` members of other objects). */
 function tCallKeys(src: string): string[] {
-  return [...stripComments(src).matchAll(/(?<![\w$.])t\(\s*(['"])((?:(?!\1)[^\\\n])+)\1\s*[,)]/g)].map((m) => m[2]!);
+  return [...stripComments(src).matchAll(/(?<![\w$.])tf?\(\s*(['"])((?:(?!\1)[^\\\n])+)\1\s*[,)]/g)].map((m) => m[2]!);
 }
 
 /** Class tokens of every element in an HTML fragment. */
@@ -43,13 +43,13 @@ const masthead = (html: string): string => {
 
 describe('extractors (sanity on snippets)', () => {
   it('htmlKeys reads data-i18n and data-i18n-attr, flags malformed attr items', () => {
-    const r = htmlKeys('<p data-i18n="a.b">x</p><button data-i18n-attr="aria-label:c; title:d;bogus">y</button>');
-    expect(r.keys).toEqual(['a.b', 'c', 'd']);
+    const r = htmlKeys('<p data-i18n="a.b">x</p><p data-i18n-html="h.k">x</p><button data-i18n-attr="aria-label:c; title:d;bogus">y</button>');
+    expect(r.keys).toEqual(['a.b', 'h.k', 'c', 'd']);
     expect(r.malformed).toEqual(['bogus']);
   });
   it('tCallKeys finds literal keys and skips comments, other functions and dynamic keys', () => {
-    const src = "// t('commented')\nconst a = t('k1'); el.textContent = t(\"k2\", lang); set('no'); x.t('member'); t(`dyn${i}`);";
-    expect(tCallKeys(src)).toEqual(['k1', 'k2']);
+    const src = "// t('commented')\nconst a = t('k1'); el.textContent = t(\"k2\", lang); set('no'); x.t('member'); t(`dyn${i}`); tf('k3', { n: 1 }); stf('no2');";
+    expect(tCallKeys(src)).toEqual(['k1', 'k2', 'k3']);
   });
   it('masthead() isolates the header', () => {
     expect(classLists(masthead('<header class="masthead"><b class="lang-toggle x"></b></header><i class="y"></i>'))).toEqual([['lang-toggle', 'x']]);
