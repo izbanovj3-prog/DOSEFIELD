@@ -29,7 +29,10 @@ measured on its way to Mars (MSL/RAD).
   so absorbed dose is 0.264 vs 0.458 mGy/day (0.58× of the measured value).
 - Five live self-checks, a cumulative-dose chart against the NASA 600 mSv career limit, PNG export,
   a plain-text report (**Export report**) and shareable links (**Copy link**).
-- 636 tests (unit, contract and evidence-integrity) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
+- Russian and English on every page (**EN** / **RU** button; Russian by default, numbers
+  formatted the same in both). The Methods page has a full Russian translation, kept in step with
+  `METHODS.md` by tests — see «Язык сайта» below.
+- 754 tests (unit, contract, evidence-integrity and translation) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
 
 ## Run locally
 
@@ -44,7 +47,7 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test                  # 636 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
+npm test                  # 754 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
 npm run typecheck
 npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
 npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
@@ -210,7 +213,7 @@ measurement, with no constant fitted to the validation data.**
 ### ▶ Live dosimeter — **https://izbanovj3-prog.github.io/DOSEFIELD/**
 
 [![CI](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml/badge.svg)](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml)
-&nbsp; CI runs typecheck · 636 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
+&nbsp; CI runs typecheck · 754 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
 > **A Mars round-trip exceeds NASA's 600 mSv career radiation limit.** From the dose rate NASA's
@@ -593,7 +596,7 @@ predates the comparison it is used in; the NIST PSTAR reference tables for the f
 materials were entered by hand from NIST's own output, and the two high-Z reference tables used
 only to document why lead and titanium are rejected were read back from the same NIST form
 (PSTAR publishes no bulk download either way); and the code behind every number reported on the
-site, in the report and in this README runs on each push in the CI suite — typecheck, 636
+site, in the report and in this README runs on each push in the CI suite — typecheck, 754
 tests, a production build, the five physics-validation scripts, and a cross-check of the app's
 code path against a frozen snapshot of the published values (the prose itself is not parsed, so
 a number typed into text is checked by re-running `scripts/reproduce_paper1.ts`).
