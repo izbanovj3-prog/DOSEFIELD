@@ -3,6 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- language before the first paint (ARCHITECTURE.md §10): the rule of resolveLang in src/ui/i18n.ts
+         (test/i18n/headScript.test.ts keeps them equal). A Russian page stays hidden until applyStatic has
+         translated the English markup; if the module never runs, the English page shows after 2 s. -->
+    <script>
+      (function () {
+        var d = document.documentElement, q = null, s = null;
+        try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+        try { s = localStorage.getItem('dosefield.lang.v1'); } catch (e) {}
+        var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : 'ru';
+        d.lang = l;
+        if (l !== 'en') d.classList.add('i18n-pending');
+      })();
+    </script>
+    <style>html.i18n-pending body{visibility:hidden;animation:i18n-reveal 0s 2s forwards}@keyframes i18n-reveal{to{visibility:visible}}</style>
     <title data-i18n="index.title">DOSEFIELD · Deep-Space Dosimeter</title>
     <meta
       name="description"

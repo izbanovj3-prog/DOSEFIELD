@@ -60,16 +60,25 @@ function store(lang: Lang): void {
   }
 }
 
+/**
+ * Resolved once per page load: a choice made later in another tab (localStorage is shared) must not
+ * switch this page half-way — dynamic text, the address and Copy link would then disagree with the
+ * static text already on screen. The other tab's choice applies at this page's next load.
+ */
+let pageLang: Lang | undefined;
+
 /** The page's language. In Node (no window) — and in a worker — the default, Russian. */
 export function currentLang(): Lang {
   if (typeof window === 'undefined') return DEFAULT_LANG;
+  if (pageLang) return pageLang;
   let search = '';
   try {
     search = window.location?.search ?? '';
   } catch {
     search = '';
   }
-  return resolveLang(search, readStored());
+  pageLang = resolveLang(search, readStored());
+  return pageLang;
 }
 
 /** Dictionary string; an unknown key is a programming error and throws. */
@@ -128,16 +137,20 @@ export function applyStatic(root?: ParentNode): void {
   // dictionary-authored markup only (inline <code>, <em>, links) — no data string ever reaches it
   for (const el of all('[data-i18n-html]')) el.innerHTML = t(el.getAttribute('data-i18n-html')!, lang);
   for (const el of all('[data-i18n-attr]')) applyAttrSpec(el, el.getAttribute('data-i18n-attr')!, lang);
+  // the inline <head> script hid the English markup of a Russian page until this pass (no flash)
+  document.documentElement.classList.remove('i18n-pending');
 }
 
 const other = (lang: Lang): Lang => (lang === 'ru' ? 'en' : 'ru');
 
 function labelToggle(btn: HTMLButtonElement, lang: Lang): void {
   const target = other(lang);
-  // the button speaks the language it switches TO: «EN» / "Switch to English" on the Russian page
-  btn.textContent = t('common.lang.code', target);
+  // the button speaks the language it switches TO: «EN» / "Switch to English" on the Russian page;
+  // the accessible name starts with the visible label (WCAG 2.5.3), so "click EN" works by voice
+  const code = t('common.lang.code', target);
+  btn.textContent = code;
   btn.lang = target;
-  btn.setAttribute('aria-label', t('common.lang.switch', target));
+  btn.setAttribute('aria-label', `${code} — ${t('common.lang.switch', target)}`);
   btn.title = t('common.lang.switch', target);
 }
 
