@@ -3,9 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DOSEFIELD · Evidence</title>
+    <!-- language before the first paint (ARCHITECTURE.md §10): the rule of resolveLang in src/ui/i18n.ts
+         (test/i18n/headScript.test.ts keeps them equal). A Russian page stays hidden until applyStatic has
+         translated the English markup and set <html lang>; if the module never runs, the English page
+         shows after 2 s, still with lang="en" (so a screen reader reads it in English). -->
+    <script>
+      (function () {
+        var d = document.documentElement, q = null, s = null;
+        try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+        try { s = localStorage.getItem('dosefield.lang.v1'); } catch (e) {}
+        var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : 'ru';
+        if (l !== 'en') d.classList.add('i18n-pending');
+      })();
+    </script>
+    <style>html.i18n-pending body{visibility:hidden;animation:i18n-reveal 0s 2s forwards}@keyframes i18n-reveal{to{visibility:visible}}</style>
+    <title data-i18n="evidence.title">DOSEFIELD · Evidence</title>
     <meta
       name="description"
+      data-i18n-attr="content:evidence.meta.description"
       content="DOSEFIELD evidence: pre-registered hypotheses with their verdicts, and the ten stand figures with the committed result files behind every number."
     />
     <meta name="theme-color" content="#f4f5f7" />
@@ -21,44 +36,48 @@
     />
   </head>
   <body>
-    <a class="skip-link" href="#doc">Skip to the evidence</a>
+    <a class="skip-link" href="#doc" data-i18n="evidence.skip">Skip to the evidence</a>
     <div id="app">
       <header class="masthead">
         <div class="wordmark">
           <!-- the page's one h1 is «Evidence» in <main>; the wordmark is not a heading here -->
           <p class="wordmark-name">DOSEFIELD <span class="version"></span></p>
-          <p class="subtitle">Evidence — pre-registered hypotheses, verdicts and the stand figures</p>
+          <p class="subtitle" data-i18n="evidence.subtitle">Evidence — pre-registered hypotheses, verdicts and the stand figures</p>
         </div>
         <nav class="site-nav">
-          <a href="./index.html">← Dosimeter</a>
-          <a href="./methods.html">Methods &amp; Limitations</a>
+          <a href="./index.html" data-i18n="common.nav.dosimeter">← Dosimeter</a>
+          <a href="./methods.html" data-i18n="common.nav.methods">Methods &amp; Limitations</a>
           <a href="https://github.com/izbanovj3-prog/DOSEFIELD" target="_blank" rel="noopener">GitHub</a>
         </nav>
-        <button class="theme-toggle tool-btn" type="button">Dark</button>
+        <div class="mast-tools">
+          <button class="lang-toggle tool-btn" type="button" lang="en">EN</button>
+          <button class="theme-toggle tool-btn" type="button">Dark</button>
+        </div>
       </header>
 
       <main class="doc-page evidence-page" id="doc" tabindex="-1">
         <h1>Evidence</h1>
-        <p>
+        <!-- the h1 above is translated by evidence.ts (test/ui/evidencePage.test.ts pins its markup) -->
+        <p data-i18n-html="evidence.intro.html">
           What was predicted before any number was computed, what came out, and the figures of the printed stand. Each
           prediction (П1–П3, and those of analyses 01, 04–07) was committed to <code>prereg/</code> before its analysis
           ran. H0 is different: it is an <em>a posteriori</em> observation, noticed in the already published comparison
           with MSL/RAD, and was not pre-registered. The verdicts below are read from the committed result files at build
           time and shown as they came out, including the falsified ones.
         </p>
-        <p class="doc-note">
+        <p class="doc-note" data-i18n-html="evidence.langNote.html">
           Hypothesis texts and figure captions are in Russian, exactly as on the stand and in
           <code>evidence/daryn/</code>, so nothing is re-translated or re-typed (numbers use a decimal comma). The source
           of every figure is given as a path in the repository; <code>figures/stand/INDEX.md</code> lists the JSON keys
           behind each number.
         </p>
 
-        <h2 id="hypotheses">Hypotheses and verdicts</h2>
-        <div id="hypTable"><p class="val-hint">Loading hypotheses…</p></div>
+        <h2 id="hypotheses" data-i18n="evidence.hyp.h2">Hypotheses and verdicts</h2>
+        <div id="hypTable"><p class="val-hint" data-i18n="evidence.hyp.loading">Loading hypotheses…</p></div>
         <p class="doc-note" id="hypNote"></p>
 
-        <h2 id="figures">Stand figures</h2>
-        <p>
+        <h2 id="figures" data-i18n="evidence.fig.h2">Stand figures</h2>
+        <p data-i18n-html="evidence.fig.intro.html">
           Ten figures, 45 cm wide on the stand (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. Select a
           figure to open it full size.
         </p>
@@ -66,7 +85,7 @@
       </main>
 
       <footer class="colophon">
-        <span class="colophon-text">
+        <span class="colophon-text" data-i18n="common.colophon">
           Compared with NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
           deterministic 1D CSDA · fragmentation approximated (not a substitute for HZETRN).
         </span>

@@ -6,11 +6,15 @@ import './styles.css';
 import { renderProvenance } from './provenance.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
+import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
 import type { CurvePoint, CurveSeries } from './dose.worker.js';
 import type { SelfCheck } from './selfChecks.js';
 import type { SpectrumData } from './spectrum.js';
 import { T_INCIDENT_LO, T_INCIDENT_HI, E_RESIDUAL_LO, E_RESIDUAL_HI } from './spectrum.js';
 import type { ValidationSummary } from '../validation/validationSummary.js';
+
+// First, before any state or drawing: the static markup in the page's language (no EN→RU flash).
+applyStatic();
 
 const NASA_CAREER_LIMIT_MSV = 600; // NASA-STD-3001 career effective-dose limit
 
@@ -177,7 +181,7 @@ function requestCurves(): void {
     render();
     return;
   }
-  setStatus('busy', 'COMPUTING');
+  setStatus('busy', t('index.status.computing'));
   worker.postMessage({ type: 'curves', W: state.W, mode: state.mode });
 }
 
@@ -189,7 +193,7 @@ function scheduleCurves(): void {
     render();
     return;
   }
-  setStatus('busy', 'COMPUTING');
+  setStatus('busy', t('index.status.computing'));
   clearTimeout(curveTimer);
   curveTimer = window.setTimeout(() => worker.postMessage({ type: 'curves', W: state.W, mode: state.mode }), 140);
 }
@@ -234,12 +238,12 @@ worker.onmessage = (e: MessageEvent) => {
     }
     if (msg.W === state.W && msg.mode === state.mode) {
       curves = msg.series;
-      setStatus('ready', 'READY');
+      setStatus('ready', t('index.status.ready'));
       render();
     }
   } else if (msg.type === 'multiLayer') {
     ml = { H: msg.H, D: msg.D, Q: msg.Q };
-    setStatus('ready', 'READY');
+    setStatus('ready', t('index.status.ready'));
     render();
   } else if (msg.type === 'organs') {
     if (msg.key !== shieldConfigKey()) return;
@@ -298,7 +302,7 @@ function refreshReadout(): void {
   markCustom();
   $('totalArealVal').textContent = (state.thickness + (state.singleLayer ? 0 : state.layer2.thickness)).toFixed(1);
   if (!state.singleLayer) {
-    setStatus('busy', 'COMPUTING');
+    setStatus('busy', t('index.status.computing'));
     clearTimeout(mlTimer);
     mlTimer = window.setTimeout(
       () => worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode }),
@@ -322,7 +326,8 @@ function refreshReadout(): void {
  * ray; the model applies the same areal density to every direction (uniform spherical shell).
  */
 const MAT_SYMBOL: Record<MaterialKey, string> = {
-  aluminum: 'Al', polyethylene: 'PE', water: 'H₂O', hydrogen: 'H₂', methane: 'CH₄',
+  // chemical symbols in both languages; polyethylene's abbreviation is a word (PE / ПЭ)
+  aluminum: 'Al', polyethylene: t('mat.sym.polyethylene'), water: 'H₂O', hydrogen: 'H₂', methane: 'CH₄',
 };
 const GEOM = { x0: 54, xMax: 200, xTarget: 236, yMid: 34, hSlab: 40, wMin: 14, wSpan: 118, tFull: 50 };
 
@@ -344,7 +349,7 @@ function renderGeometry(): void {
     parts.push(`<path class="g-beam" d="M4 ${y} H44" fill="none" />`);
     parts.push(`<path class="g-beam" d="M40 ${y - 3} L45 ${y} L40 ${y + 3}" fill="none" />`);
   }
-  parts.push('<text class="g-label" x="4" y="72">GCR</text>');
+  parts.push(`<text class="g-label" x="4" y="72">${esc(t('index.geom.gcr'))}</text>`);
 
   // the slab stack, outermost layer first, widths in proportion to areal density
   let x = GEOM.x0;
@@ -361,12 +366,12 @@ function renderGeometry(): void {
     x += w;
   }
   const label = stack.map((l) => `${MAT_SYMBOL[l.mat]} ${l.t.toFixed(1)}`).join(' + ');
-  parts.push(`<text class="g-label" x="${GEOM.x0}" y="72">${esc(label)} g/cm²</text>`);
+  parts.push(`<text class="g-label" x="${GEOM.x0}" y="72">${esc(label)} ${esc(t('unit.gcm2'))}</text>`);
 
   // what emerges crosses to the scoring point
   parts.push(`<path class="g-gap" d="M${Math.max(x, GEOM.x0) + 4} ${GEOM.yMid} H${GEOM.xTarget - 9}" fill="none" />`);
   parts.push(`<circle class="g-target" cx="${GEOM.xTarget}" cy="${GEOM.yMid}" r="5" />`);
-  parts.push(`<text class="g-label" x="${GEOM.xTarget}" y="72" text-anchor="middle">TARGET</text>`);
+  parts.push(`<text class="g-label" x="${GEOM.xTarget}" y="72" text-anchor="middle">${esc(t('index.geom.target'))}</text>`);
 
   svg.innerHTML = parts.join('');
 }
@@ -383,7 +388,7 @@ function render(): void {
   // run's PSTAR deviation). Explicitly NOT model-form error — the absorbed-dose gap vs RAD is separate.
   $('uncLine').textContent =
     bandRel > 0
-      ? `± ${(cur.H * bandRel).toFixed(2)} mSv/day input uncertainty (±${(bandRel * 100).toFixed(1)}% — GCR flux ⊕ stopping power; excludes un-modeled secondaries)`
+      ? tu(`± ${(cur.H * bandRel).toFixed(2)} mSv/day input uncertainty (±${(bandRel * 100).toFixed(1)}% — GCR flux ⊕ stopping power; excludes un-modeled secondaries)`)
       : '';
 
   const totalSv = (cur.H * state.duration) / 1000;
@@ -401,21 +406,14 @@ function render(): void {
   fill.style.background = pct > 100 ? 'var(--warn)' : 'var(--accent)';
   const note = $('careerNote');
   if (pct > 100) {
-    note.textContent = `Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`;
+    note.textContent = tu(`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`);
     note.style.color = 'var(--warn)';
   } else {
-    note.textContent = `${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`;
+    note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`);
     note.style.color = 'var(--dim)';
   }
-  const baseFoot =
-    state.mode === 'fragmentation'
-      ? 'Free space, with simplified nuclear fragmentation (Bradt–Peters; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.'
-      : 'Free space, primaries only (no nuclear fragmentation). GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.';
-  $('footnote').textContent =
-    baseFoot +
-    (state.singleLayer
-      ? ''
-      : ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).');
+  const baseFoot = state.mode === 'fragmentation' ? t('index.foot.fragmentation') : t('index.foot.primaries');
+  $('footnote').textContent = baseFoot + (state.singleLayer ? '' : t('index.foot.twoLayer'));
   renderOrgans();
   renderSensitivity();
   drawChart();
@@ -441,9 +439,9 @@ function sensitivityRows(): SensRow[] | null {
     if (t2 > state.thickness + 1e-9) {
       const H2 = interp(curves[state.material]!, t2).H;
       rows.push({
-        label: `Areal density +20% (${state.thickness.toFixed(1)} → ${t2.toFixed(1)} g/cm²)`,
+        label: tu(`Areal density +20% (${state.thickness.toFixed(1)} → ${t2.toFixed(1)} g/cm²)`),
         pct: ((H2 * state.duration) / cur - 1) * 100,
-        note: 'same curve the chart plots',
+        note: t('index.sens.noteCurve'),
       });
     }
     // switch to the best-ranked material at the same areal density
@@ -451,20 +449,20 @@ function sensitivityRows(): SensRow[] | null {
     if (state.material !== bestKey) {
       const Hb = interp(curves[bestKey]!, state.thickness).H;
       rows.push({
-        label: `Material → hydrogen @ ${state.thickness.toFixed(1)} g/cm²`,
+        label: tu(`Material → hydrogen @ ${state.thickness.toFixed(1)} g/cm²`),
         pct: ((Hb * state.duration) / cur - 1) * 100,
-        note: 'validated H-content ranking',
+        note: t('index.sens.noteRanking'),
       });
     }
   } else {
     rows.push({
-      label: 'Layer sensitivities: switch to single-layer view',
+      label: t('index.sens.twoLayer'),
       pct: NaN,
-      note: 'two-layer doses come from the worker, not the plotted curves — no stale numbers shown',
+      note: t('index.sens.twoLayerNote'),
     });
   }
 
-  rows.push({ label: 'Mission duration +20%', pct: 20, note: 'exactly linear by construction' });
+  rows.push({ label: t('index.sens.duration'), pct: 20, note: t('index.sens.durationNote') });
   return rows;
 }
 
@@ -485,11 +483,11 @@ function renderSensitivity(): void {
       }
       const w = (Math.abs(r.pct) / maxAbs) * 100;
       const band = r.pct > 0 ? 'exceed' : 'nominal'; // red = raises dose, green = lowers it
-      return `<div class="organ-row">
+      return tu(`<div class="organ-row">
         <div class="organ-head"><span class="o-name">${r.label}</span><span class="o-nums">${fmt(r.pct)} mission total</span></div>
         <div class="organ-bar"><div class="organ-fill" data-band="${band}" style="width:${w.toFixed(1)}%"></div></div>
         <div class="organ-limit">${r.note}</div>
-      </div>`;
+      </div>`);
     })
     .join('');
 }
@@ -500,16 +498,16 @@ function renderSensitivity(): void {
 // the NASA-STD-3001 30-day limits (250 / 1000 / 1500 mGy-Eq for BFO / lens / skin) — absorbed
 // mGy is shown as a proxy for gray-equivalent because RBE is not modeled (labeled below).
 const ORGANS_UI = [
-  { key: 'bfo', name: 'Blood-forming organs', depth: '5', limit30d: 250 },
-  { key: 'eye', name: 'Eye lens', depth: '0.3', limit30d: 1000 },
-  { key: 'skin', name: 'Skin', depth: '0.007', limit30d: 1500 },
+  { key: 'bfo', name: t('index.organ.bfo'), depth: '5', limit30d: 250 },
+  { key: 'eye', name: t('index.organ.eye'), depth: '0.3', limit30d: 1000 },
+  { key: 'skin', name: t('index.organ.skin'), depth: '0.007', limit30d: 1500 },
 ] as const;
 
 function renderOrgans(): void {
   const el = $('organRows');
   if (!el) return;
   if (!organs) {
-    el.innerHTML = '<p class="val-hint">Computing organ depth-doses…</p>';
+    el.innerHTML = `<p class="val-hint">${t('index.organs.pending')}</p>`;
     return;
   }
   const f = (x: number, n = 2): string => x.toFixed(n);
@@ -520,14 +518,14 @@ function renderOrgans(): void {
     const d30 = d.D * Math.min(30, state.duration); // worst 30 days (constant rate; capped by mission length)
     const pct = (d30 / o.limit30d) * 100;
     const band = pct > 100 ? 'exceed' : pct >= 50 ? 'caution' : 'nominal';
-    return `<div class="organ-row">
+    return tu(`<div class="organ-row">
       <div class="organ-head">
         <span class="o-name">${o.name} · ${o.depth} g/cm² depth</span>
         <span class="o-nums">${f(d.H)} mSv/d · mission ${totalMsv.toFixed(0)} mSv</span>
       </div>
       <div class="organ-bar"><div class="organ-fill" data-band="${band}" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div>
       <div class="organ-limit">worst 30 d: ${f(d30, 1)} mGy vs ${o.limit30d} mGy-Eq NASA 30-day limit · ${pct.toFixed(1)}%</div>
-    </div>`;
+    </div>`);
   }).join('');
 }
 
@@ -540,10 +538,21 @@ const EXPORT_DPR = 2.5;
 const EXPORT_CAPTION_H = 44;
 /** Display names for the direct curve labels and the hover read-out of Fig. 1. */
 const CURVE_LABEL: Record<MaterialKey, string> = {
-  aluminum: 'Aluminium', polyethylene: 'Polyethylene', water: 'Water', hydrogen: 'Hydrogen', methane: 'Methane',
+  aluminum: t('mat.aluminum'), polyethylene: t('mat.polyethylene'), water: t('mat.water'), hydrogen: t('mat.hydrogen'), methane: t('mat.methane'),
 };
 /** Axis titles of every chart: heavier and larger than the tick labels, readable from 1–2 m. */
 const AXIS_LABEL_FONT = '600 13px "IBM Plex Sans", system-ui, sans-serif';
+
+/**
+ * fillText that narrows the text only when it is wider than maxW (phones; the Russian labels are
+ * longer). When it fits, this is the plain call — wide screens draw exactly what they drew before.
+ */
+function fillFit(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number): void {
+  if (ctx.measureText(text).width > maxW) ctx.fillText(text, x, y, Math.max(1, maxW));
+  else ctx.fillText(text, x, y);
+}
+/** Room for a label centred at cx on a canvas cssW wide. */
+const centredRoom = (cx: number, cssW: number): number => 2 * Math.min(cx, cssW - cx) - 4;
 
 function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number, caption: string): void {
   ctx.strokeStyle = PAL.grid;
@@ -554,16 +563,23 @@ function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number,
   ctx.fillStyle = PAL.body;
   ctx.fillText(caption, 12, plotH + 22);
   ctx.fillStyle = PAL.dim;
-  ctx.fillText(`DOSEFIELD — izbanovj3-prog.github.io/DOSEFIELD · generated ${new Date().toISOString().slice(0, 10)}`, 12, plotH + 37);
+  ctx.fillText(tf('chart.caption.footer', { date: new Date().toISOString().slice(0, 10) }), 12, plotH + 37);
 }
 
 /** Current configuration line baked into exported charts (stands alone on a printed poster). */
 function configCaption(chartTitle: string): string {
   const mats = state.singleLayer
-    ? `${MAT_LABEL[state.material]} ${state.thickness.toFixed(1)} g/cm²`
-    : `${MAT_LABEL[state.material]} ${state.thickness.toFixed(1)} + ${MAT_LABEL[state.layer2.material]} ${state.layer2.thickness.toFixed(1)} g/cm²`;
-  const mode = state.mode === 'fragmentation' ? 'primaries + simplified fragmentation' : 'primaries only';
-  return `${chartTitle} — ${PRESET_LABEL[state.preset] ?? state.preset} preset · ${mats} · W = ${state.W} (Matthiä 2013) · ${mode} · ${state.duration} d`;
+    ? tu(`${MAT_LABEL[state.material]} ${state.thickness.toFixed(1)} g/cm²`)
+    : tu(`${MAT_LABEL[state.material]} ${state.thickness.toFixed(1)} + ${MAT_LABEL[state.layer2.material]} ${state.layer2.thickness.toFixed(1)} g/cm²`);
+  const mode = state.mode === 'fragmentation' ? t('chart.caption.modeFrag') : t('chart.caption.modePrim');
+  return tf('chart.caption.config', {
+    title: chartTitle,
+    preset: PRESET_LABEL[state.preset] ?? state.preset,
+    mats,
+    W: state.W,
+    mode,
+    days: state.duration,
+  });
 }
 
 /** Print-only sensitivity chart (the on-screen panel is HTML; posters need a canvas). */
@@ -586,7 +602,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
     ctx.fillText(r.label, 16, y + 14);
     ctx.textAlign = 'right';
     ctx.fillStyle = PAL.dim;
-    ctx.fillText(Number.isFinite(r.pct) ? `${r.pct >= 0 ? '+' : ''}${r.pct.toFixed(1)}% mission total` : '—', cssW - 16, y + 14);
+    ctx.fillText(Number.isFinite(r.pct) ? tu(`${r.pct >= 0 ? '+' : ''}${r.pct.toFixed(1)}% mission total`) : '—', cssW - 16, y + 14);
     if (Number.isFinite(r.pct)) {
       const barW = cssW - 32;
       ctx.fillStyle = PAL.well;
@@ -612,13 +628,13 @@ function exportChartPNG(
   const off = document.createElement('canvas');
   if (kind === 'dose') {
     if (!curves) return;
-    renderDoseChart(off, EXPORT_W, EXPORT_DPR, configCaption('Dose-equivalent vs shield areal density'));
+    renderDoseChart(off, EXPORT_W, EXPORT_DPR, configCaption(t('chart.caption.dose')));
   } else if (kind === 'timeline') {
     if (!curves) return;
-    renderTimeline(off, EXPORT_W, EXPORT_DPR, configCaption('Cumulative dose over mission'));
+    renderTimeline(off, EXPORT_W, EXPORT_DPR, configCaption(t('chart.caption.timeline')));
   } else if (kind === 'spectrum') {
     if (!spectrum) return;
-    renderSpectrumChart(off, EXPORT_W, EXPORT_DPR, `Dose-rate contribution per decade of INCIDENT ion energy (GCR before shielding) — W = ${state.W} (Matthiä 2013)`);
+    renderSpectrumChart(off, EXPORT_W, EXPORT_DPR, tf('chart.caption.spectrum', { W: state.W }));
   } else if (kind === 'spectrumShielded') {
     // the caption is built from live state, so the curve must belong to that same state
     if (!shieldedSpec || shieldedSpecKey !== shieldConfigKey()) return;
@@ -626,14 +642,14 @@ function exportChartPNG(
       off,
       EXPORT_W,
       EXPORT_DPR,
-      configCaption('Dose-rate contribution per decade of RESIDUAL ion energy behind the shield'),
+      configCaption(t('chart.caption.shielded')),
       shieldedSpec,
       AXIS_RESIDUAL,
     );
   } else {
     const rows = sensitivityRows();
     if (!rows) return;
-    renderSensitivityCanvas(off, EXPORT_W, EXPORT_DPR, rows, configCaption('Sensitivity — mission-total response'));
+    renderSensitivityCanvas(off, EXPORT_W, EXPORT_DPR, rows, configCaption(t('chart.caption.sens')));
   }
   off.toBlob((blob) => {
     if (!blob) return;
@@ -645,7 +661,7 @@ function exportChartPNG(
     a.remove();
     URL.revokeObjectURL(a.href);
     const prev = btn.textContent;
-    btn.textContent = 'Saved ✓';
+    btn.textContent = t('index.export.saved');
     setTimeout(() => { btn.textContent = prev; }, 1300);
   }, 'image/png');
 }
@@ -695,9 +711,9 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText('shield areal density  (g/cm²)', pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, t('chart.dose.x'), pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText('dose-equivalent  (mSv/day)', 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.dose.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   // Phase A: shaded ±input-uncertainty band around the ACTIVE material's curve
   // (H·(1±bandRel); input propagation only — the un-modeled-secondaries gap is separate).
@@ -813,15 +829,15 @@ function initDoseTooltip(): void {
     if (!curves || !doseHoverGeom) return;
     const rect = canvas.getBoundingClientRect();
     const px = ev.clientX - rect.left;
-    const t = ((px - doseHoverGeom.padL) / doseHoverGeom.plotW) * doseHoverGeom.tMax;
-    if (t < -0.5 || t > doseHoverGeom.tMax + 0.5) {
+    const tPtr = ((px - doseHoverGeom.padL) / doseHoverGeom.plotW) * doseHoverGeom.tMax; // g/cm² under the pointer
+    if (tPtr < -0.5 || tPtr > doseHoverGeom.tMax + 0.5) {
       hide();
       return;
     }
     // nearest grid node of the active curve (all five curves share the same grid)
     const pts = curves[state.material]!;
     let node = pts[0]!;
-    for (const p of pts) if (Math.abs(p.t - t) < Math.abs(node.t - t)) node = p;
+    for (const p of pts) if (Math.abs(p.t - tPtr) < Math.abs(node.t - tPtr)) node = p;
     if (doseHoverT !== node.t) {
       doseHoverT = node.t;
       drawChart();
@@ -833,7 +849,7 @@ function initDoseTooltip(): void {
     tip.replaceChildren();
     const head = document.createElement('div');
     head.className = 'tip-head';
-    head.textContent = `${node.t.toFixed(1)} g/cm²`;
+    head.textContent = tu(`${node.t.toFixed(1)} g/cm²`);
     tip.appendChild(head);
     for (const r of rows) {
       const row = document.createElement('div');
@@ -848,7 +864,7 @@ function initDoseTooltip(): void {
     }
     const unit = document.createElement('div');
     unit.className = 'tip-unit';
-    unit.textContent = 'mSv/day, dose equivalent';
+    unit.textContent = t('chart.tip.unit');
     tip.appendChild(unit);
     tip.hidden = false;
 
@@ -907,9 +923,9 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText('mission day', pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, t('chart.timeline.x'), pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText('cumulative dose-equivalent  (Sv)', 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.timeline.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   const refLine = (sv: number, color: string, label: string): void => {
     if (sv > yMax) return;
@@ -917,10 +933,10 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
     ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(label, pad.l + 6, y - 5);
+    ctx.fillStyle = color; ctx.textAlign = 'left'; fillFit(ctx, label, pad.l + 6, y - 5, cssW - 2 - (pad.l + 6));
   };
-  refLine(ANNUAL, PAL.dim, 'Annual Limit (50 mSv) · NCRP occupational');
-  refLine(CAREER, PAL.warn, 'NASA Career Limit (600 mSv)');
+  refLine(ANNUAL, PAL.dim, t('chart.timeline.annual'));
+  refLine(CAREER, PAL.warn, t('chart.timeline.career'));
 
   // cumulative-dose line (straight, constant rate)
   ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.6;
@@ -936,10 +952,11 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(`Limit reached on day ${Math.round(crossDay)}`, x, pad.t + plotH - 8);
+      const reached = tf('chart.timeline.reached', { day: Math.round(crossDay) });
+      ctx.fillText(reached, clampCenter(x, ctx.measureText(reached).width, pad.l + 2, cssW - 2), pad.t + plotH - 8);
     }
     ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText('EXCEEDS NASA CAREER LIMIT', cssW - pad.r, pad.t + 2);
+    ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
   }
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
@@ -953,8 +970,13 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
 //   · shielded panel  → RESIDUAL energy E_out at the scoring point behind the stack, 1…1e5
 // The two are different physical variables. Nothing is re-projected from one axis onto the
 // other, and they are never superimposed: side by side, separately labelled, separate scales.
+/** x for a centred label of width w that keeps it within [lo, hi] (a no-op when it fits). */
+function clampCenter(x: number, w: number, lo: number, hi: number): number {
+  return Math.max(lo + w / 2, Math.min(x, hi - w / 2));
+}
+
 function fmtEnergy(T: number): string {
-  if (T >= 1000) return `${(T / 1000).toFixed(T >= 10000 ? 0 : 1)}k`;
+  if (T >= 1000) return tu(`${(T / 1000).toFixed(T >= 10000 ? 0 : 1)}k`);
   return String(Math.round(T));
 }
 
@@ -964,8 +986,8 @@ interface SpecAxis {
   hi: number; // MeV/n at the right edge
   xLabel: string;
 }
-const AXIS_INCIDENT: SpecAxis = { lo: T_INCIDENT_LO, hi: T_INCIDENT_HI, xLabel: 'incident kinetic energy  (MeV/n, log)' };
-const AXIS_RESIDUAL: SpecAxis = { lo: E_RESIDUAL_LO, hi: E_RESIDUAL_HI, xLabel: 'residual kinetic energy behind shield  (MeV/n, log)' };
+const AXIS_INCIDENT: SpecAxis = { lo: T_INCIDENT_LO, hi: T_INCIDENT_HI, xLabel: t('chart.spec.xIncident') };
+const AXIS_RESIDUAL: SpecAxis = { lo: E_RESIDUAL_LO, hi: E_RESIDUAL_HI, xLabel: t('chart.spec.xResidual') };
 
 function drawSpectrum(): void {
   const canvas = $<HTMLCanvasElement>('spectrum');
@@ -979,8 +1001,8 @@ function drawShieldedSpectrum(): void {
   const note = document.getElementById('shieldedSpecClosure');
   if (note) {
     note.textContent = shieldedSpec
-      ? `∫ over this axis = ${shieldedSpec.integral.toFixed(3)} mSv/day — the shielded dose rate of this configuration`
-      : 'computing…';
+      ? tu(`∫ over this axis = ${shieldedSpec.integral.toFixed(3)} mSv/day — the shielded dose rate of this configuration`)
+      : t('index.computing');
   }
 }
 function renderSpectrumChart(
@@ -1031,18 +1053,27 @@ function renderSpectrumChart(
   }
   // x grid: one line per decade of this panel's energy variable
   for (let ex = xExpLo; ex <= xExpHi; ex++) {
-    const T = Math.pow(10, ex);
-    const x = xOf(T);
+    const x = xOf(Math.pow(10, ex));
     ctx.strokeStyle = PAL.gridFaint;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
-    ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
-    ctx.fillText(fmtEnergy(T), x, cssH - pad.b + 18);
+  }
+  // tick labels, right to left: each kept inside the canvas, and one that would overlap its right
+  // neighbour is left out (narrow screens; the Russian «тыс.» is wider than «k») — a no-op when all fit
+  ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
+  let leftEdge = Infinity;
+  for (let ex = xExpHi; ex >= xExpLo; ex--) {
+    const tick = fmtEnergy(Math.pow(10, ex));
+    const w = ctx.measureText(tick).width;
+    const cx = Math.min(xOf(Math.pow(10, ex)), cssW - 2 - w / 2);
+    if (cx + w / 2 + 4 > leftEdge) continue;
+    ctx.fillText(tick, cx, cssH - pad.b + 18);
+    leftEdge = cx - w / 2;
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
-  ctx.fillText(axis.xLabel, pad.l + plotW / 2, cssH - 4);
+  fillFit(ctx, axis.xLabel, pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
-  ctx.fillText('dose contribution  (mSv/day per decade, log)', 0, 0); ctx.restore();
+  fillFit(ctx, t('chart.spec.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
   const trace = (ys: number[], color: string, width: number, alpha = 1): void => {
     ctx.strokeStyle = color;
@@ -1075,27 +1106,58 @@ function renderSpectrumChart(
   ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = PAL.accent; ctx.textAlign = px > pad.l + plotW * 0.7 ? 'right' : 'left';
-  ctx.fillText(`peak contribution: ${fmtEnergy(data.peakT)} MeV/n`, px + (px > pad.l + plotW * 0.7 ? -6 : 6), pad.t + 12);
+  // right of the marker, or left of it near the right edge (as on wide screens always); on a narrow
+  // screen the other side if the usual one has no room, and if neither has, kept inside the plot
+  // area (never over the y-axis ticks), narrowed if it is wider than the plot
+  const peakLabel = tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) });
+  const peakW = ctx.measureText(peakLabel).width;
+  const lo = pad.l + 4;
+  const hi = cssW - 2;
+  const fitsRight = px + 6 + peakW <= hi;
+  const fitsLeft = px - 6 - peakW >= lo;
+  const usualLeft = px > pad.l + plotW * 0.7;
+  const left = usualLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
+  ctx.fillStyle = PAL.accent;
+  if (left ? fitsLeft : fitsRight) {
+    ctx.textAlign = left ? 'right' : 'left';
+    ctx.fillText(peakLabel, left ? px - 6 : px + 6, pad.t + 12);
+  } else {
+    ctx.textAlign = 'right';
+    fillFit(ctx, peakLabel, hi, pad.t + 12, hi - lo);
+  }
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
 }
 
 // ---- automated self-checks (v2.2) ------------------------------------------------
+// The checks run in the worker (no page language there) and report English names; the page
+// translates them. An unknown name is shown as it came, never dropped.
+const SELF_CHECK_KEY: Record<string, string> = {
+  'Thick shielding reduces dose': 'index.self.thick',
+  'Solar modulation monotonic (↑W → ↓dose)': 'index.self.mono',
+  'Zero thickness = free space': 'index.self.zero',
+  'Material ordering H₂ < PE < Al': 'index.self.order',
+  'Stopping power within PSTAR tolerance': 'index.self.pstar',
+};
+const selfCheckName = (name: string): string => {
+  const key = lookup(SELF_CHECK_KEY, name);
+  return key ? t(key) : name;
+};
+
 function renderSelfChecks(): void {
   if (!selfChecks) return;
   const allPass = selfChecks.every((c) => c.pass);
   const nPass = selfChecks.filter((c) => c.pass).length;
   const lamp = $('selfLamp');
   lamp.dataset.state = allPass ? 'pass' : 'fail';
-  lamp.title = `Automated self-checks: ${nPass}/${selfChecks.length} pass — see Validation Suite`;
-  $('selfSummary').textContent = `${nPass}/${selfChecks.length} pass`;
+  lamp.title = tf('index.self.lamp', { pass: nPass, total: selfChecks.length });
+  $('selfSummary').textContent = tf('index.self.count', { pass: nPass, total: selfChecks.length });
   $('selfSummary').dataset.state = allPass ? 'pass' : 'fail';
   $('selfCheckRows').innerHTML = selfChecks
     .map(
       (c) =>
-        `<div class="val-row ${c.pass ? 'pass' : 'fail'}"><span class="vr-icon">${c.pass ? 'OK' : 'FAIL'}</span>` +
-        `<span>${c.name}</span><span class="vr-detail">${c.detail}</span></div>`,
+        `<div class="val-row ${c.pass ? 'pass' : 'fail'}"><span class="vr-icon">${c.pass ? t('index.self.ok') : t('index.self.fail')}</span>` +
+        `<span>${selfCheckName(c.name)}</span><span class="vr-detail">${tu(c.detail)}</span></div>`,
     )
     .join('');
 }
@@ -1108,20 +1170,22 @@ const NEUTRON_EXTRAP_MGY = 0.006;
 function renderValidation(d: ValidationSummary): void {
   const f = (x: number, n = 2): string => x.toFixed(n);
   const check = (ok: boolean, label: string, detail: string): string =>
-    `<div class="val-row ${ok ? 'pass' : 'fail'}"><span class="vr-icon">${ok ? 'OK' : 'FAIL'}</span>` +
+    `<div class="val-row ${ok ? 'pass' : 'fail'}"><span class="vr-icon">${ok ? t('index.self.ok') : t('index.self.fail')}</span>` +
     `<span>${label}</span><span class="vr-detail">${detail}</span></div>`;
   const r = d.rad;
   const radRow = (q: string, model: string, meas: string, ratio: string): string =>
     `<tr><td class="rt-q">${q}</td><td>${model}</td><td class="rt-meas">${meas}</td><td class="rt-ratio">${ratio}×</td></tr>`;
-  $('validationResults').innerHTML =
+  // the rad-box template below is a frozen number-format template (test/ui/formatCalls.test.ts):
+  // it stays byte for byte, and tu() translates the words around its numbers
+  $('validationResults').innerHTML = tu(
     check(
       d.nist.maxSolidPct <= 5,
-      'Proton stopping power vs NIST PSTAR',
+      t('index.val.pstar'),
       `max err ≥10 MeV ${f(d.nist.maxSolidPct)}% · all energies ${f(d.nist.maxAllPct)}%`,
     ) +
     check(
       d.trend.ok,
-      'Shields rank by hydrogen content: H₂ < CH₄ < PE < water < Al',
+      t('index.val.ranking'),
       `hydrogen beats aluminium by up to ${f(d.trend.maxBestBenefitPct, 1)}%`,
     ) +
     `<div class="rad-box">
@@ -1145,7 +1209,7 @@ function renderValidation(d: ValidationSummary): void {
     <div class="limitations">
       <span class="lim-head">Limitations.</span> 1-D deterministic CSDA · GCR primaries + simplified Bradt–Peters fragmentation ·
       <span class="lim-warn">no transport of secondary charged particles, target fragments or neutrons made in the shield</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
-    </div>`;
+    </div>`);
 }
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
@@ -1158,19 +1222,20 @@ function setHeroSubhead(series: CurveSeries): void {
   const sv = totalMsv / 1000;
   const months = Math.round(days / 30.44);
   const el = $('heroSubhead');
-  el.innerHTML =
+  el.innerHTML = tu(
     totalMsv > NASA_CAREER_LIMIT_MSV
       ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — past NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit, on one round trip.`
-      : `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — ${Math.round((totalMsv / NASA_CAREER_LIMIT_MSV) * 100)}% of NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit.`;
+      : `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — ${Math.round((totalMsv / NASA_CAREER_LIMIT_MSV) * 100)}% of NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit.`,
+  );
 }
 
 // Always-on validation strip + the hero's NIST figure — sourced from the SAME
 // computeValidationSummary() that `npm run report` / generateReport.ts use. No literals typed into the markup.
 function renderStrip(d: ValidationSummary): void {
   $('heroNist').textContent = `${d.nist.maxSolidPct.toFixed(2)}%`;
-  $('vsNist').innerHTML = `<span class="vs-ok">${d.nist.maxSolidPct.toFixed(2)}%</span> max error`;
+  $('vsNist').innerHTML = tu(`<span class="vs-ok">${d.nist.maxSolidPct.toFixed(2)}%</span> max error`);
   const r = d.rad;
-  $('vsRad').innerHTML = `${r.model.H.toFixed(2)} vs ${r.measured.H.toFixed(2)} mSv/day · <span class="vs-ok">${r.ratioH.toFixed(2)}×</span>`;
+  $('vsRad').innerHTML = tu(`${r.model.H.toFixed(2)} vs ${r.measured.H.toFixed(2)} mSv/day · <span class="vs-ok">${r.ratioH.toFixed(2)}×</span>`);
 }
 
 // ---- mission presets (Feature 2) -------------------------------------------
@@ -1294,6 +1359,7 @@ function buildQuery(): string {
   q.set('w', String(state.W));
   q.set('model', state.mode === 'fragmentation' ? 'frag' : 'prim');
   q.set('days', String(state.duration));
+  q.set('lang', currentLang()); // read by i18n.ts, not by applyURLParams: a shared link opens in its language
   return q.toString();
 }
 
@@ -1314,6 +1380,7 @@ const snapDen = (v: number): number => Math.min(40, Math.max(0, Math.round(v * 2
 /** Restore the config from query params on load (missing/invalid params keep their defaults). */
 function applyURLParams(): void {
   const q = new URLSearchParams(location.search);
+  // `lang` is not a calculator parameter (src/ui/i18n.ts reads it): a bare ?lang= keeps the defaults
   const known = ['preset', 'mat1', 'den1', 'mat2', 'den2', 'layers', 'w', 'solar', 'model', 'days'];
   if (!known.some((k) => q.has(k))) return;
   applyingPreset = true;
@@ -1420,7 +1487,7 @@ $<HTMLButtonElement>('copyLink').addEventListener('click', () => {
   const btn = $<HTMLButtonElement>('copyLink');
   const done = (): void => {
     const prev = btn.textContent;
-    btn.textContent = 'Copied ✓';
+    btn.textContent = t('index.copied');
     setTimeout(() => { btn.textContent = prev; }, 1300);
   };
   if (navigator.clipboard?.writeText) {
@@ -1443,10 +1510,10 @@ function fallbackCopy(done: () => void): void {
 // Plain-text report built ONLY from numbers computed this session (readout, organ
 // depth-doses, cached validation summary) — nothing typed in, per the integrity rules.
 const MAT_LABEL: Record<string, string> = {
-  aluminum: 'Aluminium', polyethylene: 'Polyethylene', water: 'Water', hydrogen: 'Hydrogen (liquid density; gas-phase I and δ)', methane: 'Methane',
+  aluminum: t('mat.aluminum'), polyethylene: t('mat.polyethylene'), water: t('mat.water'), hydrogen: t('mat.hydrogen.long'), methane: t('mat.methane'),
 };
 const PRESET_LABEL: Record<string, string> = {
-  'mars-cruise': 'Mars Cruise', 'lunar-gateway': 'Lunar Gateway', 'artemis-transit': 'Artemis Transit', custom: 'Custom',
+  'mars-cruise': t('preset.mars-cruise'), 'lunar-gateway': t('preset.lunar-gateway'), 'artemis-transit': t('preset.artemis-transit'), custom: t('preset.custom'),
 };
 
 function buildReportText(): string {
@@ -1500,7 +1567,8 @@ function buildReportText(): string {
   if (!state.singleLayer) L.push('Note: the two-layer stack is unvalidated beyond the single-layer limit.');
   L.push(rule);
   L.push('DOSEFIELD - https://izbanovj3-prog.github.io/DOSEFIELD/');
-  return L.join('\n') + '\n';
+  // the lines above are frozen number-format templates; tu() translates the words around them
+  return tu(L.join('\n') + '\n');
 }
 
 $<HTMLButtonElement>('exportReport').addEventListener('click', () => {
@@ -1514,19 +1582,19 @@ $<HTMLButtonElement>('exportReport').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
   const btn = $<HTMLButtonElement>('exportReport');
   const prev = btn.textContent;
-  btn.textContent = 'Saved ✓';
+  btn.textContent = t('index.export.saved');
   setTimeout(() => { btn.textContent = prev; }, 1300);
 });
 
 $<HTMLButtonElement>('runValidation').addEventListener('click', () => {
   const btn = $<HTMLButtonElement>('runValidation');
   btn.disabled = true;
-  btn.textContent = 'Running…';
-  $('validationResults').innerHTML = '<p class="val-hint">Running live physics checks…</p>';
+  btn.textContent = t('index.validation.running');
+  $('validationResults').innerHTML = `<p class="val-hint">${t('index.validation.runningHint')}</p>`;
   worker.postMessage({ type: 'validate' });
   setTimeout(() => {
     btn.disabled = false;
-    btn.textContent = 'Run validation';
+    btn.textContent = t('index.validation.run');
   }, 600);
 });
 (['exportDose', 'exportTimeline', 'exportSpectrum', 'exportSpectrumShielded', 'exportSens'] as const).forEach((id) => {
@@ -1567,6 +1635,7 @@ window.addEventListener('themechange', () => {
 renderVersion();
 initDoseTooltip();
 initTheme(); // before the first paint, so the charts are drawn in the remembered theme
+initLangToggle();
 PAL = readPalette();
 for (const k of MATERIAL_KEYS) TRACE[k] = PAL.trace[k];
 for (const k of MATERIAL_KEYS) LINE[k] = PAL.line[k];
@@ -1574,7 +1643,7 @@ renderProvenance(document.getElementById('provenance'));
 applyURLParams(); // restore a shared configuration before the first compute
 (['thickness', 'thickness2', 'duration', 'wSlider'] as const).forEach((id) => syncFill($<HTMLInputElement>(id)));
 renderGeometry(); // independent of the physics run — draw it immediately
-setStatus('busy', 'COMPUTING');
+setStatus('busy', t('index.status.computing'));
 requestCurves();
 if (!state.singleLayer) worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode });
 requestOrgans();

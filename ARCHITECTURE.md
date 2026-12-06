@@ -316,3 +316,48 @@ index.html, methods.html: равны после замены имён файло
   `git fetch --unshallow || true` → `npm run prereg:check`;
   `npx tsx scripts/reproduce_paper1.ts /tmp/p1.json && python3 evidence/audit_2026-11/compare_json.py /tmp/p1.json evidence/paper1_results_0130722.json`;
   `npm run hypotheses -- --quick`.
+
+## 10. Язык сайта RU / EN (этап 2, 2026-12-06)
+
+**Модуль** `src/ui/i18n.ts` (без зависимостей, импортируется всеми тремя страницами):
+
+```ts
+export type Lang = 'ru' | 'en';
+export const LANGS: readonly Lang[];                 // ['ru', 'en']
+export const DEFAULT_LANG: Lang;                     // 'ru'
+export function resolveLang(search: string, stored: string | null): Lang; // чистая: ?lang= → сохранённое → 'ru'; неверные значения пропускаются
+export function currentLang(): Lang;                 // resolveLang(location.search, localStorage 'dosefield.lang.v1'); в Node (нет window) — 'ru'
+export function t(key: string, lang?: Lang): string; // строка словаря; неизвестный ключ → Error
+export function tu(s: string, lang?: Lang): string;  // перевод слов/единиц ВНУТРИ уже отформатированной строки; цифры, знаки и порядок чисел не меняет; в 'en' — тождество
+export function applyStatic(root?: ParentNode): void; // data-i18n / data-i18n-attr → textContent / атрибуты; <html lang>, <title>
+export function initLangToggle(): void;              // кнопка .lang-toggle: сохранить выбор, ?lang= в URL, перезагрузить страницу
+```
+
+- **Словари** `src/ui/i18n/{en,ru}.ts`: `Record<string, string>`, одинаковые наборы ключей, без пустых
+  значений. Английский текст сайта — тот же, что сейчас (EN-режим выглядит как до этапа 2).
+- **Разметка**: статический текст помечается `data-i18n="key"` (заменяется `textContent`),
+  атрибуты — `data-i18n-attr="aria-label:key;title:key2"`. HTML несёт английский текст как запасной.
+  `<html lang>` и `document.title` выставляются по языку.
+- **Кнопка** `.lang-toggle` в шапке каждой страницы рядом с `.theme-toggle`: показывает язык, на
+  который переключит (`EN` в русском режиме, `RU` в английском), `lang` и `aria-label` на том языке.
+  Переключение: запись в localStorage, `?lang=` в адресе, `location.reload()` — состояние калькулятора
+  уже в URL (`syncURL`), поэтому сохраняется. «Copy link» добавляет `lang=` текущего языка.
+- **Числа не меняются**: каждое выражение форматирования чисел и шаблонная строка вокруг него в
+  `main.ts` остаются байт в байт (`test/ui/formatCalls.test.ts`, фикстуры не правятся). Слова и
+  единицы рядом с числом переводятся отдельной строкой словаря или обёрткой `tu(\`…\`)` снаружи
+  шаблона. Расчётные вызовы, воркер и данные не трогаются. Русские единицы: мЗв/сут, мГр/сут,
+  г/см², МэВ, ГэВ/нукл., Зв.
+- `i18n.ts` и словари импортируются в Node без DOM (тесты). Чистая `extractSection(md, heading)` —
+  в `src/ui/mdSection.ts` (без DOM); ею пользуются `methods.ts`, тесты и хеш перевода раздела README.
+- **Methods**: `methods.ts` берёт `METHODS.md` и раздел README (EN) либо `METHODS.ru.md` и
+  `LIMITATIONS.ru.md` (RU). Первая строка каждого перевода —
+  `<!-- translation-of: <файл>[#<раздел>] sha256:<хеш исходного текста> -->` (хеш — sha256 hex
+  UTF-8 текста: для `METHODS.md` — весь файл; для раздела README — результат
+  `extractSection(README.md, 'Limitations, structured')`); тест сверяет хеш с
+  текущим оригиналом (перевод устарел → красный тест), а также числа, формулы (`$…$`, блоки кода),
+  ссылки и якоря `id` (одинаковые множества в оригинале и переводе). Якоря, на которые ссылаются
+  страницы (`#limitations` и т. п.), есть на обоих языках.
+- **Evidence**: рамка страницы переводится; тексты гипотез и подписи рисунков — русские в обоих
+  режимах (как на стенде), в EN-режиме это оговорено.
+- **Зоны**: агент UI — `src/ui/**`, `index.html`, `methods.html`, `evidence.html`; агент Перевод —
+  `METHODS.ru.md`, `LIMITATIONS.ru.md`; агент Тесты — `test/i18n/**`. Остальное не трогают.

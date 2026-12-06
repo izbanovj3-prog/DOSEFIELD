@@ -18,6 +18,8 @@
  * for main.ts to re-read its palette and redraw.
  */
 
+import { t } from './i18n.js';
+
 export type Theme = 'dark' | 'light';
 
 const STORAGE_KEY = 'dosefield.theme.v3';
@@ -53,8 +55,8 @@ export function applyTheme(theme: Theme): void {
   // The label names the action ("Dark" switches to dark), so no aria-pressed: a toggle state on
   // top of a changing label would be announced as "Light, pressed".
   for (const btn of document.querySelectorAll<HTMLButtonElement>('.theme-toggle')) {
-    btn.textContent = theme === 'light' ? 'Dark' : 'Light';
-    btn.title = theme === 'light' ? 'Switch to the dark panel (dim room)' : 'Switch back to the light panel (projector, print, daylight)';
+    btn.textContent = t(theme === 'light' ? 'common.theme.toDark' : 'common.theme.toLight');
+    btn.title = t(theme === 'light' ? 'common.theme.toDarkTitle' : 'common.theme.toLightTitle');
   }
   window.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
 }
