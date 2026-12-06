@@ -41,7 +41,13 @@ initTheme();
 renderProvenance(document.getElementById('provenance'));
 
 // Support deep links like methods.html#limitations arriving before render completed.
+// The hash is an element id, not a selector: `querySelector('#1x')` or a stray `%` would throw.
 if (location.hash) {
-  const target = document.querySelector(location.hash);
-  if (target) target.scrollIntoView();
+  let id = location.hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    /* malformed escape: try the raw id */
+  }
+  document.getElementById(id)?.scrollIntoView();
 }

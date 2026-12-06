@@ -6,7 +6,8 @@ import './styles.css';
 import { renderProvenance } from './provenance.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
-import type { CurvePoint, CurveSeries, SelfCheck } from './dose.worker.js';
+import type { CurvePoint, CurveSeries } from './dose.worker.js';
+import type { SelfCheck } from './selfChecks.js';
 import type { SpectrumData } from './spectrum.js';
 import { T_INCIDENT_LO, T_INCIDENT_HI, E_RESIDUAL_LO, E_RESIDUAL_HI } from './spectrum.js';
 import type { ValidationSummary } from '../validation/validationSummary.js';
@@ -35,18 +36,33 @@ function readPalette() {
   const v = (name: string): string => cs.getPropertyValue(name).trim();
   const trace = {} as Record<MaterialKey, string>;
   for (const k of MATERIAL_KEYS) trace[k] = v(MAT_VAR[k]);
-  const spec: Record<string, string> = {};
-  for (const k of Object.keys(SPEC_VAR)) spec[k] = v(SPEC_VAR[k]!);
+  // curve strokes only: a darker variant of each material colour (--al-line …) so thin lines
+  // keep ≥ 3:1 on the light panel; chips, legends and fills stay on the base tokens
+  const line = {} as Record<MaterialKey, string>;
+  for (const k of MATERIAL_KEYS) line[k] = v(`${MAT_VAR[k]}-line`);
+  // per-ion overlay strokes of the spectrum charts: the same *-line tokens as the Fig. 1 curves
+  const specLine: Record<string, string> = {};
+  for (const k of Object.keys(SPEC_VAR)) specLine[k] = v(`${SPEC_VAR[k]!}-line`);
   return {
     panel: v('--panel'), well: v('--well'), edge: v('--edge'),
     ink: v('--ink'), text: v('--text'), body: v('--body'), dim: v('--dim'),
     accent: v('--accent'), warn: v('--warn'), mark: v('--mark'),
     grid: v('--grid'), gridFaint: v('--grid-faint'), band: v('--band'),
-    trace, spec,
+    trace, line, specLine,
   };
 }
 let PAL = readPalette();
 const TRACE = PAL.trace; // kept as the name the rest of the file (and its types) use
+const LINE = PAL.line; // curve strokes (Fig. 1): the *-line tokens
+/**
+ * Fig. 1 curve strokes. `alpha` applies to every curve, selected or not: below 1 the drawn colour
+ * is the *-line token blended into the panel and falls under 3:1 (WCAG 1.4.11; at 0.72 it was
+ * 2.3–2.7:1 for Al, CH₄, PE and water). test/daryn/palette.test.ts reads these values from this
+ * file and checks the drawn contrast in both themes.
+ */
+const FIG1_CURVE = { selectedWidth: 3, otherWidth: 1.8, alpha: 1 } as const;
+/** Per-ion overlays of the spectrum charts (Fig. 3–4): opaque, on the *-line tokens; checked like FIG1_CURVE. */
+const ION_OVERLAY_ALPHA = 1;
 const SPEC_ION_KEYS = ['H', 'He', 'C', 'O', 'Fe'] as const;
 
 interface Layer {
@@ -199,12 +215,11 @@ function requestShieldedSpectrum(): void {
   );
 }
 
-/** Debounced self-check request — carries the live rate/duration for the arithmetic checks. */
+/** Debounced self-check request (the checks depend only on W; see ./selfChecks.ts). */
 function requestSelfChecks(): void {
   clearTimeout(checkTimer);
   checkTimer = window.setTimeout(() => {
-    const r = readout();
-    worker.postMessage({ type: 'selfcheck', W: state.W, rate: r.H, days: state.duration });
+    worker.postMessage({ type: 'selfcheck', W: state.W });
   }, 200);
 }
 
@@ -523,12 +538,18 @@ function renderOrgans(): void {
 const EXPORT_W = 1280;
 const EXPORT_DPR = 2.5;
 const EXPORT_CAPTION_H = 44;
+/** Display names for the direct curve labels and the hover read-out of Fig. 1. */
+const CURVE_LABEL: Record<MaterialKey, string> = {
+  aluminum: 'Aluminium', polyethylene: 'Polyethylene', water: 'Water', hydrogen: 'Hydrogen', methane: 'Methane',
+};
+/** Axis titles of every chart: heavier and larger than the tick labels, readable from 1–2 m. */
+const AXIS_LABEL_FONT = '600 13px "IBM Plex Sans", system-ui, sans-serif';
 
 function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number, caption: string): void {
   ctx.strokeStyle = PAL.grid;
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(12, plotH + 6); ctx.lineTo(cssW - 12, plotH + 6); ctx.stroke();
-  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = PAL.body;
   ctx.fillText(caption, 12, plotH + 22);
@@ -559,7 +580,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
   const maxAbs = Math.max(20, ...rows.filter((r) => Number.isFinite(r.pct)).map((r) => Math.abs(r.pct)));
   rows.forEach((r, i) => {
     const y = padT + i * rowH;
-    ctx.font = '13px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.font = '14px "IBM Plex Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.text;
     ctx.fillText(r.label, 16, y + 14);
@@ -575,7 +596,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
       ctx.fillStyle = r.pct > 0 ? PAL.warn : PAL.trace.water; // red = raises dose, green = lowers it
       ctx.fillRect(16, y + 24, (Math.abs(r.pct) / maxAbs) * barW, 10);
     }
-    ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.dim;
     ctx.fillText(r.note, 16, y + 52);
@@ -644,7 +665,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   ctx.clearRect(0, 0, cssW, totalH);
   if (caption) { ctx.fillStyle = PAL.panel; ctx.fillRect(0, 0, cssW, totalH); }
 
-  const pad = { l: 56, r: 16, t: 14, b: 36 };
+  const pad = { l: 60, r: 104, t: 14, b: 40 }; // r: room for the direct curve labels
   const plotW = cssW - pad.l - pad.r;
   const plotH = cssH - pad.t - pad.b;
 
@@ -659,7 +680,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   // grid + axes
   ctx.strokeStyle = PAL.grid;
   ctx.fillStyle = PAL.dim;
-  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
   ctx.lineWidth = 1;
   for (let h = 0; h <= hMax + 1e-9; h += 0.5) {
     const y = yOf(h);
@@ -672,6 +693,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
     ctx.textAlign = 'center'; ctx.fillText(String(t), x, cssH - pad.b + 18);
   }
+  ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
   ctx.fillText('shield areal density  (g/cm²)', pad.l + plotW / 2, cssH - 4);
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
@@ -692,17 +714,42 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.fill();
   }
 
-  // traces
+  // traces: every curve fully opaque (FIG1_CURVE.alpha), so each keeps its ≥ 3:1 *-line contrast;
+  // the selected one stands out by width and by its bold label
   for (const m of ['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const) {
     const pts = curves[m]!;
-    ctx.strokeStyle = TRACE[m];
-    ctx.lineWidth = m === state.material ? 2.6 : 1.5;
-    ctx.globalAlpha = m === state.material ? 1 : 0.62;
+    ctx.strokeStyle = LINE[m];
+    ctx.lineWidth = m === state.material ? FIG1_CURVE.selectedWidth : FIG1_CURVE.otherWidth;
+    ctx.globalAlpha = FIG1_CURVE.alpha;
     ctx.beginPath();
     pts.forEach((p, i) => { const x = xOf(p.t); const y = yOf(p.H); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+
+  // direct labels at the right edge, in curve order, pushed apart so none overlap (no legend
+  // lookup needed from across the room); the block is shifted up if it runs off the plot
+  {
+    const labels = (['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const)
+      .map((m) => {
+        const pts = curves![m]!;
+        const last = pts[pts.length - 1]!;
+        return { m, y: yOf(last.H) };
+      })
+      .sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i]!.y = Math.max(labels[i]!.y, labels[i - 1]!.y + 15);
+    const overflow = labels[labels.length - 1]!.y - (pad.t + plotH);
+    if (overflow > 0) for (const lab of labels) lab.y -= overflow;
+    ctx.textAlign = 'left';
+    for (const lab of labels) {
+      const x = cssW - pad.r + 8;
+      ctx.fillStyle = LINE[lab.m]; // the label's line swatch matches its curve
+      ctx.fillRect(x, lab.y - 1.5, 10, 3);
+      ctx.font = lab.m === state.material ? '600 12.5px "IBM Plex Sans", system-ui, sans-serif' : '12px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillStyle = lab.m === state.material ? PAL.ink : PAL.body;
+      ctx.fillText(CURVE_LABEL[lab.m], x + 14, lab.y + 4);
+    }
+  }
 
   // current-config marker — single-layer: (thickness, dose) on the active curve; two-layer:
   // (total areal density, two-layer dose) plotted against the single-material reference curves.
@@ -716,9 +763,103 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   ctx.setLineDash([]);
   ctx.fillStyle = PAL.mark;
   ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = TRACE[state.material]; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = LINE[state.material]; ctx.lineWidth = 2; ctx.stroke();
+
+  // on-screen only: remember the plot geometry for the hover read-out, and draw its crosshair
+  // and the five curve points at the hovered grid node (exports never carry a hover state)
+  if (!caption) {
+    doseHoverGeom = { padL: pad.l, plotW, tMax };
+    if (doseHoverT !== null) {
+      const hx = xOf(doseHoverT);
+      ctx.strokeStyle = PAL.dim; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      for (const m of MATERIAL_KEYS) {
+        const p = curves[m]!.find((q) => Math.abs(q.t - doseHoverT!) < 1e-9);
+        if (p) {
+          ctx.fillStyle = LINE[m];
+          ctx.beginPath(); ctx.arc(hx, yOf(p.H), 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+    }
+  }
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
+}
+
+// ---- Fig. 1 hover read-out --------------------------------------------------------
+// Display only: the tooltip shows H of the five materials at the grid node of the ALREADY
+// computed curves nearest to the pointer (no interpolation, no new computation), formatted
+// as the curves' own values. Built with createElement/textContent — never innerHTML.
+let doseHoverGeom: { padL: number; plotW: number; tMax: number } | null = null;
+let doseHoverT: number | null = null; // areal density of the hovered grid node, g/cm²
+
+function initDoseTooltip(): void {
+  const canvas = $<HTMLCanvasElement>('chart');
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip';
+  tip.setAttribute('aria-hidden', 'true'); // the readouts and the table carry the same numbers
+  tip.hidden = true;
+  canvas.parentElement!.appendChild(tip);
+
+  const hide = (): void => {
+    doseHoverT = null;
+    tip.hidden = true;
+    drawChart();
+  };
+  canvas.addEventListener('pointerleave', hide);
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!curves || !doseHoverGeom) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = ev.clientX - rect.left;
+    const t = ((px - doseHoverGeom.padL) / doseHoverGeom.plotW) * doseHoverGeom.tMax;
+    if (t < -0.5 || t > doseHoverGeom.tMax + 0.5) {
+      hide();
+      return;
+    }
+    // nearest grid node of the active curve (all five curves share the same grid)
+    const pts = curves[state.material]!;
+    let node = pts[0]!;
+    for (const p of pts) if (Math.abs(p.t - t) < Math.abs(node.t - t)) node = p;
+    if (doseHoverT !== node.t) {
+      doseHoverT = node.t;
+      drawChart();
+    }
+    const rows = MATERIAL_KEYS.map((m) => ({ m, p: curves![m]!.find((q) => Math.abs(q.t - node.t) < 1e-9) }))
+      .filter((r): r is { m: MaterialKey; p: CurvePoint } => !!r.p)
+      .sort((a, b) => b.p.H - a.p.H);
+
+    tip.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'tip-head';
+    head.textContent = `${node.t.toFixed(1)} g/cm²`;
+    tip.appendChild(head);
+    for (const r of rows) {
+      const row = document.createElement('div');
+      row.className = 'tip-row' + (r.m === state.material ? ' is-active' : '');
+      row.style.setProperty('--c', `var(${MAT_VAR[r.m]})`);
+      const name = document.createElement('span');
+      name.textContent = CURVE_LABEL[r.m];
+      const val = document.createElement('b');
+      val.textContent = r.p.H.toFixed(2);
+      row.append(name, val);
+      tip.appendChild(row);
+    }
+    const unit = document.createElement('div');
+    unit.className = 'tip-unit';
+    unit.textContent = 'mSv/day, dose equivalent';
+    tip.appendChild(unit);
+    tip.hidden = false;
+
+    // beside the pointer, flipped to its left in the right part of the plot
+    const host = canvas.parentElement!.getBoundingClientRect();
+    const x = rect.left - host.left + px;
+    const flip = px > rect.width * 0.62;
+    tip.style.left = `${flip ? x - 14 : x + 14}px`;
+    tip.style.top = `${rect.top - host.top + 24}px`;
+    tip.style.transform = flip ? 'translateX(-100%)' : 'none';
+  });
 }
 
 // Cumulative dose over the mission (Feature 3). Linear accumulation = constant GCR rate
@@ -752,7 +893,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   const xOf = (d: number) => pad.l + (d / days) * plotW;
   const yOf = (sv: number) => pad.t + plotH - (Math.min(sv, yMax) / yMax) * plotH;
 
-  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
   const ystep = yMax > 0.5 ? 0.1 : 0.02;
   for (let v = 0; v <= yMax + 1e-9; v += ystep) {
     const y = yOf(v);
@@ -764,6 +905,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   for (let d = 0; d <= days + 1e-9; d += xstep) {
     ctx.fillStyle = PAL.dim; ctx.textAlign = 'center'; ctx.fillText(String(Math.round(d)), xOf(d), cssH - pad.b + 18);
   }
+  ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
   ctx.fillText('mission day', pad.l + plotW / 2, cssH - 4);
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
@@ -793,10 +935,10 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.strokeStyle = PAL.warn; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = 'bold 11px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
       ctx.fillText(`Limit reached on day ${Math.round(crossDay)}`, x, pad.t + plotH - 8);
     }
-    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = 'bold 12px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText('EXCEEDS NASA CAREER LIMIT', cssW - pad.r, pad.t + 2);
   }
 
@@ -877,7 +1019,7 @@ function renderSpectrumChart(
     return pad.t + plotH - ((lv - expLo) / Y_DECADES) * plotH;
   };
 
-  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
   ctx.lineWidth = 1;
   // y grid: one line per decade
   for (let ex = expLo; ex <= expHi; ex++) {
@@ -896,6 +1038,7 @@ function renderSpectrumChart(
     ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
     ctx.fillText(fmtEnergy(T), x, cssH - pad.b + 18);
   }
+  ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
   ctx.fillText(axis.xLabel, pad.l + plotW / 2, cssH - 4);
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
@@ -920,7 +1063,8 @@ function renderSpectrumChart(
 
   // per-ion overlays first (under the total)
   if (showIons) {
-    for (const k of SPEC_ION_KEYS) trace(data.perIon[k] ?? [], PAL.spec[k]!, 1.3, 0.8);
+    // opaque *-line strokes: ≥ 3:1 on the panel in both themes (base colours at alpha 0.8 were 2.1:1)
+    for (const k of SPEC_ION_KEYS) trace(data.perIon[k] ?? [], PAL.specLine[k]!, 1.3, ION_OVERLAY_ALPHA);
   }
   // total — the headline trace
   trace(data.total, PAL.mark, 2.4);
@@ -1160,6 +1304,10 @@ function syncURL(push = false): void {
   else history.replaceState(null, '', url);
 }
 
+/** Own-property lookup for URL-provided keys: `?mat1=constructor` must not reach Object.prototype. */
+const lookup = <T>(table: Record<string, T>, key: string | null): T | undefined =>
+  key !== null && Object.hasOwn(table, key) ? table[key] : undefined;
+
 /** snap a URL-provided areal density onto the slider grid (0.5 g/cm² steps, 0–40) */
 const snapDen = (v: number): number => Math.min(40, Math.max(0, Math.round(v * 2) / 2));
 
@@ -1170,11 +1318,11 @@ function applyURLParams(): void {
   if (!known.some((k) => q.has(k))) return;
   applyingPreset = true;
   // a named preset seeds the whole config; explicit params below override individual fields
-  const presetKey = CODE_PRESET[q.get('preset') ?? ''] ?? 'custom';
+  const presetKey = lookup(CODE_PRESET, q.get('preset')) ?? 'custom';
   loadPresetFields(presetKey);
-  const m1 = CODE_MAT[q.get('mat1') ?? ''];
+  const m1 = lookup(CODE_MAT, q.get('mat1'));
   if (m1) state.material = m1;
-  const m2 = CODE_MAT[q.get('mat2') ?? ''];
+  const m2 = lookup(CODE_MAT, q.get('mat2'));
   if (m2) state.layer2.material = m2;
   const den1 = parseFloat(q.get('den1') ?? '');
   if (Number.isFinite(den1)) state.thickness = snapDen(den1);
@@ -1407,6 +1555,7 @@ window.addEventListener('resize', () => { drawChart(); drawTimeline(); drawSpect
 window.addEventListener('themechange', () => {
   PAL = readPalette();
   for (const k of MATERIAL_KEYS) TRACE[k] = PAL.trace[k];
+  for (const k of MATERIAL_KEYS) LINE[k] = PAL.line[k];
   drawChart();
   drawTimeline();
   drawSpectrum();
@@ -1416,9 +1565,11 @@ window.addEventListener('themechange', () => {
 });
 
 renderVersion();
+initDoseTooltip();
 initTheme(); // before the first paint, so the charts are drawn in the remembered theme
 PAL = readPalette();
 for (const k of MATERIAL_KEYS) TRACE[k] = PAL.trace[k];
+for (const k of MATERIAL_KEYS) LINE[k] = PAL.line[k];
 renderProvenance(document.getElementById('provenance'));
 applyURLParams(); // restore a shared configuration before the first compute
 (['thickness', 'thickness2', 'duration', 'wSlider'] as const).forEach((id) => syncFill($<HTMLInputElement>(id)));

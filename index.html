@@ -8,7 +8,7 @@
       name="description"
       content="Scientifically-honest 1D deep-space radiation dose &amp; shielding model — GCR ion spectra to dose-equivalent behind spacecraft shielding, compared with NIST PSTAR and NASA MSL/RAD."
     />
-    <meta name="theme-color" content="#12110f" />
+    <meta name="theme-color" content="#f4f5f7" />
     <meta property="og:title" content="DOSEFIELD · Deep-Space Dosimeter" />
     <meta
       property="og:description"
@@ -24,20 +24,21 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,650;8..60,700&display=swap"
     />
     <link rel="stylesheet" href="/src/ui/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#deck">Skip to the calculator</a>
     <div id="app">
       <header class="masthead">
         <div class="wordmark">
-          <h1>DOSEFIELD <span class="version"></span></h1>
+          <h1><span translate="no">DOSEFIELD</span> <span class="version"></span></h1>
           <p class="subtitle">1D deep-space radiation dose &amp; shielding model · GCR → dose-equivalent</p>
         </div>
         <div class="mast-right">
-          <nav class="site-nav"><a href="./methods.html">Methods &amp; Limitations</a></nav>
-          <button class="theme-toggle tool-btn" type="button" aria-pressed="false">Light</button>
+          <nav class="site-nav"><a href="./methods.html">Methods &amp; Limitations</a><a href="./evidence.html">Evidence</a></nav>
+          <button class="theme-toggle tool-btn" type="button">Dark</button>
           <div class="status-lamp" id="statusLamp"><span class="dot"></span><span id="statusText">INIT</span></div>
         </div>
       </header>
@@ -86,7 +87,7 @@
         <span class="preset-note">illustrative configs — not spacecraft specs</span>
       </nav>
 
-      <main class="deck">
+      <main class="deck" id="deck" tabindex="-1">
         <!-- CONTROLS -->
         <aside class="panel controls" aria-label="Mission configuration">
           <h2>Mission Configuration</h2>
@@ -121,7 +122,7 @@
               </div>
             </div>
             <div class="control">
-              <label>Areal density · <span id="thicknessVal" class="readback">10.0</span> g/cm²</label>
+              <label for="thickness">Areal density · <span id="thicknessVal" class="readback">10.0</span> g/cm²</label>
               <input type="range" id="thickness" min="0" max="40" step="0.5" value="10" autocomplete="off" aria-label="Layer 1 areal density, grams per square centimetre" />
             </div>
           </div>
@@ -138,7 +139,7 @@
               </div>
             </div>
             <div class="control">
-              <label>Areal density · <span id="thickness2Val" class="readback">5.0</span> g/cm²</label>
+              <label for="thickness2">Areal density · <span id="thickness2Val" class="readback">5.0</span> g/cm²</label>
               <input type="range" id="thickness2" min="0" max="40" step="0.5" value="5" autocomplete="off" aria-label="Layer 2 areal density, grams per square centimetre" />
             </div>
           </div>
@@ -148,7 +149,7 @@
           </div>
 
           <div class="control">
-            <label>Solar modulation · W = <span id="wVal" class="readback">0</span> <span class="preset-note">· Matthiä 2013</span></label>
+            <label for="wSlider">Solar modulation · W = <span id="wVal" class="readback">0</span> <span class="preset-note">· Matthiä 2013</span></label>
             <input
               type="range"
               id="wSlider"
@@ -171,7 +172,7 @@
           </div>
 
           <div class="control">
-            <label>Mission duration · <span id="durationVal" class="readback">360</span> days</label>
+            <label for="duration">Mission duration · <span id="durationVal" class="readback">360</span> days</label>
             <input type="range" id="duration" min="10" max="1000" step="10" value="360" autocomplete="off" aria-label="Mission duration, days" />
           </div>
 
@@ -310,7 +311,7 @@
         </section>
 
         <!-- DOSE SPECTRUM BEHIND THE SHIELD (v2.3) -->
-        <section class="panel spectrum-panel">
+        <section class="panel spectrum-panel spectrum-shielded">
           <h2>Same Contribution, Behind the Shield</h2>
           <button id="exportSpectrumShielded" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)">PNG · print</button>
           <p class="spec-note">
@@ -353,8 +354,9 @@
             </div>
             <p class="footnote sc-foot">
               Physics invariants checked live in the worker: thick-shield dose reduction, solar-modulation
-              monotonicity, dose–duration linearity, material ordering, unit consistency. The dot in the
-              page corner is green only while all five hold.
+              monotonicity, zero thickness reproducing free space, material ordering, and stopping power
+              within the PSTAR tolerance. The same checks run in CI. The dot in the page corner is green
+              only while all five hold.
             </p>
           </details>
         </section>
@@ -362,7 +364,7 @@
 
       <footer class="colophon">
         <span class="colophon-text">
-          Validated against NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
+          Compared with NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
           deterministic 1D CSDA · fragmentation approximated (not a substitute for HZETRN).
         </span>
       </footer>

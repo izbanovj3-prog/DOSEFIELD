@@ -55,3 +55,31 @@ jobs:
       # recomputation and needs nothing beyond `npm ci`.
       - name: Integrity cross-check — UI compute path vs published report values
         run: npm run verify:deployed
+
+      # Daryn evidence package (ARCHITECTURE.md §3, §9). The pre-registration check compares
+      # commit order and dates, so it needs the whole history; actions/checkout fetches one commit.
+      # `|| true` keeps the step green on a clone that is already complete.
+      - name: Full git history for the pre-registration check
+        run: git fetch --unshallow || true
+
+      # Tests that read old commits (prereg creation commits, the 33e3277 port base) skip on a
+      # shallow clone during `npm test`; with the history fetched they run here, and
+      # DARYN_REQUIRE_HISTORY=1 turns any remaining skip of that kind into a failure.
+      - name: Daryn contract tests with full history
+        run: npx vitest run test/daryn test/ui
+        env:
+          DARYN_REQUIRE_HISTORY: '1'
+
+      # Every prereg/NN_*.md was committed before its results and never edited afterwards.
+      - name: Pre-registration order check
+        run: npm run prereg:check
+
+      # Frozen headline numbers: a fresh reproduction must equal the frozen paper-1 JSON
+      # (differences allowed only under "provenance").
+      - name: Reproduce paper-1 numbers and compare with the frozen JSON
+        run: npx tsx scripts/reproduce_paper1.ts /tmp/p1.json && python3 evidence/audit_2026-11/compare_json.py /tmp/p1.json evidence/paper1_results_0130722.json
+
+      # Hypotheses smoke test: recomputes P1 and P2 at small N without writing anything
+      # (not the official verdict).
+      - name: Hypotheses smoke test (quick)
+        run: npm run hypotheses -- --quick

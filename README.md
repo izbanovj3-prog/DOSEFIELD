@@ -29,7 +29,7 @@ measured on its way to Mars (MSL/RAD).
   so absorbed dose is 0.264 vs 0.458 mGy/day (0.58× of the measured value).
 - Five live self-checks, a cumulative-dose chart against the NASA 600 mSv career limit, PNG export,
   a plain-text report (**Export report**) and shareable links (**Copy link**).
-- 221 unit tests and the headless validation scripts run in CI on every push.
+- 636 tests (unit, contract and evidence-integrity) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test                  # 221 unit tests (vitest)
+npm test                  # 636 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
 npm run typecheck
 npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
 npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
@@ -75,6 +75,85 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 - Paper (SSRN): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101 (DOI 10.2139/ssrn.7202101)
 - Code archive (Zenodo): https://doi.org/10.5281/zenodo.23433384
 
+## Пакет доказательств для конкурса «Дарын»
+
+Дополнительные анализы к опубликованной модели. Модель и её числа не менялись (`reproduce_paper1`
+совпадает с `evidence/paper1_results_0130722.json` во всех полях, кроме `provenance`), ничего не
+подгонялось к MSL/RAD. Сводка — [`evidence/daryn/SUMMARY.md`](evidence/daryn/SUMMARY.md); на
+сайте — страница **Evidence**.
+
+**Как устроено.** Для каждого анализа сначала закоммичена предрегистрация `prereg/NN_<name>.md`
+(допущения, распределения, seed, прогноз, критерий опровержения), и только потом — код и
+результаты. `npm run prereg:check` проверяет этот порядок по истории git. Результаты лежат в
+`evidence/daryn/NN_<name>/` (`results.json` с манифестом прогона: коммит, чистота дерева, seed,
+хеши файлов `data/`; `RESULTS.md` по-русски). Опровергнутые прогнозы записаны как есть.
+
+| анализ | прогноз | вердикт |
+|---|---|---|
+| H0 (апостериорная, не прогноз) | D/D_изм < H/H_изм < 1 < ⟨Q⟩/⟨Q⟩_изм | 0,58 < 0,75 < 1 < 1,31 |
+| 01 статистика PSTAR | отклонение убывает с энергией у всех 5 материалов | подтверждён |
+| **П1** ранжирование материалов | порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется ≥ 95 % | **опровергнута**: 82,7 % (ПЭ и вода) |
+| **П2** дефицит D — недостающая физика | ни одна выборка входов/геометрии не даёт D ≥ 0,458 | подтверждена: max 0,424 |
+| **П3** второе измерение | D-отношение ∈ [0,50; 0,70], ⟨Q⟩-отношение > 1 | нет данных |
+| 04 индексы Соболя | главный вход — поток (S_T > 0,7), ΣS_i = 1,0 ± 0,1 | поток 0,90 / 0,85; ΣS_i 0,725 — эта часть не выполнена |
+| 05 повторяемость | 4 проверки (повтор, seed, N, сетка) | подтверждён |
+| 06 бюджет дефицита | остаток > 50 % дефицита | подтверждён: 55,0 % |
+| 07 скорость | кривая сайта < 1 с | **опровергнут**: 1,04 с |
+
+**Команды.**
+
+```bash
+npm run prereg:check                    # порядок «пререг → результат» по истории git
+npm run hypotheses                      # вердикты H0, П1–П3 из закоммиченных результатов → evidence/daryn/hypotheses.{json,md}
+npm run hypotheses -- --quick           # быстрая проверка без записи (её запускает CI)
+                                        # официальный прогон не перезапишет вердикт «подтверждена/опровергнута»
+                                        # на «нет данных» (выход 1, причина в выводе); --force — перезаписать всё равно
+npm run figures:stand                   # рисунки стенда «Рис. 1–10» → figures/stand/ (SVG с текстом в кривых, 4,8 МБ, + PNG 300 dpi, ~1 мин)
+npm run validate:benchmark -- --id=<id> # П3: второе измерение (пока «нет данных», код 0)
+npm run runs:list                       # журнал прогонов (runs/, не в git)
+npx tsx scripts/<analysis>.ts [--quick] [--out <папка>]   # pstar_stats, ranking_robustness, mc_deficit,
+                                        # sobol_rad, repeatability, deficit_budget, perf_bench
+python3 scripts/check_numbers_ru.py <файл.docx>          # числа в тексте работы против замороженных результатов
+                                                         # («совпало» = нашлось такое же число где-то в JSON;
+                                                         #  это подсказка, а не проверка — смотреть поле-источник)
+```
+
+Полные прогоны занимают от секунды до ~9 минут (`ranking_robustness`) и в `npm test` не входят; CI
+запускает только `--quick` и проверки целостности. Официальные результаты получены в чистом дереве
+(`dirty: false` в манифесте).
+
+**Что вносят авторы.** Данные второго измерения (Semkova et al. 2018, Liulin-MO / ExoMars TGO) —
+по шаблону `data/benchmarks/TEMPLATE.ts`, с указанием страницы и таблицы; запись нейтронного
+монитора Оулу за окно перелёта — в `data/monitors/` (формат — `data/monitors/README.md`). ИИ эти
+числа не вводил.
+
+## Новый дизайн и офлайн-режим
+
+Сайт перенесён на светлую тему в стиле научной статьи (заголовки Source Serif 4, интерфейс
+IBM Plex Sans, цифры IBM Plex Mono; тёмная тема — кнопкой **Dark**), графики пронумерованы
+Fig. 1–4, у Fig. 1 есть подсказка со значениями всех пяти материалов. Расчёты не менялись: при переносе
+сборка совпала с бета-версией дизайна (потом добавились только цвета линий графиков и ссылка на
+страницу Evidence), а каждая строка, которая вызывает расчёт или форматирует число, прежняя (`evidence/daryn/ui_port_check.md`). Доступность —
+`evidence/daryn/a11y_audit.md`.
+
+### Как открыть офлайн
+
+Сайт целиком работает без интернета: расчёт идёт в браузере (Web Worker), данные встроены в
+сборку. Из сети подгружаются только шрифты Google; без них текст рисуется системными шрифтами
+(Georgia, Segoe UI, Consolas или их аналоги), числа и графики те же. Шрифты в репозиторий не
+встроены.
+
+1. Один раз, пока есть интернет: `npm ci`.
+2. Собрать: `npm run build` (папка `dist/`).
+3. Запустить локальный сервер: `npm run preview` и открыть http://localhost:4173/DOSEFIELD/.
+   Подойдёт и любой статический сервер, если `dist/` отдаётся по пути `/DOSEFIELD/`, например:
+   `mkdir -p site && cp -r dist site/DOSEFIELD && cd site && python3 -m http.server 8080` →
+   http://localhost:8080/DOSEFIELD/.
+
+Открыть `dist/index.html` двойным щелчком (`file://`) нельзя: браузер не загружает модульные
+скрипты и воркер с локального диска, страница останется пустой. Проверка —
+`evidence/daryn/offline_check.md`.
+
 ## Credits
 
 - GCR spectrum: D. Matthiä et al., *Adv. Space Res.* 51 (2013) 329, coefficients via the reference
@@ -97,7 +176,7 @@ measurement, with no constant fitted to the validation data.**
 ### ▶ Live dosimeter — **https://izbanovj3-prog.github.io/DOSEFIELD/**
 
 [![CI](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml/badge.svg)](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml)
-&nbsp; CI runs typecheck · 221 unit tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
+&nbsp; CI runs typecheck · 636 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
 > **A Mars round-trip exceeds NASA's 600 mSv career radiation limit.** From the dose rate NASA's
@@ -480,7 +559,7 @@ predates the comparison it is used in; the NIST PSTAR reference tables for the f
 materials were entered by hand from NIST's own output, and the two high-Z reference tables used
 only to document why lead and titanium are rejected were read back from the same NIST form
 (PSTAR publishes no bulk download either way); and the code behind every number reported on the
-site, in the report and in this README runs on each push in the CI suite — typecheck, 221 unit
+site, in the report and in this README runs on each push in the CI suite — typecheck, 636
 tests, a production build, the five physics-validation scripts, and a cross-check of the app's
 code path against a frozen snapshot of the published values (the prose itself is not parsed, so
 a number typed into text is checked by re-running `scripts/reproduce_paper1.ts`).

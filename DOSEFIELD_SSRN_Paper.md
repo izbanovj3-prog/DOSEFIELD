@@ -375,9 +375,9 @@ internal invariants, each of which is a genuine property of the physics rather t
 - **Round-trip inversion:** range↔energy inversion round-trips within tolerance.
 - **Physics invariants checked live in the running application:** thick shielding reduces
   dose-equivalent; dose decreases monotonically with increasing solar modulation
-  ($W = 0 \to 130$); material ordering H₂ < PE < Al holds. (The application also shows two
-  arithmetic sanity checks, duration linearity and unit consistency, which cannot fail and are
-  not counted as tests.)
+  ($W = 0 \to 130$); zero shield thickness reproduces the free-space result; material ordering
+  H₂ < PE < Al holds; stopping power stays within the 2.5 % PSTAR tolerance. The same function
+  runs in the continuous-integration test suite.
 - **Directional assertions on the RAD comparison itself:** the test suite asserts that
   absorbed dose is *under*-predicted and ⟨Q⟩ is *over*-predicted. These would fail if the
   model were ever adjusted to close the gap — the discipline is enforced by the tests, not

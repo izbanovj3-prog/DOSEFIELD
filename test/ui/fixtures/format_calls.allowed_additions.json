@@ -1,0 +1,23 @@
+{
+  "description": "Number-formatting expressions that the ported src/ui/main.ts may contain IN ADDITION to fixtures/format_calls.pre_port.json. Each entry allows `count` extra occurrences (default 1) of exactly `expr` (normalized as in extractFormatCalls.ts) of the given `kind` (\"call\" or \"template\"). Only display of numbers that are already computed may be added (ARCHITECTURE.md §7: «добавлено: только отображение»). Expected from evidence/daryn/beta_diff.md, reconciled against the committed port (9c0b24d).",
+  "additions": [
+    {
+      "kind": "call",
+      "expr": "r.p.H.toFixed(2)",
+      "count": 1,
+      "reason": "подсказка Fig. 1: значение уже посчитанной кривой — H материала в ближайшем узле сетки, без интерполяции (evidence/daryn/beta_diff.md, раздел (б)); тот же формат, что cur.H.toFixed(2) в показаниях"
+    },
+    {
+      "kind": "call",
+      "expr": "node.t.toFixed(1)",
+      "count": 1,
+      "reason": "подсказка Fig. 1: подпись толщины узла сетки под курсором (г/см²), то же округление до 0,1, что у state.thickness.toFixed(1); только отображение"
+    },
+    {
+      "kind": "template",
+      "expr": "`${node.t.toFixed(1)} g/cm²`",
+      "count": 1,
+      "reason": "подсказка Fig. 1: заголовок подсказки — толщина узла с единицей g/cm², как в подписях толщины на сайте; только отображение"
+    }
+  ]
+}

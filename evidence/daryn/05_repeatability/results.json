@@ -1,0 +1,317 @@
+{
+ "id": "05_repeatability",
+ "preregCommit": "ab2d0eec9e62b0d0ecb81e07025efba6bacd377e",
+ "manifest": {
+  "gitSha": "4147b596f9c9d8bc25c05350e9c5c13d4c7776e8",
+  "dirty": false,
+  "node": "v22.23.5",
+  "os": "linux 6.18.44-fc-v1252 x64",
+  "seed": 20261128,
+  "command": "scripts/repeatability.ts",
+  "startedUtc": "2026-12-05T11:27:41.922Z",
+  "inputs": {
+   "seeds": [
+    20261128,
+    20261210,
+    20261211
+   ],
+   "N": 4000,
+   "prefixes": [
+    500,
+    1000,
+    2000,
+    4000
+   ],
+   "grid": [
+    50,
+    100,
+    200,
+    400,
+    800
+   ],
+   "gridRef": 1600,
+   "quick": false,
+   "mcConfig": {
+    "seed": 20261128,
+    "n": 4000,
+    "sigmaTissue": 0.042913483701527325,
+    "sigmaShield": 0.042913483701527325,
+    "W": [
+     47.49528000000009,
+     51.4701
+    ],
+    "t": [
+     10,
+     16,
+     20
+    ],
+    "fluxSigma": {
+     "H": 0.2,
+     "He": 0.028,
+     "Li": 0.32,
+     "Be": 0.29,
+     "B": 0.16,
+     "C": 0.082,
+     "N": 0.042,
+     "O": 0.065,
+     "Z9plus": 0.2
+    },
+    "vary": {
+     "flux": true,
+     "tissue": true,
+     "shield": true,
+     "W": true,
+     "t": true
+    },
+    "centralW": 47.49528000000009,
+    "centralT": 16
+   }
+  },
+  "dataSha256": {
+   "data/astar/helium.ts": "a5b07aecdae68d43d922c3e1cd3b84eb09917990db9604e53723b787dde1ba64",
+   "data/benchmarks/TEMPLATE.ts": "a5e2fe0c6fbbdcd3cae4ce81152f7eefdcbdf86777cd4b9d4ab5e85b6a8a02eb",
+   "data/gcr/matthia2013.ts": "97e0d616fb20d5a09b0e41376e5038f0c571e97bfd072bad3485fc51234bf0ad",
+   "data/monitors/README.md": "c771ff0f05209c77fa196d88e31c6ed682f6c88c626cf541e9d2c0dad9b7682d",
+   "data/nist/astar/README.md": "e620a65aabc327e17df22658858a4b70021d2556575a85ea7fa058b75cb41088",
+   "data/nist/astar/astar_001_hydrogen.html": "896025091d03c47ec780c877b56b8794c9ac306fcf45c5288499d284b6d5bf9f",
+   "data/nist/astar/astar_013_aluminum.html": "5b5c6c91801763f2283aead655042dd279487a41d2144372ff8dd5f35ffbc693",
+   "data/nist/astar/astar_197_methane.html": "f60645e17149325f28402a493870223fbc909b91692de519a138762cea43cf42",
+   "data/nist/astar/astar_221_polyethylene.html": "3758cef064432ed19878f91353ce42255e730efa19f5f035c1c86ef1aaf68774",
+   "data/nist/astar/astar_276_water.html": "0522f09bf08e069ca02b028c468cc59eac0d86a8437c7075755f884593f9ad4b",
+   "data/nist/pstar/README.md": "f1c46904e87787610b5ced2b68e7513fe9bbdb94f2de9af5c1e5c7ca58315daa",
+   "data/nist/pstar/pstar_001_hydrogen_default.html": "eb9fc0978681ea66e8f42ae1f4beab4b77cbcdd15f3bda56e152728e90841b13",
+   "data/nist/pstar/pstar_013_aluminum_default.html": "0a4bcd11d52912a6e51777cec4e83010f6b7b4e6390f440a53a5ba249f399f1b",
+   "data/pstar/aluminum.ts": "f70f1f2d8dd1bddadbd22b8630397daa5696c1a2943d17919dc386ecc47b1a48",
+   "data/pstar/hydrogen.ts": "a6bbfab3755447761acfe51457d9c7856076c5b538dad81d0e7be1b0d896ef9c",
+   "data/pstar/index.ts": "0044a0971d5852a862ff6301bc85f8bcdb269cf414fa7a2f5b2dd13334698f86",
+   "data/pstar/lead.ts": "326d9e0fc20b8e086e7e8484ccb761a70c2e7830c20a4e7b3429bafeef0ab921",
+   "data/pstar/methane.ts": "3b0416538b5c354e264c2e9f68690ae54346a31f2dd687726f8f9ceb614ca380",
+   "data/pstar/polyethylene.ts": "bdc23ffb2a39398820f604547059fcb718304fb2e12c27e344665e89558d014e",
+   "data/pstar/titanium.ts": "6d75cf1675381beebcc4b999915a7e2fda06a79ceaa0a4f7f5be43b32b958f7a",
+   "data/pstar/types.ts": "d9b19011f3e32c514842ad55d699ca66edb2fdb2ba4a1fc36ec2be74eea8ff5b",
+   "data/pstar/water.ts": "dfdafcd4dbed4f8311a771945f128f4914afc4b6bc80296631923b8b0ce06d26",
+   "data/rad/zeitlin2013.ts": "ba20336f369443e311c3a2d21506c24b1a1250e17798d30e879c22a9cfbe4f7d"
+  },
+  "finishedUtc": "2026-12-05T11:29:55.870Z"
+ },
+ "summary": {
+  "quick": false,
+  "N": 4000,
+  "fluxScenario": "correlated",
+  "reproduceLeaves": 4358,
+  "reproduceAllDiffs": 3,
+  "reproduceNonProvenanceDiffs": 0,
+  "medianH_relSpreadPct": 0.6426179468955269,
+  "halfWidth_spreadPP": 0.2895969558824901,
+  "uqMcExactChecked": true,
+  "uqMcExactMatch": true,
+  "uqMcExactMatchAllSummaryFields": true,
+  "quantile_p16_relChangePct_2000to4000": -0.4080610016293562,
+  "quantile_p84_relChangePct_2000to4000": -0.5963628441996938,
+  "grid_H_pd100_vs_finest_pct": -0.000926798670242146,
+  "grid_D_pd100_vs_finest_pct": -0.0011523541894042921,
+  "check_a_holds": true,
+  "check_b_holds": true,
+  "check_c_holds": true,
+  "check_d_holds": true,
+  "allChecksHold": true,
+  "seconds": 133.94,
+  "medianH_seed_20261128": 1.3096896940241063,
+  "halfWidth68H_seed_20261128": 0.19022374918679275,
+  "medianH_seed_20261128_correlated": 1.3096896940241063,
+  "halfWidth68H_seed_20261128_correlated": 0.19022374918679275,
+  "medianH_seed_20261128_independent": 1.3083850565108726,
+  "halfWidth68H_seed_20261128_independent": 0.16114343899385203,
+  "medianH_seed_20261210": 1.312875321953517,
+  "halfWidth68H_seed_20261210": 0.18921291207913477,
+  "medianH_seed_20261210_correlated": 1.312875321953517,
+  "halfWidth68H_seed_20261210_correlated": 0.18921291207913477,
+  "medianH_seed_20261210_independent": 1.3168216756223354,
+  "halfWidth68H_seed_20261210_independent": 0.16269124171972743,
+  "medianH_seed_20261211": 1.3106610847285076,
+  "halfWidth68H_seed_20261211": 0.1896253057114128,
+  "medianH_seed_20261211_correlated": 1.3106610847285076,
+  "halfWidth68H_seed_20261211_correlated": 0.1896253057114128,
+  "medianH_seed_20261211_independent": 1.313347654133155,
+  "halfWidth68H_seed_20261211_independent": 0.15979527216090253,
+  "medianH_relSpreadPct_correlated": 0.24297824593700082,
+  "halfWidth_spreadPP_correlated": 0.10108371076579803,
+  "quantile_p16_relChangePct_2000to4000_correlated": -0.4080610016293562,
+  "quantile_p84_relChangePct_2000to4000_correlated": -0.5963628441996938,
+  "quantile_median_relChangePct_2000to4000_correlated": -0.28289081790084936,
+  "uqMcExactMatch_correlated": true,
+  "medianH_relSpreadPct_independent": 0.6426179468955269,
+  "halfWidth_spreadPP_independent": 0.2895969558824901,
+  "quantile_p16_relChangePct_2000to4000_independent": 0.03958032823490054,
+  "quantile_p84_relChangePct_2000to4000_independent": -0.47140916392616194,
+  "quantile_median_relChangePct_2000to4000_independent": -0.13712979450352103,
+  "uqMcExactMatch_independent": true,
+  "grid_H_pd50_vs_finest_pct": -0.0020865910729694903,
+  "grid_D_pd50_vs_finest_pct": -0.0025218200917276334,
+  "grid_H_pd200_vs_finest_pct": -0.00015001991587881847,
+  "grid_D_pd200_vs_finest_pct": -0.0004988633384162,
+  "grid_H_pd400_vs_finest_pct": 0.00012609385571238363,
+  "grid_D_pd400_vs_finest_pct": -0.00016566597298428576,
+  "grid_H_pd800_vs_finest_pct": -0.00007957062352348387,
+  "grid_D_pd800_vs_finest_pct": -0.00007728418984775942
+ },
+ "tables": {
+  "seeds": [
+   {
+    "seed": 20261128,
+    "fluxScenario": "correlated",
+    "median": 1.3096896940241063,
+    "p16": 1.0673489454636151,
+    "p84": 1.565617113200753,
+    "p2_5": 0.842106597365109,
+    "p97_5": 1.8051138524771904,
+    "relHalfWidth68": 0.19022374918679275
+   },
+   {
+    "seed": 20261128,
+    "fluxScenario": "independent",
+    "median": 1.3083850565108726,
+    "p16": 1.1004220070814115,
+    "p84": 1.5220973421500663,
+    "p2_5": 0.910990634041516,
+    "p97_5": 1.7605895172239372,
+    "relHalfWidth68": 0.16114343899385203
+   },
+   {
+    "seed": 20261210,
+    "fluxScenario": "correlated",
+    "median": 1.312875321953517,
+    "p16": 1.070848648292074,
+    "p84": 1.5676745740193871,
+    "p2_5": 0.8175275914120689,
+    "p97_5": 1.8233961276016588,
+    "relHalfWidth68": 0.18921291207913477
+   },
+   {
+    "seed": 20261210,
+    "fluxScenario": "independent",
+    "median": 1.3168216756223354,
+    "p16": 1.1062268939469757,
+    "p84": 1.5346976010078754,
+    "p2_5": 0.8958975848796423,
+    "p97_5": 1.7485528086323436,
+    "relHalfWidth68": 0.16269124171972743
+   },
+   {
+    "seed": 20261211,
+    "fluxScenario": "correlated",
+    "median": 1.3106610847285076,
+    "p16": 1.0726349551038286,
+    "p84": 1.569703972855219,
+    "p2_5": 0.8504649568046888,
+    "p97_5": 1.8178446267062929,
+    "relHalfWidth68": 0.1896253057114128
+   },
+   {
+    "seed": 20261211,
+    "fluxScenario": "independent",
+    "median": 1.313347654133155,
+    "p16": 1.1068955681244648,
+    "p84": 1.5266290597926455,
+    "p2_5": 0.9176225975470688,
+    "p97_5": 1.7490740072243025,
+    "relHalfWidth68": 0.15979527216090253
+   }
+  ],
+  "prefixes": [
+   {
+    "fluxScenario": "correlated",
+    "N": 500,
+    "median": 1.3024521794946629,
+    "p16": 1.0535618045086634,
+    "p84": 1.5760096553052163
+   },
+   {
+    "fluxScenario": "correlated",
+    "N": 1000,
+    "median": 1.311661810935322,
+    "p16": 1.0799220400041147,
+    "p84": 1.570168581104192
+   },
+   {
+    "fluxScenario": "correlated",
+    "N": 2000,
+    "median": 1.313405196727481,
+    "p16": 1.0717222259133616,
+    "p84": 1.5750098869590483
+   },
+   {
+    "fluxScenario": "correlated",
+    "N": 4000,
+    "median": 1.3096896940241063,
+    "p16": 1.0673489454636151,
+    "p84": 1.565617113200753
+   },
+   {
+    "fluxScenario": "independent",
+    "N": 500,
+    "median": 1.291653039372384,
+    "p16": 1.0912456556293875,
+    "p84": 1.5323368118974225
+   },
+   {
+    "fluxScenario": "independent",
+    "N": 1000,
+    "median": 1.3090249486076986,
+    "p16": 1.09291275355851,
+    "p84": 1.5300371164876632
+   },
+   {
+    "fluxScenario": "independent",
+    "N": 2000,
+    "median": 1.310181705991922,
+    "p16": 1.099986628763207,
+    "p84": 1.5293066337661707
+   },
+   {
+    "fluxScenario": "independent",
+    "N": 4000,
+    "median": 1.3083850565108726,
+    "p16": 1.1004220070814115,
+    "p84": 1.5220973421500663
+   }
+  ],
+  "grid": [
+   {
+    "perDecade": 50,
+    "H": 1.3177421352726613,
+    "D": 0.2637942347691721,
+    "dH_pct": -0.0020865910729694903,
+    "dD_pct": -0.0025218200917276334
+   },
+   {
+    "perDecade": 100,
+    "H": 1.3177574186647356,
+    "D": 0.2637978474323744,
+    "dH_pct": -0.000926798670242146,
+    "dD_pct": -0.0011523541894042921
+   },
+   {
+    "perDecade": 200,
+    "H": 1.3177676548192663,
+    "D": 0.2637995713470381,
+    "dH_pct": -0.00015001991587881847,
+    "dD_pct": -0.0004988633384162
+   },
+   {
+    "perDecade": 400,
+    "H": 1.3177712933626975,
+    "D": 0.2638004503246447,
+    "dH_pct": 0.00012609385571238363,
+    "dD_pct": -0.00016566597298428576
+   },
+   {
+    "perDecade": 800,
+    "H": 1.3177685831786468,
+    "D": 0.2638006834765729,
+    "dH_pct": -0.00007957062352348387,
+    "dD_pct": -0.00007728418984775942
+   }
+  ]
+ }
+}

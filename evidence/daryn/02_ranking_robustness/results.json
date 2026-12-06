@@ -1,0 +1,791 @@
+{
+ "id": "02_ranking_robustness",
+ "preregCommit": "651e99b27cde8ce5141cd1622352f8c00de09609",
+ "manifest": {
+  "gitSha": "4147b596f9c9d8bc25c05350e9c5c13d4c7776e8",
+  "dirty": false,
+  "node": "v22.23.5",
+  "os": "linux 6.18.44-fc-v1252 x64",
+  "seed": 20261205,
+  "command": "scripts/ranking_robustness.ts",
+  "startedUtc": "2026-12-05T11:26:40.991Z",
+  "inputs": {
+   "seed": 20261205,
+   "n": 1000,
+   "thicknesses": [
+    5,
+    10,
+    20,
+    30,
+    40
+   ],
+   "perDecade": 100,
+   "quick": false,
+   "sigmaStopping": 0.042913483701527325,
+   "W": [
+    0,
+    130
+   ],
+   "mode": "primaries"
+  },
+  "dataSha256": {
+   "data/astar/helium.ts": "a5b07aecdae68d43d922c3e1cd3b84eb09917990db9604e53723b787dde1ba64",
+   "data/benchmarks/TEMPLATE.ts": "a5e2fe0c6fbbdcd3cae4ce81152f7eefdcbdf86777cd4b9d4ab5e85b6a8a02eb",
+   "data/gcr/matthia2013.ts": "97e0d616fb20d5a09b0e41376e5038f0c571e97bfd072bad3485fc51234bf0ad",
+   "data/monitors/README.md": "c771ff0f05209c77fa196d88e31c6ed682f6c88c626cf541e9d2c0dad9b7682d",
+   "data/nist/astar/README.md": "e620a65aabc327e17df22658858a4b70021d2556575a85ea7fa058b75cb41088",
+   "data/nist/astar/astar_001_hydrogen.html": "896025091d03c47ec780c877b56b8794c9ac306fcf45c5288499d284b6d5bf9f",
+   "data/nist/astar/astar_013_aluminum.html": "5b5c6c91801763f2283aead655042dd279487a41d2144372ff8dd5f35ffbc693",
+   "data/nist/astar/astar_197_methane.html": "f60645e17149325f28402a493870223fbc909b91692de519a138762cea43cf42",
+   "data/nist/astar/astar_221_polyethylene.html": "3758cef064432ed19878f91353ce42255e730efa19f5f035c1c86ef1aaf68774",
+   "data/nist/astar/astar_276_water.html": "0522f09bf08e069ca02b028c468cc59eac0d86a8437c7075755f884593f9ad4b",
+   "data/nist/pstar/README.md": "f1c46904e87787610b5ced2b68e7513fe9bbdb94f2de9af5c1e5c7ca58315daa",
+   "data/nist/pstar/pstar_001_hydrogen_default.html": "eb9fc0978681ea66e8f42ae1f4beab4b77cbcdd15f3bda56e152728e90841b13",
+   "data/nist/pstar/pstar_013_aluminum_default.html": "0a4bcd11d52912a6e51777cec4e83010f6b7b4e6390f440a53a5ba249f399f1b",
+   "data/pstar/aluminum.ts": "f70f1f2d8dd1bddadbd22b8630397daa5696c1a2943d17919dc386ecc47b1a48",
+   "data/pstar/hydrogen.ts": "a6bbfab3755447761acfe51457d9c7856076c5b538dad81d0e7be1b0d896ef9c",
+   "data/pstar/index.ts": "0044a0971d5852a862ff6301bc85f8bcdb269cf414fa7a2f5b2dd13334698f86",
+   "data/pstar/lead.ts": "326d9e0fc20b8e086e7e8484ccb761a70c2e7830c20a4e7b3429bafeef0ab921",
+   "data/pstar/methane.ts": "3b0416538b5c354e264c2e9f68690ae54346a31f2dd687726f8f9ceb614ca380",
+   "data/pstar/polyethylene.ts": "bdc23ffb2a39398820f604547059fcb718304fb2e12c27e344665e89558d014e",
+   "data/pstar/titanium.ts": "6d75cf1675381beebcc4b999915a7e2fda06a79ceaa0a4f7f5be43b32b958f7a",
+   "data/pstar/types.ts": "d9b19011f3e32c514842ad55d699ca66edb2fdb2ba4a1fc36ec2be74eea8ff5b",
+   "data/pstar/water.ts": "dfdafcd4dbed4f8311a771945f128f4914afc4b6bc80296631923b8b0ce06d26",
+   "data/rad/zeitlin2013.ts": "ba20336f369443e311c3a2d21506c24b1a1250e17798d30e879c22a9cfbe4f7d"
+  },
+  "finishedUtc": "2026-12-05T11:35:13.401Z"
+ },
+ "summary": {
+  "n": 1000,
+  "seed": 20261205,
+  "quick": false,
+  "verdictScenario": "independent",
+  "minPreservedFraction_independent": 0.827,
+  "minPreservedFraction_common": 1,
+  "worstT_independent": 40,
+  "worstPair_independent": "polyethylene<water",
+  "fluxScenarioMin_independent": "correlated",
+  "fluxScenarioMin_common": "correlated",
+  "worstT_common": 5,
+  "worstPair_common": "hydrogen<methane",
+  "p1Holds": false,
+  "threshold": 0.95,
+  "seconds": 512.401,
+  "preserved_independent_t5": 0.855,
+  "preserved_independent_correlated_t5": 0.855,
+  "preserved_independent_independent_t5": 0.855,
+  "preserved_independent_t10": 0.845,
+  "preserved_independent_correlated_t10": 0.845,
+  "preserved_independent_independent_t10": 0.847,
+  "preserved_independent_t20": 0.837,
+  "preserved_independent_correlated_t20": 0.837,
+  "preserved_independent_independent_t20": 0.837,
+  "preserved_independent_t30": 0.833,
+  "preserved_independent_correlated_t30": 0.833,
+  "preserved_independent_independent_t30": 0.833,
+  "preserved_independent_t40": 0.827,
+  "preserved_independent_correlated_t40": 0.827,
+  "preserved_independent_independent_t40": 0.829,
+  "preserved_common_t5": 1,
+  "preserved_common_correlated_t5": 1,
+  "preserved_common_independent_t5": 1,
+  "preserved_common_t10": 1,
+  "preserved_common_correlated_t10": 1,
+  "preserved_common_independent_t10": 1,
+  "preserved_common_t20": 1,
+  "preserved_common_correlated_t20": 1,
+  "preserved_common_independent_t20": 1,
+  "preserved_common_t30": 1,
+  "preserved_common_correlated_t30": 1,
+  "preserved_common_independent_t30": 1,
+  "preserved_common_t40": 1,
+  "preserved_common_correlated_t40": 1,
+  "preserved_common_independent_t40": 1
+ },
+ "tables": {
+  "preserved": [
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "preserved": 0.855
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "preserved": 0.845
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "preserved": 0.837
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "preserved": 0.833
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "preserved": 0.827
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 5,
+    "preserved": 0.855
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 10,
+    "preserved": 0.847
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 20,
+    "preserved": 0.837
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 30,
+    "preserved": 0.833
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 40,
+    "preserved": 0.829
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 5,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 10,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 20,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 30,
+    "preserved": 1
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 40,
+    "preserved": 1
+   }
+  ],
+  "pairFlips": [
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "methane<polyethylene",
+    "flipped": 0.014
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "polyethylene<water",
+    "flipped": 0.131
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "methane<polyethylene",
+    "flipped": 0.016
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "polyethylene<water",
+    "flipped": 0.139
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "polyethylene<water",
+    "flipped": 0.146
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "polyethylene<water",
+    "flipped": 0.15
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "polyethylene<water",
+    "flipped": 0.156
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "methane<polyethylene",
+    "flipped": 0.014
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "polyethylene<water",
+    "flipped": 0.131
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "methane<polyethylene",
+    "flipped": 0.016
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "polyethylene<water",
+    "flipped": 0.137
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "polyethylene<water",
+    "flipped": 0.146
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "polyethylene<water",
+    "flipped": 0.15
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "methane<polyethylene",
+    "flipped": 0.017
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "polyethylene<water",
+    "flipped": 0.154
+   },
+   {
+    "stopScenario": "independent",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 5,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 10,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 20,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 30,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "correlated",
+    "t": 40,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 5,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 10,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 20,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 30,
+    "pair": "water<aluminum",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "hydrogen<methane",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "methane<polyethylene",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "polyethylene<water",
+    "flipped": 0
+   },
+   {
+    "stopScenario": "common",
+    "fluxScenario": "independent",
+    "t": 40,
+    "pair": "water<aluminum",
+    "flipped": 0
+   }
+  ]
+ }
+}
