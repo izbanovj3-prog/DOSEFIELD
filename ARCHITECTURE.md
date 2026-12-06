@@ -325,9 +325,10 @@ index.html, methods.html: равны после замены имён файло
 export type Lang = 'ru' | 'en';
 export const LANGS: readonly Lang[];                 // ['ru', 'en']
 export const DEFAULT_LANG: Lang;                     // 'ru'
-export function currentLang(): Lang;                 // ?lang= → localStorage 'dosefield.lang.v1' → 'ru'
-export function t(key: string): string;              // строка словаря на текущем языке; неизвестный ключ — ошибка в тестах
-export function tu(s: string): string;               // перевод слов/единиц ВНУТРИ уже отформатированной строки (цифры не трогает)
+export function resolveLang(search: string, stored: string | null): Lang; // чистая: ?lang= → сохранённое → 'ru'; неверные значения пропускаются
+export function currentLang(): Lang;                 // resolveLang(location.search, localStorage 'dosefield.lang.v1'); в Node (нет window) — 'ru'
+export function t(key: string, lang?: Lang): string; // строка словаря; неизвестный ключ → Error
+export function tu(s: string, lang?: Lang): string;  // перевод слов/единиц ВНУТРИ уже отформатированной строки; цифры, знаки и порядок чисел не меняет; в 'en' — тождество
 export function applyStatic(root?: ParentNode): void; // data-i18n / data-i18n-attr → textContent / атрибуты; <html lang>, <title>
 export function initLangToggle(): void;              // кнопка .lang-toggle: сохранить выбор, ?lang= в URL, перезагрузить страницу
 ```
@@ -346,9 +347,13 @@ export function initLangToggle(): void;              // кнопка .lang-toggl
   единицы рядом с числом переводятся отдельной строкой словаря или обёрткой `tu(\`…\`)` снаружи
   шаблона. Расчётные вызовы, воркер и данные не трогаются. Русские единицы: мЗв/сут, мГр/сут,
   г/см², МэВ, ГэВ/нукл., Зв.
+- `i18n.ts` и словари импортируются в Node без DOM (тесты). Чистая `extractSection(md, heading)` —
+  в `src/ui/mdSection.ts` (без DOM); ею пользуются `methods.ts`, тесты и хеш перевода раздела README.
 - **Methods**: `methods.ts` берёт `METHODS.md` и раздел README (EN) либо `METHODS.ru.md` и
   `LIMITATIONS.ru.md` (RU). Первая строка каждого перевода —
-  `<!-- translation-of: <файл>[#<раздел>] sha256:<хеш исходного текста> -->`; тест сверяет хеш с
+  `<!-- translation-of: <файл>[#<раздел>] sha256:<хеш исходного текста> -->` (хеш — sha256 hex
+  UTF-8 текста: для `METHODS.md` — весь файл; для раздела README — результат
+  `extractSection(README.md, 'Limitations, structured')`); тест сверяет хеш с
   текущим оригиналом (перевод устарел → красный тест), а также числа, формулы (`$…$`, блоки кода),
   ссылки и якоря `id` (одинаковые множества в оригинале и переводе). Якоря, на которые ссылаются
   страницы (`#limitations` и т. п.), есть на обоих языках.
