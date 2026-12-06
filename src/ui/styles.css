@@ -140,6 +140,10 @@ h3 {
   align-items: center;
   gap: 6px 14px;
   flex-wrap: wrap;
+  /* gives way to the navigation: the subtitle wraps under the name instead of pushing the
+     buttons onto a second masthead row (1280-px projector; the RU/EN button made the row longer) */
+  flex: 1 1 300px;
+  min-width: 0;
 }
 .wordmark:before {
   content: "";
@@ -177,6 +181,8 @@ h3 {
   margin: 4px 0 0;
   font-size: 14px;
   color: var(--dim);
+  flex: 1 1 260px;
+  min-width: 0;
 }
 .version {
   font-family: var(--mono);

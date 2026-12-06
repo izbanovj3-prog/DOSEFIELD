@@ -941,7 +941,8 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(tf('chart.timeline.reached', { day: Math.round(crossDay) }), x, pad.t + plotH - 8);
+      const reached = tf('chart.timeline.reached', { day: Math.round(crossDay) });
+      ctx.fillText(reached, clampCenter(x, ctx.measureText(reached).width, cssW), pad.t + plotH - 8);
     }
     ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
@@ -958,6 +959,11 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
 //   · shielded panel  → RESIDUAL energy E_out at the scoring point behind the stack, 1…1e5
 // The two are different physical variables. Nothing is re-projected from one axis onto the
 // other, and they are never superimposed: side by side, separately labelled, separate scales.
+/** x for a centred label of width w that keeps it inside the canvas (a no-op when it fits). */
+function clampCenter(x: number, w: number, cssW: number): number {
+  return Math.max(2 + w / 2, Math.min(x, cssW - 2 - w / 2));
+}
+
 function fmtEnergy(T: number): string {
   if (T >= 1000) return tu(`${(T / 1000).toFixed(T >= 10000 ? 0 : 1)}k`);
   return String(Math.round(T));
@@ -1036,14 +1042,21 @@ function renderSpectrumChart(
   }
   // x grid: one line per decade of this panel's energy variable
   for (let ex = xExpLo; ex <= xExpHi; ex++) {
-    const T = Math.pow(10, ex);
-    const x = xOf(T);
+    const x = xOf(Math.pow(10, ex));
     ctx.strokeStyle = PAL.gridFaint;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
-    ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
-    // keep the last tick label inside the canvas (a no-op for the short English «100k»)
-    const tick = fmtEnergy(T);
-    ctx.fillText(tick, Math.min(x, cssW - 2 - ctx.measureText(tick).width / 2), cssH - pad.b + 18);
+  }
+  // tick labels, right to left: each kept inside the canvas, and one that would overlap its right
+  // neighbour is left out (narrow screens; the Russian «тыс.» is wider than «k») — a no-op when all fit
+  ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
+  let leftEdge = Infinity;
+  for (let ex = xExpHi; ex >= xExpLo; ex--) {
+    const tick = fmtEnergy(Math.pow(10, ex));
+    const w = ctx.measureText(tick).width;
+    const cx = Math.min(xOf(Math.pow(10, ex)), cssW - 2 - w / 2);
+    if (cx + w / 2 + 4 > leftEdge) continue;
+    ctx.fillText(tick, cx, cssH - pad.b + 18);
+    leftEdge = cx - w / 2;
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
@@ -1082,8 +1095,13 @@ function renderSpectrumChart(
   ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = PAL.accent; ctx.textAlign = px > pad.l + plotW * 0.7 ? 'right' : 'left';
-  ctx.fillText(tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) }), px + (px > pad.l + plotW * 0.7 ? -6 : 6), pad.t + 12);
+  // right of the marker, or left of it near the right edge — and left of it whenever the label
+  // would not fit on the right (narrow screens)
+  const peakLabel = tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) });
+  const peakW = ctx.measureText(peakLabel).width;
+  const peakLeft = px > pad.l + plotW * 0.7 || px + 6 + peakW > cssW - 2;
+  ctx.fillStyle = PAL.accent; ctx.textAlign = peakLeft ? 'right' : 'left';
+  ctx.fillText(peakLabel, peakLeft ? Math.max(px - 6, 2 + peakW) : px + 6, pad.t + 12);
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
 }
