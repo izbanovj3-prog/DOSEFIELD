@@ -133,6 +133,27 @@ describe.each(SPECS)('$file', (spec) => {
     expect(mdFacts(load().body).tables, `${spec.file}: tables`).toEqual(original().tables);
   });
 
+  // multisets alone would accept two numbers swapped between the rows or cells of a table (Critic,
+  // stage 2, round 2): table rows line up one to one, so each row's numbers must keep their order
+  it('table rows: the same numbers in the same order, row by row', () => {
+    const rows = (md: string): string[] => {
+      const out: string[] = [];
+      let fence = false;
+      for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
+        if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+        else if (!fence && /^\s*\|/.test(line) && !/^\s*\|[\s|:-]+\|\s*$/.test(line)) out.push(line);
+      }
+      return out;
+    };
+    // numbers in code spans (file names such as `test/phase3.test.ts`) are compared as a multiset above
+    const nums = (row: string): string => (row.replace(/`[^`]*`/g, ' ').match(/\d+(?:\.\d+)?/g) ?? []).join(' ');
+    const a = rows(spec.source().toString('utf8'));
+    const b = rows(load().body);
+    expect(b.length, `${spec.file}: table rows`).toBe(a.length);
+    const diffs = a.flatMap((row, i) => (nums(row) === nums(b[i]!) ? [] : [`row ${i + 1}\n    original:    ${nums(row)}\n    translation: ${nums(b[i]!)}`]));
+    expect(diffs, `${spec.file}: numbers out of order in a table row`).toEqual([]);
+  });
+
   it('no untranslated prose (Latin prose without any Cyrillic)', () => {
     expect(original().units.some(isLatinProse), 'original has prose (sanity)').toBe(true);
     expect(untranslatedUnits(mdFacts(load().body)), `${spec.file}: paragraphs / rows / headings left in English`).toEqual([]);
