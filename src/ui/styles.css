@@ -217,9 +217,22 @@ h3 {
   color: var(--accent);
   border-color: var(--accent);
 }
-.theme-toggle {
+.theme-toggle,
+.lang-toggle {
   flex: none;
   border-radius: 99px !important;
+}
+/* language + theme buttons: one unit, never split across lines */
+.mast-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.lang-toggle {
+  min-width: 46px;
+  font-family: var(--mono);
+  letter-spacing: .04em;
 }
 .scope-link {
   color: var(--accent);
@@ -655,6 +668,9 @@ h3 {
 }
 .matgrid button[data-mat=polyethylene]:before {
   content: "PE";
+}
+:root:lang(ru) .matgrid button[data-mat=polyethylene]:before {
+  content: "ПЭ";
 }
 .matgrid button[data-mat=water] {
   --mat: var(--water);

@@ -4,13 +4,19 @@
  * — nothing here is typed by hand, so the footer cannot silently drift.
  */
 import { BUILD_INFO } from './buildInfo.js';
+import { tf } from './i18n.js';
 
 const REPO_URL = 'https://github.com/izbanovj3-prog/DOSEFIELD';
 
 export function renderProvenance(el: HTMLElement | null): void {
   if (!el) return;
   const b = BUILD_INFO;
-  el.innerHTML =
-    `Live build: commit <a href="${REPO_URL}/commit/${b.commit}" target="_blank" rel="noopener">${b.commit}</a>` +
-    ` · ${b.testsPassing}/${b.testsTotal} tests passing · verified ${b.verifiedAt}`;
+  // the values are generated build constants (commit hash, counts, date), not user data
+  el.innerHTML = tf('common.provenance.html', {
+    repo: REPO_URL,
+    commit: b.commit,
+    passing: b.testsPassing,
+    total: b.testsTotal,
+    date: b.verifiedAt,
+  });
 }

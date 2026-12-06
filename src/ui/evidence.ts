@@ -10,6 +10,7 @@ import './styles.css';
 import { renderProvenance } from './provenance.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
+import { applyStatic, initLangToggle, t, tf } from './i18n.js';
 import hypothesesRaw from '../../evidence/daryn/hypotheses.json?raw';
 import figuresRaw from '../../figures/stand/figures.json?raw';
 // type only (erased at build time): the figures.json entry type, shared with src/report/standFigures.ts
@@ -41,6 +42,11 @@ const SVG_URL: Record<string, string> = {
   fig09_shielding_curves: new URL('../../figures/stand/fig09_shielding_curves.svg', import.meta.url).href,
   fig10_hypotheses: new URL('../../figures/stand/fig10_hypotheses.svg', import.meta.url).href,
 };
+
+applyStatic(); // first: the static frame in the page's language before anything is drawn
+// the page's one <h1> carries no data-i18n attribute (its markup is pinned by test/ui/evidencePage.test.ts)
+const pageTitle = document.querySelector('#doc > h1');
+if (pageTitle) pageTitle.textContent = t('evidence.h1');
 
 const hypotheses = JSON.parse(hypothesesRaw) as Hypothesis[];
 const figures = JSON.parse(figuresRaw) as ManifestEntry[];
@@ -79,9 +85,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: { text?: string
 const code = (s: string): HTMLElement => el('code', { text: s });
 
 function renderHypotheses(host: HTMLElement): void {
-  const head = ['Hypothesis', 'Prediction', 'Result', 'Verdict', 'Pre-registered'];
+  const head = [t('evidence.col.hypothesis'), t('evidence.col.prediction'), t('evidence.col.result'), t('evidence.col.verdict'), t('evidence.col.prereg')];
   const table = el('table', { cls: 'hyp-table' });
-  table.append(el('caption', { cls: 'sr-only', text: 'Hypotheses, predictions, results and verdicts' }));
+  table.append(el('caption', { cls: 'sr-only', text: t('evidence.table.caption') }));
   const thead = el('thead');
   const hr = el('tr');
   for (const h of head) {
@@ -101,7 +107,7 @@ function renderHypotheses(host: HTMLElement): void {
     };
     const idCell = el('th', {}, el('strong', { lang: 'ru', text: label(h.id) }));
     idCell.scope = 'row';
-    if (h.posthoc) idCell.append(el('span', { cls: 'hyp-posthoc', text: 'post hoc' }));
+    if (h.posthoc) idCell.append(el('span', { cls: 'hyp-posthoc', text: t('evidence.posthoc') }));
     tr.append(idCell);
     tr.append(cell(head[1]!, el('p', { lang: 'ru', text: h.statement }), el('p', { lang: 'ru', cls: 'hyp-pred', text: h.prediction })));
     tr.append(cell(head[2]!, el('p', { lang: 'ru', text: h.value }), resultSource(h)));
@@ -112,7 +118,7 @@ function renderHypotheses(host: HTMLElement): void {
         head[4]!,
         h.preregCommit && h.preregFile
           ? el('span', {}, code(h.preregCommit.slice(0, 7)), el('br'), el('span', { cls: 'hyp-src', text: h.preregFile }))
-          : el('span', { text: 'no — noticed after the numbers' }),
+          : el('span', { text: t('evidence.notPrereg') }),
       ),
     );
     tbody.append(tr);
@@ -158,15 +164,14 @@ if (hypHost) renderHypotheses(hypHost);
 const note = document.getElementById('hypNote');
 if (note) {
   const waiting = hypotheses.filter((h) => h.verdict === 'no-data').map((h) => label(h.id));
-  note.textContent =
-    (waiting.length ? `«нет данных» (${waiting.join(', ')}): the result file does not exist yet. ` : '') +
-    'The predictions of the individual analyses (01, 04–07) and their verdicts are in figure 10 below.';
+  note.textContent = (waiting.length ? tf('evidence.note.waiting', { ids: waiting.join(', ') }) : '') + t('evidence.note.fig10');
 }
 const figHost = document.getElementById('figList');
 if (figHost) renderFigures(figHost);
 
 renderVersion();
 initTheme();
+initLangToggle();
 renderProvenance(document.getElementById('provenance'));
 
 if (location.hash) {
