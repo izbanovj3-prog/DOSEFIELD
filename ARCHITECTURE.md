@@ -41,6 +41,7 @@ hypotheses          tsx scripts/hypotheses.ts            [-- --quick]
 validate:benchmark  tsx scripts/validate_benchmark.ts    -- --id=<id>
 runs:list           tsx scripts/runs_list.ts
 figures:stand       tsx src/report/standFigures.ts
+figures:stand-print tsx src/report/standFigures.ts --print
 ```
 
 ## 2. Формат результатов и журнал прогонов
@@ -295,6 +296,12 @@ index.html, methods.html: равны после замены имён файло
 «Рис. N» + название; под рисунком мелко: источник данных и команда; числа только из
 `results.json`; прямые подписи кривых; светлый фон, лёгкая миллиметровка; красный только для
 «не прошло / лимит».
+
+Печатный набор (`figures/stand_print/`, `npm run figures:stand-print`): те же рисунки, каждый нарисован
+сразу под ширину своей колонки на стенде 135 × 125 см (`PRINT_WIDTH_CM`; раскладка —
+`rknp/stand_layout_135x125.md`), PNG 300 dpi + векторный PDF того же размера. Печать в 100 %:
+подписи ≥ 24 pt (нижние индексы тоже), заголовки 39,6 pt. Подпись под рисунком не печатается,
+строка «Источник» — короткая (файлы без ключей). Числа и сверки — те же, что у 45-сантиметрового набора.
 
 ## 9. Тесты по контракту (Tests)
 
