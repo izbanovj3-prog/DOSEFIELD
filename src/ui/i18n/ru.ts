@@ -259,6 +259,7 @@ export const RU: Record<string, string> = {
   'evidence.table.caption': 'Гипотезы, прогнозы, результаты и вердикты',
   'evidence.posthoc': 'апостериорная',
   'evidence.notPrereg': 'нет — замечена после получения чисел',
+  'evidence.commitTitle': 'Коммит предрегистрации {commit} на GitHub',
   'evidence.note.waiting': '«нет данных» ({ids}): файла результатов пока нет. ',
   'evidence.note.fig10': 'Прогнозы отдельных анализов (01, 04–07) и их вердикты — на рис. 10 ниже.',
 };

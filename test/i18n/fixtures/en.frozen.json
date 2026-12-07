@@ -197,6 +197,7 @@
  "evidence.table.caption": "Hypotheses, predictions, results and verdicts",
  "evidence.posthoc": "post hoc",
  "evidence.notPrereg": "no — noticed after the numbers",
+ "evidence.commitTitle": "Pre-registration commit {commit} on GitHub",
  "evidence.note.waiting": "«нет данных» ({ids}): the result file does not exist yet. ",
  "evidence.note.fig10": "The predictions of the individual analyses (01, 04–07) and their verdicts are in figure 10 below."
 }

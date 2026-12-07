@@ -7,7 +7,7 @@
  * The page builds its DOM with textContent only: no data string reaches innerHTML.
  */
 import './styles.css';
-import { renderProvenance } from './provenance.js';
+import { REPO_URL, renderProvenance } from './provenance.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import { applyStatic, initLangToggle, t, tf } from './i18n.js';
@@ -71,7 +71,7 @@ function resultSource(h: Hypothesis): HTMLElement {
     const when = /08_second_measurement/.test(p) ? 'после внесения второго измерения' : 'после расчёта';
     return el('p', { cls: 'hyp-src', lang: 'ru', text: `нет данных — файл появится ${when}` });
   }
-  return el('p', { cls: 'hyp-src' }, code(p));
+  return el('p', { cls: 'hyp-src' }, pathLink(p));
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: { text?: string; cls?: string; lang?: string } = {}, ...kids: Node[]): HTMLElementTagNameMap[K] {
@@ -83,6 +83,23 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: { text?: string
   return e;
 }
 const code = (s: string): HTMLElement => el('code', { text: s });
+
+/** A link to the repository on GitHub that opens in a new tab; its text is set by the caller. */
+function ghLink(href: string, ...kids: Node[]): HTMLAnchorElement {
+  const a = el('a', {}, ...kids);
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+/** A repository path as code, linked to the file on the main branch (a pattern like «01…07» stays text). */
+const pathLink = (p: string): Node => (/^[\w./-]+$/.test(p) ? ghLink(`${REPO_URL}/blob/main/${p}`, code(p)) : code(p));
+
+function commitLink(full: string): HTMLAnchorElement {
+  const a = ghLink(`${REPO_URL}/commit/${full}`, code(full.slice(0, 7)));
+  a.title = tf('evidence.commitTitle', { commit: full });
+  return a;
+}
 
 function renderHypotheses(host: HTMLElement): void {
   const head = [t('evidence.col.hypothesis'), t('evidence.col.prediction'), t('evidence.col.result'), t('evidence.col.verdict'), t('evidence.col.prereg')];
@@ -116,8 +133,15 @@ function renderHypotheses(host: HTMLElement): void {
     tr.append(
       cell(
         head[4]!,
+        // the commit that fixed the prediction, and the pre-registration file exactly as it was committed
         h.preregCommit && h.preregFile
-          ? el('span', {}, code(h.preregCommit.slice(0, 7)), el('br'), el('span', { cls: 'hyp-src', text: h.preregFile }))
+          ? el(
+              'span',
+              {},
+              commitLink(h.preregCommit),
+              el('br'),
+              el('span', { cls: 'hyp-src' }, ghLink(`${REPO_URL}/blob/${h.preregCommit}/${h.preregFile}`, document.createTextNode(h.preregFile))),
+            )
           : el('span', { text: t('evidence.notPrereg') }),
       ),
     );
@@ -148,7 +172,7 @@ function renderFigures(host: HTMLElement): void {
     const sources = el('p', { cls: 'fig-src' }, document.createTextNode('Источник: '));
     f.sources.forEach((s, i) => {
       if (i) sources.append(document.createTextNode(', '));
-      sources.append(code(s));
+      sources.append(pathLink(s));
     });
     const cap = el('figcaption', {}, el('strong', { text: f.title }), el('p', { text: f.caption }), sources);
     // the whole figure is Russian: image alt, link label and caption
