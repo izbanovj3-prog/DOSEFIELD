@@ -1434,7 +1434,10 @@ input[type=range]:focus-visible {
 }
 /* a file path in a section heading is one unbreakable word; at 390 px it pushed the page
    ~40 px wider than the screen. Let it wrap (only when it would overflow). */
-.doc-page :is(h1, h2, h3, h4) code {
+.doc-page :is(h1, h2, h3, h4) code,
+/* the same for a long path inline in running text (methods: `evidence/liquid_constants_sensitivity.md`
+   made the page 10 px wider than a 375 px screen); code blocks keep their own horizontal scroll */
+.doc-page :not(pre) > code {
   overflow-wrap: anywhere;
 }
 .doc-page pre {
@@ -1784,6 +1787,10 @@ input[type=range]:focus-visible {
   .rad-table th,
   .rad-table td {
     padding: 5px;
+  }
+  /* «отношение», «измерено (RAD)» did not wrap: the Russian table was 9 px wider than a 375 px screen */
+  .rad-table th {
+    hyphens: auto;
   }
 }
 /* ---- graph-paper ground --------------------------------------------------------- */

@@ -236,7 +236,7 @@ export const EN: Record<string, string> = {
   'evidence.hyp.loading': 'Loading hypotheses…',
   'evidence.fig.h2': 'Stand figures',
   'evidence.fig.intro.html':
-    'Ten figures, 45 cm wide on the stand (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. Select a figure to open it full size.',
+    'Ten figures, 45 cm wide (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. The printed stand carries Рис. 1, 3, 4, 8, 9 and 10 redrawn at the width of its columns (<code>figures/stand_print/</code>, labels ≥ 24 pt); Рис. 2, 5, 6 and 7 go on the A3 handout. Select a figure to open it full size.',
   'evidence.col.hypothesis': 'Hypothesis',
   'evidence.col.prediction': 'Prediction',
   'evidence.col.result': 'Result',

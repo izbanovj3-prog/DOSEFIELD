@@ -250,7 +250,7 @@ export const RU: Record<string, string> = {
   'evidence.hyp.loading': 'Загрузка гипотез…',
   'evidence.fig.h2': 'Рисунки стенда',
   'evidence.fig.intro.html':
-    'Десять рисунков шириной 45 см на стенде (PNG 300 dpi в <code>figures/stand/</code>); здесь — в SVG. Выберите рисунок, чтобы открыть его в полном размере.',
+    'Десять рисунков шириной 45 см (PNG 300 dpi в <code>figures/stand/</code>); здесь — в SVG. На стенде — Рис. 1, 3, 4, 8, 9 и 10, перерисованные под ширину колонок (<code>figures/stand_print/</code>, подписи не меньше 24 pt); Рис. 2, 5, 6 и 7 — в раздаточном листе A3. Выберите рисунок, чтобы открыть его в полном размере.',
   'evidence.col.hypothesis': 'Гипотеза',
   'evidence.col.prediction': 'Прогноз',
   'evidence.col.result': 'Результат',
