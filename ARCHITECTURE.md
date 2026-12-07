@@ -44,6 +44,7 @@ figures:stand       tsx src/report/standFigures.ts
 figures:stand-print tsx src/report/standFigures.ts --print
 stand:qr            tsx scripts/stand_qr.ts
 stand:layout        tsx scripts/stand_layout.ts
+paper:ru            python3 scripts/build_paper_ru_docx.py   (pandoc + python-docx; русский DRAFT работы)
 ```
 
 ## 2. Формат результатов и журнал прогонов

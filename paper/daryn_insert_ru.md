@@ -216,7 +216,7 @@ H₂ < CH₄ < ПЭ < вода < Al сохранился только в 82,7–
 ```bash
 git clone https://github.com/izbanovj3-prog/DOSEFIELD.git && cd DOSEFIELD
 npm ci
-npm test                       # 755 тестов; в полном клоне 753 проходят, 2 пропущены (нет записи Оулу; медленная перестройка Рис. 5)
+npm test                       # 780 тестов; в полном клоне 778 проходят, 2 пропущены (нет записи Оулу; медленная перестройка Рис. 5)
 npm run prereg:check           # порядок «пререг → результат» по истории git
 npm run hypotheses -- --quick  # вердикты H0, П1–П3 из закоммиченных результатов (без записи)
 npx tsx scripts/reproduce_paper1.ts            # числа статьи → paper1_results.json
