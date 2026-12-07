@@ -1500,7 +1500,7 @@ function fig10Data() {
     },
     {
       id: '07',
-      claim: 'Скорость: медиана времени кривой H(t) (как Fig. 1 сайта) < 1 с',
+      claim: 'Скорость: медиана времени кривой H(t) (как График 1 сайта) < 1 с',
       result: `${ru(curve / 1000, 2)} с (IQR ${ru(sNum('07_perf_bench', 'curve_iqr_ms') / 1000, 3)} с; ${cpuRu(str(summaryOf('07_perf_bench').cpu, 'cpu'))})`,
       verdict: (under1s ? 'confirmed' : 'falsified') as Verdict,
       verdictRu: under1s ? 'подтверждён' : 'опровергнут',
@@ -1593,7 +1593,7 @@ export const FIGURES = [
       `кривые потока на панели а (\`differentialFluxMatthia(Z, E, W)\` при W = 0 и W = ${ru(d.Wmsl, 2)}) и доли групп Z в H при W = ${ru(d.Wmsl, 2)} (панель б: ${d.groups.map((g, i) => `${g} ${pct(d.sharesM[i]!, 1)}`).join(', ')}) — \`computeFreeSpaceDose(W_CRUISE_2012)\`; доли при W = 0 сверены с замороженным \`${F_P1}\``,
     caption: (d: Fig02) =>
       `Поток ядер ГКЛ при солнечном минимуме (W = 0) и в период перелёта MSL (W = ${ru(d.Wmsl, 2)}) и доли групп Z в H в свободном пространстве: ядра Z 9–28 дают ${pct(d.shares0[4]!, 1)} H при W = 0, хотя их поток на порядки ниже протонного (а).`,
-    site: 'Fig. 3 (спектр без защиты, вклад в H по энергии)',
+    site: 'График 3 (спектр без защиты, вклад в H по энергии)',
     sources: [
       SRC.p1('W.headline; freeSpace.W0.perSpecies, freeSpace.W0.H; speciesShares_W0_pct (пересчёт computeFreeSpaceDose(0) сверен)'),
       { file: 'data/gcr/matthia2013.ts', keys: `differentialFluxMatthia(Z, E, W); доли при W = 47,50 — computeFreeSpaceDose(W_CRUISE_2012), в JSON не хранятся` },
@@ -1685,7 +1685,7 @@ export const FIGURES = [
     title: 'Рис. 9. Эквивалентная доза за защитой и проверка П1',
     caption: (d: Fig09) =>
       `При равной толщине лёгкие материалы защищают лучше (а), но при независимой неточности S защиты порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется лишь в ${ru(100 * d.p1.lo, 1)}–${pct(100 * d.p1.hi, 1)} из ${ru(d.p1.n, 0)} выборок, ниже порога ${pct(100 * d.p1.threshold, 0)}: П1 опровергнута; чаще всего меняются местами полиэтилен и вода (б); ${d.p1.scenarioNote}.`,
-    site: 'Fig. 1 (доза от толщины, при выбранном W)',
+    site: 'График 1 (доза от толщины, при выбранном W)',
     sources: [
       SRC.p1('sweep[].{material,t,H_prim,H_frag} (W = 0); unc.total'),
       SRC.r('02_ranking_robustness', 'tables.preserved, tables.pairFlips (polyethylene<water); summary.minPreservedFraction_independent, threshold, p1Holds, n'),

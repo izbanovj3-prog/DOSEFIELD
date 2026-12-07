@@ -134,7 +134,9 @@ export const EN: Record<string, string> = {
     'Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked.',
   'index.legend.current': 'current',
   'index.legend.band': '± input uncertainty (active material)',
+  'index.chart.stand.html': 'On the printed stand: <a href="./evidence.html#fig-09">Рис. 9</a>',
   'index.timeline.h2': 'Cumulative Dose Over Mission',
+  'index.timeline.stand': 'On the printed stand: no separate figure (site only)',
   'index.timeline.aria':
     'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked.',
   'index.spectrum.h2': 'Dose Rate Contribution by Ion Energy',
@@ -144,7 +146,9 @@ export const EN: Record<string, string> = {
     'Log-log line chart: dose-equivalent contribution per decade of ion kinetic energy from 10 to 100,000 MeV per nucleon for the incident GCR field, with the peak-contribution energy marked.',
   'index.spectrum.total': 'total (all Z = 1–28)',
   'index.spectrum.showIons': 'Show H·He·C·O·Fe',
+  'index.spectrum.stand.html': 'On the printed stand: <a href="./evidence.html#fig-02">Рис. 2</a>',
   'index.shielded.h2': 'Same Contribution, Behind the Shield',
+  'index.shielded.stand': 'On the printed stand: no separate figure (site only)',
   'index.shielded.note.html':
     'Residual field at the scoring point · dose-equivalent contribution per decade of <strong>residual</strong> energy, dH/dlog₁₀E_out · updates with shield material, areal density, solar modulation and nuclear mode.',
   'index.shielded.warning.html':
@@ -157,6 +161,7 @@ export const EN: Record<string, string> = {
   'index.validation.running': 'Running…',
   'index.validation.runningHint': 'Running live physics checks…',
   'index.validation.hint': 'Runs the live physics checks behind this model.',
+  'index.validation.stand.html': 'On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)',
   'index.self.summary': 'Automated self-checks',
   'index.self.running': 'running…',
   'index.self.hint': 'Model invariants re-verified on every configuration change.',

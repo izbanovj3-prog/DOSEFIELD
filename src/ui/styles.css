@@ -1831,7 +1831,7 @@ body {
 html {
   scroll-padding-top: 16px;
 }
-/* ---- figure counter: Fig. 1–4 in DOM order of the chart panels ------------------ */
+/* ---- figure counter: Fig. 1–4 (EN) / График 1–4 (RU) in DOM order of the chart panels */
 .deck {
   counter-reset: fig;
 }
@@ -1851,6 +1851,23 @@ html {
   background: var(--accent-soft);
   border-radius: 4px;
   vertical-align: 3px;
+}
+/* Russian page: «График N» («Рис. N» is reserved for the ten stand figures) */
+:root[lang=ru] .chart h2:before,
+:root[lang=ru] .timeline-panel h2:before,
+:root[lang=ru] .spectrum-panel h2:before {
+  content: "График " counter(fig);
+}
+/* «на стенде — Рис. N» under each chart: which printed stand figure shows the same thing */
+.stand-ref {
+  margin: 10px 0 0;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.stand-ref a {
+  color: var(--accent);
+  font-weight: 600;
 }
 /* ---- entrance motion (only when the user allows motion) ------------------------- */
 @media (prefers-reduced-motion: no-preference) {
