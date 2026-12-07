@@ -43,6 +43,7 @@ runs:list           tsx scripts/runs_list.ts
 figures:stand       tsx src/report/standFigures.ts
 figures:stand-print tsx src/report/standFigures.ts --print
 stand:qr            tsx scripts/stand_qr.ts
+stand:layout        tsx scripts/stand_layout.ts
 ```
 
 ## 2. Формат результатов и журнал прогонов
