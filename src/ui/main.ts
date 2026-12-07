@@ -551,6 +551,16 @@ function fillFit(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   if (ctx.measureText(text).width > maxW) ctx.fillText(text, x, y, Math.max(1, maxW));
   else ctx.fillText(text, x, y);
 }
+/**
+ * Step between labelled ticks: the usual `base`, doubled only while neighbouring labels would touch
+ * (narrow screens). Where the usual step fits, it is returned unchanged.
+ */
+function tickStep(ctx: CanvasRenderingContext2D, base: number, span: number, plotW: number, widest: string): number {
+  const need = ctx.measureText(widest).width + 8;
+  let step = base;
+  while (step < span && (step / span) * plotW < need) step *= 2;
+  return step;
+}
 /** Room for a label centred at cx on a canvas cssW wide. */
 const centredRoom = (cx: number, cssW: number): number => 2 * Math.min(cx, cssW - cx) - 4;
 
@@ -703,11 +713,12 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.textAlign = 'right'; ctx.fillText(h.toFixed(1), pad.l - 8, y + 4);
   }
+  const tLabelStep = tickStep(ctx, 5, tMax, plotW, String(tMax)); // 5 g/cm² unless the labels would touch
   for (let t = 0; t <= tMax; t += 5) {
     const x = xOf(t);
     ctx.strokeStyle = PAL.gridFaint;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
-    ctx.textAlign = 'center'; ctx.fillText(String(t), x, cssH - pad.b + 18);
+    if (t % tLabelStep === 0) { ctx.textAlign = 'center'; ctx.fillText(String(t), x, cssH - pad.b + 18); }
   }
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
@@ -910,14 +921,15 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   const yOf = (sv: number) => pad.t + plotH - (Math.min(sv, yMax) / yMax) * plotH;
 
   ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
-  const ystep = yMax > 0.5 ? 0.1 : 0.02;
+  let ystep = yMax > 0.5 ? 0.1 : 0.02;
+  while ((ystep / yMax) * plotH < 16) ystep *= 2; // long, high-dose missions: no stacked tick labels
   for (let v = 0; v <= yMax + 1e-9; v += ystep) {
     const y = yOf(v);
     ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.fillStyle = PAL.dim; ctx.textAlign = 'right'; ctx.fillText(v.toFixed(2), pad.l - 8, y + 4);
   }
-  const xstep = days <= 30 ? 5 : days <= 200 ? 30 : 60;
+  const xstep = tickStep(ctx, days <= 30 ? 5 : days <= 200 ? 30 : 60, days, plotW, String(Math.round(days)));
   for (let d = 0; d <= days + 1e-9; d += xstep) {
     ctx.fillStyle = PAL.dim; ctx.textAlign = 'center'; ctx.fillText(String(Math.round(d)), xOf(d), cssH - pad.b + 18);
   }
@@ -927,13 +939,28 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
   fillFit(ctx, t('chart.timeline.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
+  /** Text with a halo in the panel colour, so a line under it never runs through the letters. */
+  const haloText = (text: string, x: number, y: number, maxW: number): void => {
+    const narrow = ctx.measureText(text).width > maxW;
+    ctx.save();
+    ctx.strokeStyle = PAL.panel; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.setLineDash([]);
+    if (narrow) ctx.strokeText(text, x, y, Math.max(1, maxW)); else ctx.strokeText(text, x, y);
+    ctx.restore();
+    fillFit(ctx, text, x, y, maxW);
+  };
+  // what is already on the plot, for placing the «limit reached» label: reference lines and their labels
+  const refYs: number[] = [];
+  const taken: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const refLine = (sv: number, color: string, label: string): void => {
     if (sv > yMax) return;
     const y = yOf(sv);
     ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = color; ctx.textAlign = 'left'; fillFit(ctx, label, pad.l + 6, y - 5, cssW - 2 - (pad.l + 6));
+    const maxW = cssW - 2 - (pad.l + 6);
+    ctx.fillStyle = color; ctx.textAlign = 'left'; haloText(label, pad.l + 6, y - 5, maxW);
+    refYs.push(y);
+    taken.push({ x0: pad.l + 6, x1: pad.l + 6 + Math.min(ctx.measureText(label).width, maxW), y0: y - 17, y1: y - 2 });
   };
   refLine(ANNUAL, PAL.dim, t('chart.timeline.annual'));
   refLine(CAREER, PAL.warn, t('chart.timeline.career'));
@@ -951,9 +978,47 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.strokeStyle = PAL.warn; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = PAL.warn; ctx.textAlign = 'center'; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
-      const reached = tf('chart.timeline.reached', { day: Math.round(crossDay) });
-      ctx.fillText(reached, clampCenter(x, ctx.measureText(reached).width, pad.l + 2, cssW - 2), pad.t + plotH - 8);
+      ctx.fillStyle = PAL.warn; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
+      // The label goes beside the dashed day line, never across it, and clear of the cumulative line,
+      // the reference lines and their labels. Tried in order: full text left of the day line, then
+      // right of it, then the short text («307-е сутки») left and right; first on the row just above
+      // the axis, then on the row above the NCRP label. If nothing is clear (very narrow screens),
+      // the first choice, narrowed, on a halo.
+      const day = Math.round(crossDay);
+      const texts = [tf('chart.timeline.reached', { day }), tf('chart.timeline.reachedShort', { day })];
+      const bottom = pad.t + plotH;
+      const annualY = yOf(ANNUAL);
+      const rows = [bottom - 5, annualY - 22].filter((b) => b - 11 > pad.t + 14);
+      // x of the cumulative line at height y (it rises left to right)
+      const xLine = (y: number): number => xOf(((bottom - y) / plotH) * yMax * 1000 / rate);
+      const clear = (x0: number, x1: number, base: number): boolean => {
+        const y0 = base - 11;
+        const y1 = base + 3;
+        if (x0 < pad.l + 2 || x1 > cssW - pad.r) return false;
+        if (x1 + 3 > xLine(y1) && x0 - 3 < xLine(y0)) return false; // crosses the cumulative line
+        if (refYs.some((ry) => ry > y0 - 2 && ry < y1 + 2)) return false;
+        return !taken.some((b) => x0 < b.x1 + 4 && x1 > b.x0 - 4 && y0 < b.y1 && y1 > b.y0);
+      };
+      let placed = false;
+      for (const base of rows) {
+        for (const text of texts) {
+          const w = ctx.measureText(text).width;
+          for (const left of [true, false]) {
+            const x0 = left ? x - 6 - w : x + 6;
+            if (placed || !clear(x0, x0 + w, base)) continue;
+            ctx.textAlign = 'left';
+            haloText(text, x0, base, w);
+            placed = true;
+          }
+        }
+      }
+      if (!placed) {
+        const roomLeft = x - 6 - (pad.l + 2);
+        const roomRight = cssW - pad.r - (x + 6);
+        const left = roomLeft >= roomRight;
+        ctx.textAlign = left ? 'right' : 'left';
+        haloText(texts[1]!, left ? x - 6 : x + 6, bottom - 5, Math.max(1, left ? roomLeft : roomRight));
+      }
     }
     ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
@@ -970,11 +1035,6 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
 //   · shielded panel  → RESIDUAL energy E_out at the scoring point behind the stack, 1…1e5
 // The two are different physical variables. Nothing is re-projected from one axis onto the
 // other, and they are never superimposed: side by side, separately labelled, separate scales.
-/** x for a centred label of width w that keeps it within [lo, hi] (a no-op when it fits). */
-function clampCenter(x: number, w: number, lo: number, hi: number): number {
-  return Math.max(lo + w / 2, Math.min(x, hi - w / 2));
-}
-
 function fmtEnergy(T: number): string {
   if (T >= 1000) return tu(`${(T / 1000).toFixed(T >= 10000 ? 0 : 1)}k`);
   return String(Math.round(T));

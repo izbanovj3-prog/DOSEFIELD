@@ -284,12 +284,9 @@
             data-i18n-attr="aria-label:index.chart.aria"
             aria-label="Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked."
           ></canvas>
+          <!-- the five materials are named by the direct labels at the curve ends (main.ts); the legend
+               lists only the two marks that carry no label of their own -->
           <div class="legend">
-            <span class="lg lg-al" data-i18n="mat.aluminum">Aluminium</span>
-            <span class="lg lg-poly" data-i18n="mat.polyethylene">Polyethylene</span>
-            <span class="lg lg-water" data-i18n="mat.water">Water</span>
-            <span class="lg lg-h" data-i18n="mat.hydrogen">Hydrogen</span>
-            <span class="lg lg-ch4" data-i18n="mat.methane">Methane</span>
             <span class="lg lg-mark" data-i18n="index.legend.current">current</span>
             <span class="lg lg-band" data-i18n="index.legend.band">± input uncertainty (active material)</span>
           </div>

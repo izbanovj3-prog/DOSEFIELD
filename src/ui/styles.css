@@ -864,6 +864,8 @@ input[type=range]:focus-visible {
 .m-label {
   font-size: 14px;
   color: var(--body);
+  min-width: 0;
+  text-wrap: balance;
 }
 .m-val {
   font-size: 26px;
@@ -969,21 +971,6 @@ input[type=range]:focus-visible {
   border-radius: 2px;
   background: var(--band);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--al) 40%, transparent);
-}
-.lg-al {
-  --c: var(--al);
-}
-.lg-poly {
-  --c: var(--poly);
-}
-.lg-water {
-  --c: var(--water);
-}
-.lg-h {
-  --c: var(--hydrogen);
-}
-.lg-ch4 {
-  --c: var(--methane);
 }
 .lg-mark {
   --c: var(--mark);

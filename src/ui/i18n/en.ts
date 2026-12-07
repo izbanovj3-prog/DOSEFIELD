@@ -196,6 +196,7 @@ export const EN: Record<string, string> = {
   'chart.timeline.annual': 'Annual Limit (50 mSv) · NCRP occupational',
   'chart.timeline.career': 'NASA Career Limit (600 mSv)',
   'chart.timeline.reached': 'Limit reached on day {day}',
+  'chart.timeline.reachedShort': 'day {day}',
   'chart.timeline.exceeds': 'EXCEEDS NASA CAREER LIMIT',
   'chart.spec.xIncident': 'incident kinetic energy  (MeV/n, log)',
   'chart.spec.xResidual': 'residual kinetic energy behind shield  (MeV/n, log)',

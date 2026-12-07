@@ -119,7 +119,7 @@ export const RU: Record<string, string> = {
   'index.quantity.html':
     'Эквивалентная доза <em>H</em> · <em>Q(L)</em> по ICRP-60 от неограниченной ЛПЭ в воде · тонкая водяная мишень, без самоэкранирования (защиты телом). <strong>Не</strong> эффективная доза <em>E</em>: для неё нужны тканевые весовые коэффициенты органов, которых в модели нет.',
   'index.metric.absorbed': 'Поглощённая доза',
-  'index.metric.quality': 'Средний коэффициент качества ⟨Q⟩',
+  'index.metric.quality': 'Средний коэффициент качества\u00a0⟨Q⟩', // ⟨Q⟩ не отрывается от слова на узком экране
   'index.metric.total': 'За миссию',
   'index.career.head': 'Карьерный лимит NASA · 600 мЗв',
   'index.career.caveat.html':
@@ -210,6 +210,7 @@ export const RU: Record<string, string> = {
   'chart.timeline.annual': 'Годовой проф. предел 50 мЗв (NCRP)',
   'chart.timeline.career': 'Карьерный лимит NASA (600 мЗв)',
   'chart.timeline.reached': 'Лимит достигнут на {day}-е сутки',
+  'chart.timeline.reachedShort': '{day}-е сутки',
   'chart.timeline.exceeds': 'ПРЕВЫШЕН КАРЬЕРНЫЙ ЛИМИТ NASA',
   'chart.spec.xIncident': 'энергия до защиты  (МэВ/нукл., лог.)',
   'chart.spec.xResidual': 'энергия за защитой  (МэВ/нукл., лог.)',
