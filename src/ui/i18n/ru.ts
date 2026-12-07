@@ -61,8 +61,8 @@ export const RU: Record<string, string> = {
   'index.subtitle': '1D-модель дозы и защиты в дальнем космосе · ГКЛ → эквивалентная доза',
   'index.status.init': 'ЗАПУСК',
   'index.strip.aria': 'Постоянные показания',
-  'index.strip.default': 'Миссия по умолчанию',
-  'index.strip.heroPending': 'Расчёт дозы для миссии по умолчанию…',
+  'index.strip.default': 'По умолчанию — сценарий «Свой» (Al 10 г/см², W = 0, 360 сут)',
+  'index.strip.heroPending': 'Расчёт дозы для сценария по умолчанию…',
   'index.strip.nist': 'Тормозная способность: отклонение от NIST PSTAR (≥10 МэВ)',
   'index.strip.rad': 'Эквивалентная доза на перелёте: модель и NASA MSL/RAD',
   'index.scope.html':
@@ -325,7 +325,7 @@ export const RU_TU: ReadonlyArray<readonly [string | RegExp, string]> = [
   [') — the honest scope limit. Not a substitute for HZETRN / OLTARIS.', ') — честно заявленная граница применимости. Не замена HZETRN / OLTARIS.'],
   // строка состояния и заголовок
   ['</span> max error', '</span> макс. отклонение'],
-  [/^A (\d+)-month Mars round trip delivers /, 'За полёт к Марсу и обратно ($1 мес.) экипаж получает '],
+  [/^A (\d+)-month Mars round trip delivers /, 'За $1 мес. — столько длится полёт к Марсу и обратно — экипаж получает '],
   ['</span> of cosmic radiation — past NASA’s ', '</span> космического излучения — больше карьерного лимита NASA '],
   ['</span> of cosmic radiation — ', '</span> космического излучения — '],
   ['% of NASA’s ', '% карьерного лимита NASA '],

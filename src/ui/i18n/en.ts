@@ -48,8 +48,8 @@ export const EN: Record<string, string> = {
   'index.subtitle': '1D deep-space radiation dose & shielding model · GCR → dose-equivalent',
   'index.status.init': 'INIT',
   'index.strip.aria': 'Standing readings',
-  'index.strip.default': 'Default mission',
-  'index.strip.heroPending': 'Computing the default-mission dose…',
+  'index.strip.default': 'Default: the “Custom” scenario (Al 10 g/cm², W = 0, 360 days)',
+  'index.strip.heroPending': 'Computing the dose of the default scenario…',
   'index.strip.nist': 'Stopping power vs NIST PSTAR (≥10 MeV)',
   'index.strip.rad': 'Cruise dose-equivalent vs NASA MSL/RAD',
   'index.scope.html':
