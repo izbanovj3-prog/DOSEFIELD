@@ -73,6 +73,7 @@
         <div class="sb-cell">
           <span class="sb-label" data-i18n="index.strip.rad">Cruise dose-equivalent vs NASA MSL/RAD</span>
           <span class="vs-val" id="vsRad">—</span>
+          <span class="sb-note" data-i18n="index.context.strip">real 2011–2012 conditions; the main readout by default is the worst case</span>
         </div>
       </section>
 
@@ -206,6 +207,8 @@
           <div class="big-number">
             <span id="rateValue">—</span><span class="unit" data-i18n="unit.mSvDay">mSv/day</span>
           </div>
+          <!-- why 1.96 here and 1.32 in the RAD block: two different configurations, not a contradiction -->
+          <p class="context-note" data-i18n="index.context.readout">By default the main readout is the worst case (solar minimum, W = 0; Al&nbsp;10&nbsp;g/&#8288;cm²). The RAD comparison uses the real 2011–2012 conditions (a more active Sun, thicker shielding), so the dose in “Validation Suite” is lower.</p>
           <!-- Names the quantity so it cannot be mistaken for effective dose E. What the code
                computes is H = ∫ Φ(E)·S_water(E)·Q(L) dE with ICRP-60 Q(L) on unrestricted LET
                in water, deposited in a thin water target — see METHODS.md §1.1. No tissue

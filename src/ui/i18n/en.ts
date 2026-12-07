@@ -52,6 +52,7 @@ export const EN: Record<string, string> = {
   'index.strip.heroPending': 'Computing the dose of the default scenario…',
   'index.strip.nist': 'Stopping power vs NIST PSTAR (≥10 MeV)',
   'index.strip.rad': 'Cruise dose-equivalent vs NASA MSL/RAD',
+  'index.context.strip': 'real 2011–2012 conditions; the main readout by default is the worst case',
   'index.scope.html':
     'Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span> of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified Bradt–Peters fragmentation, no transport of secondary particles made in the shield — <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.',
   'index.brief.summary': 'What this instrument computes',
@@ -99,6 +100,8 @@ export const EN: Record<string, string> = {
   'index.foot.twoLayer':
     ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).',
   'index.readout.h2': 'Dose-Equivalent (behind shield)',
+  'index.context.readout':
+    'By default the main readout is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²). The RAD comparison uses the real 2011–2012 conditions (a more active Sun, thicker shielding), so the dose in “Validation Suite” is lower.',
   'index.quantity.html':
     'Dose equivalent <em>H</em> · ICRP-60 <em>Q(L)</em> on unrestricted LET in water · thin water target, no self-shielding. <strong>Not</strong> effective dose <em>E</em> — that needs organ-level tissue weighting this model does not do.',
   'index.metric.absorbed': 'Absorbed dose',
@@ -161,6 +164,8 @@ export const EN: Record<string, string> = {
   'index.validation.running': 'Running…',
   'index.validation.runningHint': 'Running live physics checks…',
   'index.validation.hint': 'Runs the live physics checks behind this model.',
+  'index.context.rad':
+    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher.',
   'index.validation.stand.html': 'On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)',
   'index.self.summary': 'Automated self-checks',
   'index.self.running': 'running…',

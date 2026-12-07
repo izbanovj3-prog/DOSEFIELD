@@ -807,6 +807,26 @@ input[type=range]:focus-visible {
   line-height: 1.6;
   text-wrap: pretty;
 }
+/* «why 1.96 here and 1.32 vs RAD»: the worst-case default and the real 2011–2012 conditions */
+.context-note,
+.rad-note.rad-context {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  text-wrap: pretty;
+}
+.sb-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
 .quantity-note em {
   font-style: italic;
   font-family: var(--serif);

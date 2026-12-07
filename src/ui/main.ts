@@ -1210,6 +1210,13 @@ function renderValidation(d: ValidationSummary): void {
       <span class="lim-head">Limitations.</span> 1-D deterministic CSDA · GCR primaries + simplified Bradt–Peters fragmentation ·
       <span class="lim-warn">no transport of secondary charged particles, target fragments or neutrons made in the shield</span>, so absorbed dose is under-predicted (ratio ${f(r.ratioD)}×) — the honest scope limit. Not a substitute for HZETRN / OLTARIS.
     </div>`);
+  // why the model H here (RAD conditions) is lower than the main readout (worst case by default);
+  // added after the frozen template above, as text, so that template stays byte for byte
+  const radNotes = $('validationResults').querySelectorAll('.rad-box .rad-note');
+  const context = document.createElement('div');
+  context.className = 'rad-note rad-context';
+  context.textContent = t('index.context.rad');
+  radNotes[radNotes.length - 1]?.after(context);
 }
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
