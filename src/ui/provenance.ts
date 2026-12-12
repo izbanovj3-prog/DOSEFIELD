@@ -6,7 +6,7 @@
 import { BUILD_INFO } from './buildInfo.js';
 import { tf } from './i18n.js';
 
-const REPO_URL = 'https://github.com/izbanovj3-prog/DOSEFIELD';
+export const REPO_URL = 'https://github.com/izbanovj3-prog/DOSEFIELD';
 
 export function renderProvenance(el: HTMLElement | null): void {
   if (!el) return;

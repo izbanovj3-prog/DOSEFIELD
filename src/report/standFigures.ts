@@ -4,6 +4,7 @@
  * title and caption), plus figures/stand/INDEX.md and figures.json.
  *
  *   npm run figures:stand        (tsx src/report/standFigures.ts)
+ *   npm run figures:stand-print  (… --print): the print set at the stand column widths, see renderPrintSet
  *
  * Every number on a figure is read from a committed results file, or recomputed here with the
  * existing engine (no new physics) and then asserted equal to the stored value: a mismatch throws
@@ -19,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createCanvas, GlobalFonts, SvgExportFlag, type SKRSContext2D } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, PDFDocument, SvgExportFlag, type SKRSContext2D } from '@napi-rs/canvas';
 import { PALETTE, MATERIAL_COLOR, LINE_COLOR, ROLE_COLOR, FONT_STACK, canvasFont, firstAvailable, type MaterialKey, type ManifestEntry } from './palette.js';
 import { differentialFluxMatthia, W_CRUISE_2012 } from '../../data/gcr/matthia2013.js';
 import { computeFreeSpaceDose, E_LO_MEV, E_HI_MEV } from '../dose/doseModel.js';
@@ -108,8 +109,13 @@ interface Box { x: number; y: number; w: number; h: number }
 const FIG_WIDTH_PX = 5315; // 45 cm at 300 dpi
 const DPI = 300;
 const MIN_TEXT_PX = 100; // 24 pt at 300 dpi = 100 px
-const W = FIG_WIDTH_PX;
-const M = 200; // outer margin
+// W, M and SUB_MIN_PX are reassigned only while the print set is drawn (renderPrintSet): there every
+// figure is drawn at its own stand width (rknp/stand_layout_135x125.md) with the same pixel sizes, so
+// 100 px text stays 24 pt on paper; everywhere else they keep the 45 cm values below.
+let W = FIG_WIDTH_PX;
+let M = 200; // outer margin
+/** true while the print set (figures/stand_print/) is drawn: narrow columns, no caption under the figure */
+let PRINT = false;
 const MM5 = (DPI / 25.4) * 5; // 5 mm "millimetre paper" step
 const SZ = { title: 165, panel: 120, label: 108, tick: 104, small: 100, caption: 112, source: 100 } as const;
 const LW = { curve: 12, thin: 7, grid: 4, faint: 2, axis: 5 } as const;
@@ -133,7 +139,7 @@ interface TextOpt {
  * figures.json carry no markup (they are worded without subscripts), so `_{` appears only in the
  * drawn body of a figure.
  */
-const SUB_MIN_PX = 80;
+let SUB_MIN_PX = 80; // 100 in the print set: every glyph ≥ 24 pt
 const SUB_SCALE = 0.75;
 const SUB_DROP = 0.2; // of the line's size, below its alphabetic baseline
 const subSize = (size: number): number => Math.max(SUB_MIN_PX, Math.round(size * SUB_SCALE));
@@ -419,6 +425,42 @@ function legendSwatch(ctx: Ctx, x: number, y: number, fill: string, label: strin
   rect(ctx, x, y - 45, 90, 90, fill, stroke, 5);
   return x + 120 + text(ctx, label, x + 120, y, { size: SZ.small, color: PALETTE.body, baseline: 'middle' }) + 110;
 }
+/** A legend entry for `legendFlow`. */
+type LegendItem =
+  | { kind: 'line'; color: string; label: string; dash?: number[]; width?: number }
+  | { kind: 'swatch'; color: string; label: string; stroke?: string }
+  | { kind: 'dot'; color: string; label: string }
+  | { kind: 'diamond'; color: string; label: string };
+/**
+ * Legend entries left to right from x0, starting a new row (rowH below) when the next entry would
+ * pass W − M; an entry wider than a whole row is refused. Returns the y of the last row.
+ */
+function legendFlow(ctx: Ctx, items: LegendItem[], x0: number, y0: number, rowH = 150): number {
+  let x = x0;
+  let y = y0;
+  for (const it of items) {
+    const w = (it.kind === 'line' ? 200 : 120) + measure(ctx, it.label, { size: SZ.small });
+    if (x0 + w > W - M) fail(`legend entry «${plainText(it.label)}» is wider than the figure`);
+    if (x > x0 && x + w > W - M) {
+      x = x0;
+      y += rowH;
+    }
+    if (it.kind === 'line') x = legendLine(ctx, x, y, it.color, it.label, it.dash ?? [], it.width ?? LW.curve);
+    else if (it.kind === 'swatch') x = legendSwatch(ctx, x, y, it.color, it.label, it.stroke);
+    else {
+      if (it.kind === 'dot') dot(ctx, x + 45, y, 38, it.color);
+      else diamond(ctx, x + 45, y, 46, PALETTE.panel, it.color);
+      x += 120 + text(ctx, it.label, x + 120, y, { size: SZ.small, color: PALETTE.body, baseline: 'middle' }) + 110;
+    }
+  }
+  return y;
+}
+/** A wrapped bold title (panel size by default); returns the baseline of its last line. */
+function titleLines(ctx: Ctx, s: string, x: number, y: number, maxW: number, size: number = SZ.panel, lh = Math.round(size * 1.2)): number {
+  const ls = wrap(ctx, s, maxW, { size, weight: 700 });
+  ls.forEach((l, i) => text(ctx, l, x, y + i * lh, { size, weight: 700, color: PALETTE.ink }));
+  return y + (ls.length - 1) * lh;
+}
 
 // ───────────────────────────── figure specification ─────────────────────────────
 
@@ -463,7 +505,8 @@ function fig01Data() {
 }
 type Fig01 = ReturnType<typeof fig01Data>;
 function drawFig01(ctx: Ctx, d: Fig01, top: number): number {
-  const colW = 3050;
+  // print set: the chain takes the full width and the two side boxes go under it
+  const colW = PRINT ? W - 2 * M : 3050;
   const x0 = M;
   const pad = 70;
   let y = top;
@@ -482,9 +525,9 @@ function drawFig01(ctx: Ctx, d: Fig01, top: number): number {
   });
   const bottom = y;
   // right column: what is not modelled, and the optional mode
-  const rx = x0 + colW + 220;
+  const rx = PRINT ? M : x0 + colW + 220;
   const rw = W - M - rx;
-  let ry = top;
+  let ry = PRINT ? bottom + 150 : top;
   const notLines = d.notModelled.map((s) => wrap(ctx, `— ${s}`, rw - 2 * pad, { size: SZ.label }));
   const nh = pad + 180 + notLines.reduce((a, l) => a + l.length * 140 + 40, 0) + pad - 40;
   rect(ctx, rx, ry, rw, nh, PALETTE.panel, PALETTE.ink, 7, [40, 26]);
@@ -550,14 +593,27 @@ function fig02Data() {
 type Fig02 = ReturnType<typeof fig02Data>;
 function drawFig02(ctx: Ctx, d: Fig02, top: number): number {
   // (a) spectra
-  const pa: Box = { x: M + 330, y: top + 540, w: 2500, h: 2100 };
+  // print set: panel (б) goes under (а), the legend wraps
+  const pa: Box = PRINT ? { x: M + 330, y: top + 690, w: W - 2 * M - 330 - 200, h: 1800 } : { x: M + 330, y: top + 540, w: 2500, h: 2100 };
   const all = d.spectra.flatMap((s) => [...s.J0, ...s.JM]).filter((v) => v > 0);
   const ya: Axis = { min: 10 ** Math.floor(Math.log10(Math.min(...all))), max: 10 ** Math.ceil(Math.log10(Math.max(...all))), log: true };
   const p = new Plot(pa, { min: E_LO_MEV, max: E_HI_MEV, log: true }, ya);
-  panelTitle(ctx, 'а) Спектр ГКЛ', M, top + 110, 2800);
-  let lx = M;
-  lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'W = 0 (солнечный минимум)');
-  legendLine(ctx, lx, top + 230, PALETTE.body, `W = ${ru(d.Wmsl, 2)} (перелёт MSL)`, [36, 24]);
+  panelTitle(ctx, 'а) Спектр ГКЛ', M, top + 110, PRINT ? W - 2 * M : 2800);
+  if (PRINT)
+    legendFlow(
+      ctx,
+      [
+        { kind: 'line', color: PALETTE.body, label: 'W = 0 (солнечный минимум)' },
+        { kind: 'line', color: PALETTE.body, label: `W = ${ru(d.Wmsl, 2)} (перелёт MSL)`, dash: [36, 24] },
+      ],
+      M,
+      top + 230,
+    );
+  else {
+    let lx = M;
+    lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'W = 0 (солнечный минимум)');
+    legendLine(ctx, lx, top + 230, PALETTE.body, `W = ${ru(d.Wmsl, 2)} (перелёт MSL)`, [36, 24]);
+  }
   const yt = logTicks(ya).filter((_, i, a) => a.length < 9 || i % 2 === 0);
   drawAxes(ctx, p, {
     xTicks: logTicks(p.xa),
@@ -582,14 +638,15 @@ function drawFig02(ctx: Ctx, d: Fig02, top: number): number {
   for (const l of labels) text(ctx, l.s.sym, pa.x + pa.w + 40, l.y, { size: SZ.label, weight: 700, color: LINE_COLOR[l.s.mat], baseline: 'middle' });
 
   // (b) shares of H by Z group
-  const bx = M + 3250;
+  const bx = PRINT ? M : M + 3250;
   const bw = W - M - bx;
-  panelTitle(ctx, 'б) Доля групп Z в H, %', bx, top + 110, bw);
-  text(ctx, 'свободное пространство', bx, top + 230, { size: SZ.small, color: PALETTE.body, baseline: 'middle', maxW: bw });
+  const btop = PRINT ? pa.y + pa.h + 420 : top;
+  panelTitle(ctx, 'б) Доля групп Z в H, %', bx, btop + 110, bw);
+  text(ctx, 'свободное пространство', bx, btop + 230, { size: SZ.small, color: PALETTE.body, baseline: 'middle', maxW: bw });
   let sx = bx;
-  sx = legendSwatch(ctx, sx, top + 360, PALETTE.body, 'W = 0');
-  legendSwatch(ctx, sx, top + 360, PALETTE.accent, `W = ${ru(d.Wmsl, 2)}`);
-  const pb: Box = { x: bx + 400, y: pa.y, w: bw - 400 - 330, h: pa.h };
+  sx = legendSwatch(ctx, sx, btop + 360, PALETTE.body, 'W = 0');
+  legendSwatch(ctx, sx, btop + 360, PALETTE.accent, `W = ${ru(d.Wmsl, 2)}`);
+  const pb: Box = PRINT ? { x: bx + 400, y: btop + 540, w: bw - 400 - 330, h: 1500 } : { x: bx + 400, y: pa.y, w: bw - 400 - 330, h: pa.h };
   const xb = niceTicks(0, Math.max(...d.shares0, ...d.sharesM), 4);
   const q = new Plot(pb, { min: 0, max: xb.max }, { min: 0, max: 1 });
   drawAxes(ctx, q, { xTicks: xb.ticks, yTicks: [], xFmt: (v) => ru(v, 0), yFmt: () => '', xLabel: '% от H' });
@@ -607,7 +664,7 @@ function drawFig02(ctx: Ctx, d: Fig02, top: number): number {
       text(ctx, ru(v, 1), q.X(v) + 24, y0 + bh / 2, { size: SZ.small, color: PALETTE.ink, baseline: 'middle' });
     }
   });
-  return pa.y + pa.h + 330;
+  return Math.max(pa.y + pa.h, pb.y + pb.h) + 330;
 }
 
 // ═════════════════════════════ Рис. 3 — PSTAR residuals ═════════════════════════════
@@ -649,7 +706,9 @@ function fig03Data() {
 }
 type Fig03 = ReturnType<typeof fig03Data>;
 function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
-  const b: Box = { x: M + 300, y: top + 200, w: 3300, h: 2200 };
+  // print set: short direct labels («ПЭ −0,62», the slope b named above them); the two maxima are
+  // marked «1» and «2» on the plot and explained under it
+  const b: Box = PRINT ? { x: M + 300, y: top + 200, w: W - 2 * M - 300 - 640, h: 1900 } : { x: M + 300, y: top + 200, w: 3300, h: 2200 };
   const devs = d.mats.flatMap((m) => m.points.map((p) => p.dev));
   const yt = niceTicks(Math.min(0, ...devs) - 0.2, Math.max(...devs) + 0.3, 6);
   const p = new Plot(b, { min: 0.8, max: 1250, log: true }, { min: yt.min, max: yt.max });
@@ -675,24 +734,38 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
   for (const m of d.mats) for (const q of m.points) dot(ctx, p.X(q.E), p.Y(q.dev), 26, MATERIAL_COLOR[m.m], LINE_COLOR[m.m], 6);
   ctx.restore();
   // annotations of the two maxima
-  const aAll = { x: p.X(d.maxAllE), y: p.Y(d.maxAll) };
-  dot(ctx, aAll.x, aAll.y, 44, 'rgba(0,0,0,0)', PALETTE.ink, 7);
-  const tyAll = p.Y(d.maxAll + (yt.max - d.maxAll) * 0.55);
-  line(ctx, aAll.x + 30, aAll.y - 35, aAll.x + 150, tyAll + 30, PALETTE.ink, 5);
-  text(ctx, `${pct(d.maxAll, 3)} — максимум |δ| при всех E (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ)`, aAll.x + 170, tyAll, {
-    size: SZ.label,
-    color: PALETTE.ink,
-    baseline: 'middle',
-  });
-  const a10 = { x: p.X(d.maxGe10E), y: p.Y(d.maxGe10) };
-  dot(ctx, a10.x, a10.y, 44, 'rgba(0,0,0,0)', PALETTE.ink, 7);
-  const ty = p.Y(d.maxGe10 + (yt.max - d.maxGe10) * 0.45);
-  line(ctx, a10.x + 30, a10.y - 35, a10.x + 260, ty + 30, PALETTE.ink, 5);
-  text(ctx, `${pct(d.maxGe10, 3)} — максимум |δ| при E ≥ 10 МэВ (${MAT_RU[d.maxGe10Mat]}, ${ru(d.maxGe10E, 0)} МэВ)`, a10.x + 280, ty, {
-    size: SZ.label,
-    color: PALETTE.ink,
-    baseline: 'middle',
-  });
+  const maxAllText = `${pct(d.maxAll, 3)} — максимум |δ| при всех E (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ)`;
+  const maxGe10Text = `${pct(d.maxGe10, 3)} — максимум |δ| при E ≥ 10 МэВ (${MAT_RU[d.maxGe10Mat]}, ${ru(d.maxGe10E, 0)} МэВ)`;
+  if (PRINT) {
+    (
+      [
+        [d.maxAllE, d.maxAll, '1'],
+        [d.maxGe10E, d.maxGe10, '2'],
+      ] as const
+    ).forEach(([e, v, k]) => {
+      dot(ctx, p.X(e), p.Y(v), 44, 'rgba(0,0,0,0)', PALETTE.ink, 7);
+      text(ctx, k, p.X(e) + 60, p.Y(v) - 60, { size: SZ.label, weight: 700, color: PALETTE.ink });
+    });
+  } else {
+    const aAll = { x: p.X(d.maxAllE), y: p.Y(d.maxAll) };
+    dot(ctx, aAll.x, aAll.y, 44, 'rgba(0,0,0,0)', PALETTE.ink, 7);
+    const tyAll = p.Y(d.maxAll + (yt.max - d.maxAll) * 0.55);
+    line(ctx, aAll.x + 30, aAll.y - 35, aAll.x + 150, tyAll + 30, PALETTE.ink, 5);
+    text(ctx, maxAllText, aAll.x + 170, tyAll, {
+      size: SZ.label,
+      color: PALETTE.ink,
+      baseline: 'middle',
+    });
+    const a10 = { x: p.X(d.maxGe10E), y: p.Y(d.maxGe10) };
+    dot(ctx, a10.x, a10.y, 44, 'rgba(0,0,0,0)', PALETTE.ink, 7);
+    const ty = p.Y(d.maxGe10 + (yt.max - d.maxGe10) * 0.45);
+    line(ctx, a10.x + 30, a10.y - 35, a10.x + 260, ty + 30, PALETTE.ink, 5);
+    text(ctx, maxGe10Text, a10.x + 280, ty, {
+      size: SZ.label,
+      color: PALETTE.ink,
+      baseline: 'middle',
+    });
+  }
   // direct labels: material and slope b of δ = a + b·ln E
   const labels = spread(
     d.mats.map((m) => ({ y: p.Y(m.intercept + m.slope * Math.log(m.eMax)), m })),
@@ -700,8 +773,13 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
     b.y + 60,
     b.y + b.h,
   );
+  if (PRINT) text(ctx, 'наклон b', b.x + b.w + 50, b.y - 70, { size: SZ.label, color: PALETTE.text });
+  const slopeLabel = (m: MaterialKey, b: number): string => {
+    const v = ru(b, m === 'hydrogen' ? 3 : 2);
+    return PRINT ? `${m === 'polyethylene' ? 'ПЭ' : MAT_RU[m]} ${v}` : `${MAT_RU[m]}: b = ${v}`;
+  };
   for (const l of labels)
-    text(ctx, `${MAT_RU[l.m.m]}: b = ${ru(l.m.slope, l.m.m === 'hydrogen' ? 3 : 2)}`, b.x + b.w + 50, l.y, {
+    text(ctx, slopeLabel(l.m.m, l.m.slope), b.x + b.w + 50, l.y, {
       size: SZ.label,
       weight: 700,
       color: LINE_COLOR[l.m.m],
@@ -711,6 +789,12 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
   const eLo = Math.min(...d.mats.map((m) => m.eMin));
   const eHi = Math.max(...d.mats.map((m) => m.eMax));
   const note = `Затенено — рабочая область модели (E ≥ 10 МэВ). Штриховые линии — заранее заявленная (пререг 01) регрессия δ = a + b · ln E по ${d.mats[0]!.points.length} точкам ${ru(eLo, 0)}–${ru(eHi, 0)} МэВ; показана только ради знака наклона. Наклон b\u00a0<\u00a00 и верхняя граница 95\u00a0% ДИ\u00a0<\u00a00 у всех пяти материалов: ${d.slopeNegativeAll && d.allCiBelowZero ? 'да' : 'нет'}.`;
+  if (PRINT) {
+    let y = b.y + b.h + 470;
+    y = para(ctx, `1 — ${maxAllText}.`, M, y, W - 2 * M, 140, { size: SZ.label, color: PALETTE.ink, weight: 700 });
+    y = para(ctx, `2 — ${maxGe10Text}.`, M, y, W - 2 * M, 140, { size: SZ.label, color: PALETTE.ink, weight: 700 });
+    return para(ctx, note, M, y + 40, W - 2 * M, 140, { size: SZ.label, color: PALETTE.body }) - 60;
+  }
   return para(ctx, note, b.x, b.y + b.h + 470, W - M - b.x, 140, { size: SZ.label, color: PALETTE.body }) - 60;
 }
 
@@ -744,13 +828,18 @@ function fig04Data() {
 }
 type Fig04 = ReturnType<typeof fig04Data>;
 function drawFig04(ctx: Ctx, d: Fig04, top: number): number {
-  const gap = 200;
+  // print set: three narrow panels titled by the quantity, the ratio as «отношение …» (explained in
+  // the legend), narrower model bands, one legend entry per row
+  const gap = PRINT ? 120 : 200;
   const pw = (W - 2 * M - 2 * gap) / 3;
+  const plotH = PRINT ? 1400 : 1700;
+  const PRINT_TITLE: Record<string, string> = { D: 'Доза D', H: 'Доза H', Q: '⟨Q⟩' };
   d.q.forEach((q, i) => {
     const px = M + i * (pw + gap);
-    panelTitle(ctx, q.title, px, top + 110, pw);
-    text(ctx, `модель / измерено = ${ru(q.ratio, 2)}`, px, top + 250, { size: SZ.label, color: PALETTE.ink, weight: 700, maxW: pw });
-    const b: Box = { x: px + 280, y: top + 520, w: pw - 300, h: 1700 };
+    panelTitle(ctx, PRINT ? PRINT_TITLE[q.key]! : q.title, px, top + 110, pw);
+    const ratio = PRINT ? `отношение ${ru(q.ratio, 2)}` : `модель / измерено = ${ru(q.ratio, 2)}`;
+    text(ctx, ratio, px, top + 250, { size: SZ.label, color: PALETTE.ink, weight: 700, maxW: pw });
+    const b: Box = PRINT ? { x: px + 250, y: top + 520, w: pw - 260, h: plotH } : { x: px + 280, y: top + 520, w: pw - 300, h: plotH };
     const lo = Math.min(q.measured - q.sigma, ...q.mc.map((m) => m.p2_5), q.model);
     const hi = Math.max(q.measured + q.sigma, ...q.mc.map((m) => m.p97_5), q.model);
     const yt = niceTicks(lo - (hi - lo) * 0.08, hi + (hi - lo) * 0.08, 5);
@@ -763,19 +852,39 @@ function drawFig04(ctx: Ctx, d: Fig04, top: number): number {
     for (const v of [q.measured - q.sigma, q.measured + q.sigma]) line(ctx, xm - 50, p.Y(v), xm + 50, p.Y(v), ROLE_COLOR.measurement, 9);
     dot(ctx, xm, p.Y(q.measured), 38, ROLE_COLOR.measurement);
     // model: MC bands, then the central value
+    const half = PRINT ? 50 : 70;
     q.mc.forEach((m, k) => {
-      const xc = p.X(0.58 + k * 0.24);
+      const xc = p.X(PRINT ? 0.55 + k * 0.3 : 0.58 + k * 0.24);
       rect(ctx, xc - 30, p.Y(m.p97_5), 60, p.Y(m.p2_5) - p.Y(m.p97_5), rgba(ROLE_COLOR.model, 0.25));
-      rect(ctx, xc - 70, p.Y(m.p84), 140, p.Y(m.p16) - p.Y(m.p84), rgba(ROLE_COLOR.model, 0.6));
-      line(ctx, xc - 70, p.Y(m.median), xc + 70, p.Y(m.median), ROLE_COLOR.model, 6);
+      rect(ctx, xc - half, p.Y(m.p84), 2 * half, p.Y(m.p16) - p.Y(m.p84), rgba(ROLE_COLOR.model, 0.6));
+      line(ctx, xc - half, p.Y(m.median), xc + half, p.Y(m.median), ROLE_COLOR.model, 6);
       text(ctx, k === 0 ? 'К' : 'Н', xc, b.y + b.h + 40, { size: SZ.tick, color: PALETTE.body, align: 'center', baseline: 'top' });
     });
-    diamond(ctx, p.X(0.7), p.Y(q.model), 46, PALETTE.panel, ROLE_COLOR.model);
+    diamond(ctx, p.X(0.7), p.Y(q.model), PRINT ? 40 : 46, PALETTE.panel, ROLE_COLOR.model);
     text(ctx, 'изм.', xm, b.y + b.h + 40, { size: SZ.tick, color: PALETTE.body, align: 'center', baseline: 'top' });
     text(ctx, 'модель', p.X(0.7), b.y + b.h + 170, { size: SZ.tick, color: PALETTE.body, align: 'center', baseline: 'top' });
   });
   // legend
-  let y = top + 520 + 1700 + 420;
+  if (PRINT) {
+    let y = top + 520 + plotH + 420;
+    legendFlow(ctx, [{ kind: 'dot', color: ROLE_COLOR.measurement, label: 'измерено MSL/RAD ± 1σ' }], M, y);
+    y += 150;
+    legendFlow(ctx, [{ kind: 'diamond', color: ROLE_COLOR.model, label: `модель: W = ${ru(d.W, 2)}, Al ${ru(d.t, 0)} г/см²` }], M, y);
+    y += 150;
+    const sw: LegendItem[] = [
+      { kind: 'swatch', color: rgba(ROLE_COLOR.model, 0.6), label: '68 % выборок МК' },
+      { kind: 'swatch', color: rgba(ROLE_COLOR.model, 0.25), label: '95 %' },
+    ];
+    y = legendFlow(ctx, sw, M, y) + 130;
+    for (const s of [
+      'D — поглощённая доза, H — эквивалентная, ⟨Q⟩ — средний коэффициент качества.',
+      `Отношение = модель / измерено; модель — первичные ядра; ${ru(d.n, 0)} выборок входов Монте-Карло, seed ${d.seed}.`,
+      'К — поток ГКЛ коррелирован по группам Z, Н — независим по группам.',
+    ])
+      y = para(ctx, s, M, y + 40, W - 2 * M, 135, { size: SZ.small, color: PALETTE.body });
+    return y - 60;
+  }
+  let y = top + 520 + plotH + 420;
   let x = M;
   dot(ctx, x + 45, y, 38, ROLE_COLOR.measurement);
   x += 120 + text(ctx, 'измерено MSL/RAD ± 1σ', x + 120, y, { size: SZ.small, color: PALETTE.body, baseline: 'middle' }) + 110;
@@ -850,11 +959,25 @@ const SCEN_STYLE = {
   independent: { color: PALETTE.body, dash: [34, 22], ru: 'поток независим по группам Z' },
 };
 function drawFig05(ctx: Ctx, d: Fig05, top: number): number {
+  // print set: the two panels one under the other, full width; the legend wraps
   const gap = 300;
-  const pw = (W - 2 * M - gap) / 2;
-  let lx = M;
-  lx = legendLine(ctx, lx, top + 60, SCEN_STYLE.correlated.color, SCEN_STYLE.correlated.ru);
-  legendLine(ctx, lx, top + 60, SCEN_STYLE.independent.color, SCEN_STYLE.independent.ru, SCEN_STYLE.independent.dash);
+  const pw = PRINT ? W - 2 * M : (W - 2 * M - gap) / 2;
+  let legendY = top + 60;
+  if (PRINT)
+    legendY = legendFlow(
+      ctx,
+      [
+        { kind: 'line', color: SCEN_STYLE.correlated.color, label: SCEN_STYLE.correlated.ru },
+        { kind: 'line', color: SCEN_STYLE.independent.color, label: SCEN_STYLE.independent.ru, dash: SCEN_STYLE.independent.dash },
+      ],
+      M,
+      top + 60,
+    );
+  else {
+    let lx = M;
+    lx = legendLine(ctx, lx, top + 60, SCEN_STYLE.correlated.color, SCEN_STYLE.correlated.ru);
+    legendLine(ctx, lx, top + 60, SCEN_STYLE.independent.color, SCEN_STYLE.independent.ru, SCEN_STYLE.independent.dash);
+  }
   const panels = [
     { key: 'D' as const, title: 'а) Поглощённая доза D', unit: 'D, мГр/сут', ax: d.D },
     { key: 'H' as const, title: 'б) Эквивалентная доза H', unit: 'H, мЗв/сут', ax: d.H },
@@ -865,9 +988,10 @@ function drawFig05(ctx: Ctx, d: Fig05, top: number): number {
   const rowY = (b: Box, r: number): number => b.y + 120 + r * 135;
   let bottom = 0;
   panels.forEach((pn, i) => {
-    const px = M + i * (pw + gap);
-    panelTitle(ctx, pn.title, px, top + 260, pw);
-    const b: Box = { x: px + 300, y: top + 560, w: pw - 320, h: 1800 };
+    const px = PRINT ? M : M + i * (pw + gap);
+    const ptop = PRINT ? (i === 0 ? legendY - 60 : bottom + 80) : top;
+    panelTitle(ctx, pn.title, px, ptop + 260, pw);
+    const b: Box = { x: px + 300, y: ptop + 560, w: pw - 320, h: PRINT ? 1250 : 1800 };
     const xt = niceTicks(pn.ax.lo, pn.ax.hi, 5);
     const p = new Plot(b, { min: pn.ax.lo, max: pn.ax.hi }, { min: 0, max: yt.max });
     drawAxes(ctx, p, {
@@ -919,8 +1043,11 @@ function drawFig05(ctx: Ctx, d: Fig05, top: number): number {
       pn.key === 'D'
         ? `D ≥ ${ru(d.measuredD, 3)}: ${d.scen.reduce((a, s) => a + s.nAbove, 0)} из ${ru(2 * d.n, 0)} выборок`
         : `H ≥ ${ru(d.measuredH, 2)}: ${d.scen.map((s) => `${pct(100 * s.fracH_ge, 1)} (${s.scen === 'correlated' ? 'коррел.' : 'незав.'})`).join(', ')}`;
-    text(ctx, note, px, b.y + b.h + 450, { size: SZ.label, weight: 700, color: PALETTE.ink, maxW: pw });
-    bottom = b.y + b.h + 490;
+    if (PRINT) bottom = para(ctx, note, px, b.y + b.h + 450, pw, 140, { size: SZ.label, weight: 700, color: PALETTE.ink }) - 100;
+    else {
+      text(ctx, note, px, b.y + b.h + 450, { size: SZ.label, weight: 700, color: PALETTE.ink, maxW: pw });
+      bottom = b.y + b.h + 490;
+    }
   });
   return bottom;
 }
@@ -974,27 +1101,47 @@ function fig06Data() {
 }
 type Fig06 = ReturnType<typeof fig06Data>;
 function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
-  const gap = 260;
+  // print set: the legend and the panel titles wrap, shorter bars, a narrower column of input names
+  const gap = PRINT ? 200 : 260;
   const pw = (W - 2 * M - gap) / 2;
-  let lx = M;
-  lx = legendSwatch(ctx, lx, top + 60, rgba(ROLE_COLOR.model, 0.35), 'S_{i} — первого порядка', ROLE_COLOR.model);
-  lx = legendSwatch(ctx, lx, top + 60, ROLE_COLOR.model, 'S_{T} — полный');
-  legendLine(ctx, lx, top + 60, PALETTE.ink, '95 % ДИ (бутстреп)', [], 7);
+  let legendBottom = top + 60;
+  if (PRINT)
+    legendBottom = legendFlow(
+      ctx,
+      [
+        { kind: 'swatch', color: rgba(ROLE_COLOR.model, 0.35), label: 'S_{i} — первого порядка', stroke: ROLE_COLOR.model },
+        { kind: 'swatch', color: ROLE_COLOR.model, label: 'S_{T} — полный' },
+        { kind: 'line', color: PALETTE.ink, label: '95 % ДИ (бутстреп)', width: 7 },
+      ],
+      M,
+      top + 60,
+    );
+  else {
+    let lx = M;
+    lx = legendSwatch(ctx, lx, top + 60, rgba(ROLE_COLOR.model, 0.35), 'S_{i} — первого порядка', ROLE_COLOR.model);
+    lx = legendSwatch(ctx, lx, top + 60, ROLE_COLOR.model, 'S_{T} — полный');
+    legendLine(ctx, lx, top + 60, PALETTE.ink, '95 % ДИ (бутстреп)', [], 7);
+  }
   const xa = { min: -0.2, max: 1.2 };
+  const plotH = PRINT ? 1500 : 1900;
+  const labelW = PRINT ? 780 : 820;
+  const titles = d.scen.map((s) => (s.scen === 'correlated' ? 'а) Поток коррелирован по группам Z' : 'б) Поток независим по группам Z'));
+  let plotTop = top + 380;
+  if (PRINT) plotTop = Math.max(...titles.map((t, i) => titleLines(ctx, t, M + i * (pw + gap), legendBottom + 210, pw) + 190));
   d.scen.forEach((s, i) => {
     const px = M + i * (pw + gap);
-    panelTitle(ctx, s.scen === 'correlated' ? 'а) Поток коррелирован по группам Z' : 'б) Поток независим по группам Z', px, top + 270, pw);
-    const b: Box = { x: px + 820, y: top + 380, w: pw - 840, h: 1900 };
+    if (!PRINT) panelTitle(ctx, titles[i]!, px, top + 270, pw);
+    const b: Box = { x: px + labelW, y: plotTop, w: pw - labelW - 20, h: plotH };
     const p = new Plot(b, xa, { min: 0, max: 1 });
-    drawAxes(ctx, p, { xTicks: [0, 0.5, 1], yTicks: [], xFmt: (v) => ru(v, 1), yFmt: () => '', xLabel: 'индекс Соболя для H' });
+    drawAxes(ctx, p, { xTicks: [0, 0.5, 1], yTicks: [], xFmt: (v) => ru(v, 1), yFmt: () => '', xLabel: PRINT ? 'индекс для H' : 'индекс Соболя для H' });
     line(ctx, p.X(0), b.y, p.X(0), b.y + b.h, PALETTE.dim, LW.axis);
     line(ctx, p.X(d.stThreshold), b.y, p.X(d.stThreshold), b.y + b.h, PALETTE.dim, 5, [20, 16]);
-    text(ctx, `S_{T} > ${ru(d.stThreshold, 1)}`, p.X(d.stThreshold) + 20, b.y + b.h - 40, { size: SZ.small, color: PALETTE.dim });
+    text(ctx, `S_{T} > ${ru(d.stThreshold, 1)}`, p.X(d.stThreshold) + (PRINT ? 0 : 20), PRINT ? b.y - 30 : b.y + b.h - 40, { size: SZ.small, color: PALETTE.dim, align: PRINT ? 'center' : 'left' });
     const rowH = b.h / s.idx.length;
     s.idx.forEach((r, k) => {
       const yc = b.y + rowH * (k + 0.5);
-      text(ctx, SOBOL_RU[r.input]!, b.x - 40, yc, { size: SZ.label, weight: 700, color: PALETTE.ink, align: 'right', baseline: 'middle', maxW: 780 });
-      const bh = 105;
+      text(ctx, SOBOL_RU[r.input]!, b.x - 40, yc, { size: SZ.label, weight: 700, color: PALETTE.ink, align: 'right', baseline: 'middle', maxW: labelW - 40 });
+      const bh = PRINT ? 95 : 105;
       const bars = [
         { v: r.S, lo: r.S_lo, hi: r.S_hi, y0: yc - bh - 12, fill: rgba(ROLE_COLOR.model, 0.35) },
         { v: r.ST, lo: r.ST_lo, hi: r.ST_hi, y0: yc + 12, fill: ROLE_COLOR.model },
@@ -1009,8 +1156,10 @@ function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
     });
   });
   // ΣS_i against the prediction 1,0 ± 0,1
-  const sy = top + 380 + 1900 + 560;
-  panelTitle(ctx, 'в) Сумма ΣS_{i} для H (точечная оценка) и прогноз пререга 04: 1,0 ± 0,1', M, sy, W - 2 * M);
+  const sTitle = 'в) Сумма ΣS_{i} для H (точечная оценка) и прогноз пререга 04: 1,0 ± 0,1';
+  let sy = plotTop + plotH + 560;
+  if (PRINT) sy = titleLines(ctx, sTitle, M, sy, W - 2 * M);
+  else panelTitle(ctx, sTitle, M, sy, W - 2 * M);
   const sb: Box = { x: M + 300, y: sy + 190, w: W - 2 * M - 600, h: 260 };
   const sxa = { min: 0.5, max: 1.2 };
   const sp = new Plot(sb, sxa, { min: 0, max: 1 });
@@ -1029,7 +1178,8 @@ function drawFig06(ctx: Ctx, d: Fig06, top: number): number {
     text(ctx, tag(s), x + 70, sb.y + sb.h / 2, { size: SZ.small, weight: 700, color: c, baseline: 'middle' });
     const ly = sb.y + sb.h + 300 + k * 150;
     dot(ctx, M + 40, ly, 32, c);
-    text(ctx, lab, M + 110, ly, { size: SZ.label, weight: 700, color: c, baseline: 'middle', maxW: W - 2 * M - 110 });
+    if (PRINT) para(ctx, lab, M + 110, ly + 38, W - 2 * M - 110, 135, { size: SZ.label, weight: 700, color: c });
+    else text(ctx, lab, M + 110, ly, { size: SZ.label, weight: 700, color: c, baseline: 'middle', maxW: W - 2 * M - 110 });
   });
   return sb.y + sb.h + 300 + 150 * (d.sumLabels.length - 1) + 80;
 }
@@ -1072,25 +1222,48 @@ const MODE_STYLE = {
   fragmentation: { color: PALETTE.body, ru: 'с фрагментацией' },
 };
 function drawFig07(ctx: Ctx, d: Fig07, top: number): number {
-  const gap = 260;
+  // print set: the legend and the panel titles wrap
+  const gap = PRINT ? 200 : 260;
   const pw = (W - 2 * M - gap) / 2;
-  let lx = M;
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 'первичные, t_{L} = 1 г/см²');
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 't_{L} = 5', [34, 22]);
-  lx = legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 'с фрагментацией, t_{L} = 1');
-  legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 't_{L} = 5', [34, 22]);
-  let lx2 = M;
-  lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.primaries.color, 'равномерно 16 г/см²: первичные', [8, 18], 8);
-  lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.fragmentation.color, 'с фрагментацией', [8, 18], 8);
-  legendLine(ctx, lx2, top + 200, ROLE_COLOR.measurement, 'измерено MSL/RAD', [], 10);
+  let pTop = top;
+  if (PRINT) {
+    const ly = legendFlow(
+      ctx,
+      [
+        { kind: 'line', color: MODE_STYLE.primaries.color, label: 'первичные, t_{L} = 1 г/см²' },
+        { kind: 'line', color: MODE_STYLE.primaries.color, label: 't_{L} = 5', dash: [34, 22] },
+        { kind: 'line', color: MODE_STYLE.fragmentation.color, label: 'с фрагментацией, t_{L} = 1' },
+        { kind: 'line', color: MODE_STYLE.fragmentation.color, label: 't_{L} = 5', dash: [34, 22] },
+        { kind: 'line', color: MODE_STYLE.primaries.color, label: 'равномерно 16 г/см²: первичные', dash: [8, 18], width: 8 },
+        { kind: 'line', color: MODE_STYLE.fragmentation.color, label: 'с фрагментацией', dash: [8, 18], width: 8 },
+        { kind: 'line', color: ROLE_COLOR.measurement, label: 'измерено MSL/RAD', width: 10 },
+      ],
+      M,
+      top + 60,
+    );
+    pTop = ly - 200;
+  } else {
+    let lx = M;
+    lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 'первичные, t_{L} = 1 г/см²');
+    lx = legendLine(ctx, lx, top + 60, MODE_STYLE.primaries.color, 't_{L} = 5', [34, 22]);
+    lx = legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 'с фрагментацией, t_{L} = 1');
+    legendLine(ctx, lx, top + 60, MODE_STYLE.fragmentation.color, 't_{L} = 5', [34, 22]);
+    let lx2 = M;
+    lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.primaries.color, 'равномерно 16 г/см²: первичные', [8, 18], 8);
+    lx2 = legendLine(ctx, lx2, top + 200, MODE_STYLE.fragmentation.color, 'с фрагментацией', [8, 18], 8);
+    legendLine(ctx, lx2, top + 200, ROLE_COLOR.measurement, 'измерено MSL/RAD', [], 10);
+  }
+  const plotH = PRINT ? 1400 : 1700;
   const panels = [
     { key: 'D' as const, title: 'а) Поглощённая доза D, мГр/сут', meas: d.measuredD, digits: 3 },
     { key: 'H' as const, title: 'б) Эквивалентная доза H, мЗв/сут', meas: d.measuredH, digits: 2 },
   ];
+  let plotTop = pTop + 560;
+  if (PRINT) plotTop = Math.max(...panels.map((pn, i) => titleLines(ctx, pn.title, M + i * (pw + gap), pTop + 420, pw) + 140));
   panels.forEach((pn, i) => {
     const px = M + i * (pw + gap);
-    panelTitle(ctx, pn.title, px, top + 420, pw);
-    const b: Box = { x: px + 300, y: top + 560, w: pw - 560, h: 1700 };
+    if (!PRINT) panelTitle(ctx, pn.title, px, top + 420, pw);
+    const b: Box = { x: px + 300, y: plotTop, w: pw - 560, h: plotH };
     const vals = d.modes.flatMap((m) => [...m.members.map((x) => x[pn.key]), pn.key === 'D' ? m.uniformD : m.uniformH]);
     const yt = niceTicks(Math.min(...vals) * 0.92, pn.meas * 1.06, 6);
     const p = new Plot(b, { min: 0.45, max: 0.95 }, { min: yt.min, max: yt.max });
@@ -1099,7 +1272,7 @@ function drawFig07(ctx: Ctx, d: Fig07, top: number): number {
       yTicks: yt.ticks,
       xFmt: (v) => ru(v, 1),
       yFmt: (v) => ru(v, yt.digits),
-      xLabel: 'доля f лёгкой части телесного угла',
+      xLabel: PRINT ? 'доля f лёгкой части' : 'доля f лёгкой части телесного угла',
     });
     line(ctx, b.x, p.Y(pn.meas), b.x + b.w, p.Y(pn.meas), ROLE_COLOR.measurement, 10);
     text(ctx, `измерено ${ru(pn.meas, pn.digits)}`, b.x + 30, p.Y(pn.meas) - 40, { size: SZ.label, weight: 700, color: ROLE_COLOR.measurement });
@@ -1115,7 +1288,7 @@ function drawFig07(ctx: Ctx, d: Fig07, top: number): number {
       }
     }
   });
-  return top + 560 + 1700 + 330;
+  return plotTop + plotH + 330;
 }
 
 // ═════════════════════════════ Рис. 8 — deficit waterfall ═════════════════════════════
@@ -1146,6 +1319,8 @@ function fig08Data() {
   };
 }
 type Fig08 = ReturnType<typeof fig08Data>;
+/** print set: the number under each column of Рис. 8 and the list entry it refers to */
+const STEP_NO: Record<string, string> = { model: '1', neutrons: '2', inputs: '3', geometry: '4', residual: '5' };
 const STEP_RU: Record<string, string> = {
   model: 'Модель (1-D, первичные)',
   neutrons: '+ нейтроны',
@@ -1154,7 +1329,7 @@ const STEP_RU: Record<string, string> = {
   residual: 'Остаток (не объяснено)',
 };
 function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
-  const b: Box = { x: M + 300, y: top + 200, w: W - 2 * M - 300, h: 1900 };
+  const b: Box = { x: M + 300, y: top + 200, w: W - 2 * M - 300, h: PRINT ? 1700 : 1900 };
   const yt = niceTicks(0, d.measured * 1.12, 6);
   const p = new Plot(b, { min: 0, max: 1 }, { min: 0, max: yt.max });
   drawAxes(ctx, p, { xTicks: [], yTicks: yt.ticks, xFmt: () => '', yFmt: (v) => ru(v, yt.digits), yLabel: 'D, мГр/сут', yLabelX: M });
@@ -1181,8 +1356,11 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
     if (st.step === 'model') text(ctx, lab, xc, yTop + 150, { size: SZ.label, weight: 700, color: PALETTE.panel, align: 'center' });
     else text(ctx, lab, xc, yTop - 150, { size: SZ.label, weight: 700, color: PALETTE.ink, align: 'center' });
     if (share) text(ctx, share.trim(), xc, yTop - 40, { size: SZ.small, color: PALETTE.body, align: 'center' });
-    const ls = wrap(ctx, STEP_RU[st.step] ?? st.step, cw - 40, { size: SZ.small });
-    ls.forEach((l, k) => text(ctx, l, xc, b.y + b.h + 50 + k * 125, { size: SZ.small, color: PALETTE.text, align: 'center', baseline: 'top' }));
+    if (PRINT) text(ctx, STEP_NO[st.step] ?? fail(`Рис. 8: no number for step ${st.step}`), xc, b.y + b.h + 50, { size: SZ.label, weight: 700, color: PALETTE.text, align: 'center', baseline: 'top' });
+    else {
+      const ls = wrap(ctx, STEP_RU[st.step] ?? st.step, cw - 40, { size: SZ.small });
+      ls.forEach((l, k) => text(ctx, l, xc, b.y + b.h + 50 + k * 125, { size: SZ.small, color: PALETTE.text, align: 'center', baseline: 'top' }));
+    }
     prev = y1;
   });
   // measured column
@@ -1191,9 +1369,11 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
   line(ctx, xc, p.Y(d.measured - d.sigma), xc, p.Y(d.measured + d.sigma), PALETTE.dim, 8);
   for (const v of [d.measured - d.sigma, d.measured + d.sigma]) line(ctx, xc - 50, p.Y(v), xc + 50, p.Y(v), PALETTE.dim, 8);
   text(ctx, ru(d.measured, 3), xc, p.Y(d.measured + d.sigma) - 50, { size: SZ.label, weight: 700, color: PALETTE.ink, align: 'center' });
-  wrap(ctx, 'Измерено MSL/RAD (±\u00a01σ)', cw - 40, { size: SZ.small }).forEach((l, k) =>
-    text(ctx, l, xc, b.y + b.h + 50 + k * 125, { size: SZ.small, color: PALETTE.text, align: 'center', baseline: 'top' }),
-  );
+  if (PRINT) text(ctx, '6', xc, b.y + b.h + 50, { size: SZ.label, weight: 700, color: PALETTE.text, align: 'center', baseline: 'top' });
+  else
+    wrap(ctx, 'Измерено MSL/RAD (±\u00a01σ)', cw - 40, { size: SZ.small }).forEach((l, k) =>
+      text(ctx, l, xc, b.y + b.h + 50 + k * 125, { size: SZ.small, color: PALETTE.text, align: 'center', baseline: 'top' }),
+    );
   // deficit bracket above the model bar: from the model to the measurement
   const bx = b.x + cw * 0.5;
   const ya = p.Y(d.steps[0]!.cumulative) - 14;
@@ -1202,6 +1382,15 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
   for (const yy of [ya, yb]) line(ctx, bx - 40, yy, bx + 40, yy, PALETTE.ink, 6);
   line(ctx, bx + 40, yb, xc - bw / 2 - 20, yb, PALETTE.dim, 4, [14, 12]);
   text(ctx, `дефицит ${ru(d.deficit, 3)} = 100 %`, bx - bw / 2, yb - 60, { size: SZ.small, weight: 700, color: PALETTE.ink });
+  if (PRINT) {
+    const names = [...d.steps.map((st) => `${STEP_NO[st.step]} — ${STEP_RU[st.step] ?? st.step}`), '6 — измерено MSL/RAD (±\u00a01σ)'];
+    const colW = (W - 2 * M - 120) / 2;
+    const rows = Math.ceil(names.length / 2);
+    const ends = [0, 1].map((col) =>
+      names.slice(col * rows, (col + 1) * rows).reduce((y, n) => para(ctx, n, M + col * (colW + 120), y, colW, 135, { size: SZ.small, color: PALETTE.text }) + 10, b.y + b.h + 330),
+    );
+    return Math.max(...ends) - 110;
+  }
   return b.y + b.h + 330;
 }
 
@@ -1277,8 +1466,23 @@ function fig09Data() {
 type Fig09 = ReturnType<typeof fig09Data>;
 function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
   // (a) H(t), full width
-  panelTitle(ctx, `а) Эквивалентная доза за защитой, W = ${ru(d.W, 0)} (солнечный минимум)`, M, top + 110, W - 2 * M);
-  const b: Box = { x: M + 300, y: top + 560, w: W - 2 * M - 300 - 720, h: 2000 };
+  const aTitle = `а) Эквивалентная доза за защитой, W = ${ru(d.W, 0)} (солнечный минимум)`;
+  let aTop = top;
+  if (PRINT) aTop = titleLines(ctx, aTitle, M, top + 110, W - 2 * M) - 110;
+  else panelTitle(ctx, aTitle, M, top + 110, W - 2 * M);
+  let legendBottom = aTop + 230;
+  if (PRINT)
+    legendBottom = legendFlow(
+      ctx,
+      [
+        { kind: 'line', color: PALETTE.body, label: 'первичные ядра' },
+        { kind: 'line', color: PALETTE.body, label: 'с фрагментацией (Al и ПЭ)', dash: [34, 22] },
+        { kind: 'swatch', color: rgba(MATERIAL_COLOR.aluminum, 0.22), label: `± ${ru(100 * d.band, 1)} % — неопределённость модели (для Al)` },
+      ],
+      M,
+      aTop + 230,
+    );
+  const b: Box = PRINT ? { x: M + 300, y: legendBottom + 330, w: W - 2 * M - 300 - 720, h: 1700 } : { x: M + 300, y: top + 560, w: W - 2 * M - 300 - 720, h: 2000 };
   const all = d.curves.flatMap((c) => [...c.Hprim.map((v) => v * (1 + d.band)), ...c.Hfrag]);
   const yt = niceTicks(Math.min(...d.curves.flatMap((c) => c.Hfrag)) * 0.9, Math.max(...all), 6);
   const p = new Plot(b, { min: 0, max: 40 }, { min: yt.min, max: yt.max });
@@ -1291,10 +1495,12 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
     yLabel: 'H, мЗв/сут',
     yLabelX: M,
   });
-  let lx = M;
-  lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'первичные ядра');
-  lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'с фрагментацией (Al и ПЭ)', [34, 22]);
-  legendSwatch(ctx, lx, top + 230, rgba(MATERIAL_COLOR.aluminum, 0.22), `± ${ru(100 * d.band, 1)} % — неопределённость модели (для Al)`);
+  if (!PRINT) {
+    let lx = M;
+    lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'первичные ядра');
+    lx = legendLine(ctx, lx, top + 230, PALETTE.body, 'с фрагментацией (Al и ПЭ)', [34, 22]);
+    legendSwatch(ctx, lx, top + 230, rgba(MATERIAL_COLOR.aluminum, 0.22), `± ${ru(100 * d.band, 1)} % — неопределённость модели (для Al)`);
+  }
   p.clip(ctx);
   const al = d.curves.find((c) => c.m === 'aluminum')!;
   ctx.save();
@@ -1320,15 +1526,22 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
 
   // (b) the P1 check, full width below
   if (d.p1.holds) fail('Рис. 9 text assumes P1 falsified, but 02 says p1Holds = true');
-  const by = b.y + b.h + 520;
-  panelTitle(ctx, 'б) Проверка П1: сохраняется ли порядок H₂ < CH₄ < ПЭ < вода < Al', M, by, W - 2 * M);
-  text(ctx, d.p1.statement, M, by + 150, {
-    size: SZ.label,
-    weight: 700,
-    color: ROLE_COLOR.warning,
-    maxW: W - 2 * M,
-  });
-  const qb: Box = { x: M + 300, y: by + 420, w: W - 2 * M - 300 - 1950, h: 1500 };
+  let by = b.y + b.h + 520;
+  const bTitle = 'б) Проверка П1: сохраняется ли порядок H₂ < CH₄ < ПЭ < вода < Al';
+  let qTop = by + 420;
+  if (PRINT) {
+    by = titleLines(ctx, bTitle, M, by, W - 2 * M);
+    qTop = para(ctx, d.p1.statement, M, by + 150, W - 2 * M, 140, { size: SZ.label, weight: 700, color: ROLE_COLOR.warning }) + 130;
+  } else {
+    panelTitle(ctx, bTitle, M, by, W - 2 * M);
+    text(ctx, d.p1.statement, M, by + 150, {
+      size: SZ.label,
+      weight: 700,
+      color: ROLE_COLOR.warning,
+      maxW: W - 2 * M,
+    });
+  }
+  const qb: Box = PRINT ? { x: M + 300, y: qTop, w: W - 2 * M - 300 - 150, h: 1400 } : { x: M + 300, y: by + 420, w: W - 2 * M - 300 - 1950, h: 1500 };
   const q = new Plot(qb, { min: 0, max: 45 }, { min: 0, max: 1.05 });
   drawAxes(ctx, q, {
     xTicks: [0, 5, 10, 20, 30, 40],
@@ -1350,6 +1563,30 @@ function drawFig09(ctx: Ctx, d: Fig09, top: number): number {
   const ic = d.p1.indCorr;
   const fl = d.p1.flipCorr;
   const lx2 = qb.x + qb.w + 40;
+  if (PRINT) {
+    // the four series named under the plot, each with a marker of its colour
+    const named = [
+      { s: 'общий S защиты: 1,000 (точечный пунктир)', c: PALETTE.dim },
+      { s: `порог ${ru(d.p1.threshold, 2)} (красный пунктир)`, c: ROLE_COLOR.warning },
+      { s: `независимый S: от ${ru(ic[0]!.v, 3)} до ${ru(ic[ic.length - 1]!.v, 3)}`, c: PALETTE.ink },
+      { s: `вода < ПЭ (доля выборок с перестановкой): от ${ru(fl[0]!.v, 3)} до ${ru(fl[fl.length - 1]!.v, 3)}`, c: LINE_COLOR.water },
+    ];
+    let y = qb.y + qb.h + 460;
+    for (const n of named) {
+      dot(ctx, M + 40, y - 36, 30, n.c);
+      y = para(ctx, n.s, M + 110, y, W - 2 * M - 110, 135, { size: SZ.small, weight: 700, color: n.c }) + 15;
+    }
+    y = legendFlow(
+      ctx,
+      [
+        { kind: 'line', color: PALETTE.ink, label: 'поток ГКЛ коррелирован по группам Z' },
+        { kind: 'line', color: PALETTE.ink, label: 'независим', dash: [30, 20], width: LW.thin },
+      ],
+      M,
+      y + 40,
+    );
+    return para(ctx, `${d.p1.scenarioNote[0]!.toUpperCase()}${d.p1.scenarioNote.slice(1)}.`, M, y + 190, W - 2 * M, 135, { size: SZ.small, color: PALETTE.body }) - 60;
+  }
   const lab = spread(
     [
       { y: q.Y(1), s: 'общий S защиты: 1,000', c: PALETTE.dim },
@@ -1500,7 +1737,7 @@ function fig10Data() {
     },
     {
       id: '07',
-      claim: 'Скорость: медиана времени кривой H(t) (как Fig. 1 сайта) < 1 с',
+      claim: 'Скорость: медиана времени кривой H(t) (как График 1 сайта) < 1 с',
       result: `${ru(curve / 1000, 2)} с (IQR ${ru(sNum('07_perf_bench', 'curve_iqr_ms') / 1000, 3)} с; ${cpuRu(str(summaryOf('07_perf_bench').cpu, 'cpu'))})`,
       verdict: (under1s ? 'confirmed' : 'falsified') as Verdict,
       verdictRu: under1s ? 'подтверждён' : 'опровергнут',
@@ -1519,7 +1756,7 @@ function drawFig10(ctx: Ctx, d: Fig10, top: number): number {
     { h: 'Вердикт', w: 860 },
     { h: 'Пререг', w: 0 },
   ];
-  cols[4]!.w = W - 2 * M - cols.slice(0, 4).reduce((a, c) => a + c.w, 0);
+  cols[4]!.w = Math.max(0, W - 2 * M - cols.slice(0, 4).reduce((a, c) => a + c.w, 0));
   const xs: number[] = [];
   cols.reduce((x, c) => (xs.push(x), x + c.w), M);
   const pad = 40;
@@ -1556,6 +1793,42 @@ function drawFig10(ctx: Ctx, d: Fig10, top: number): number {
     y += h;
     line(ctx, M, y, W - M, y, PALETTE.grid, 4);
   };
+  const block = (r: Fig10Row): void => {
+    const x = M + pad;
+    const wd = W - 2 * M - 2 * pad;
+    let yy = y + pad + 110;
+    const idW = text(ctx, r.id, x, yy, { size: SZ.panel, weight: 700, color: PALETTE.ink });
+    const vx = x + idW + 50;
+    const vparts = [
+      { s: r.verdictRu, color: r.posthoc ? PALETTE.ink : VERDICT_COLOR[r.verdict], weight: 700 as const },
+      ...(r.unmet ? [{ s: r.unmet, color: ROLE_COLOR.warning, weight: 700 as const }] : []),
+      ...(r.note ? [{ s: r.note, color: PALETTE.dim, weight: 'normal' as const }] : []),
+    ];
+    vparts.forEach((pt, k) => {
+      yy = para(ctx, pt.s, k === 0 ? vx : x, yy, k === 0 ? wd - (vx - x) : wd, lh, { size: SZ.label, weight: pt.weight, color: pt.color }) + (k === 0 ? 10 : 0);
+    });
+    yy = para(ctx, `Прогноз: ${r.claim}`, x, yy + 20, wd, lh, { size: SZ.small, color: PALETTE.text });
+    yy = para(ctx, `Результат: ${r.result}`, x, yy + 20, wd, lh, { size: SZ.small, color: PALETTE.text });
+    yy = para(ctx, `Пререг: ${r.prereg}`, x, yy + 20, wd, lh, { size: SZ.small, color: PALETTE.dim });
+    y = yy - lh + pad + 60;
+    line(ctx, M, y, W - M, y, PALETTE.grid, 4);
+  };
+  if (PRINT) {
+    const head = (title: string): void => {
+      const tl = wrap(ctx, title, W - 2 * M - 2 * pad, { size: SZ.panel, weight: 700 });
+      const hh = 70 + tl.length * 150;
+      rect(ctx, M, y, W - 2 * M, hh, PALETTE.bg);
+      titleLines(ctx, title, M + pad, y + 135, W - 2 * M - 2 * pad, SZ.panel, 150);
+      y += hh;
+      line(ctx, M, y, W - M, y, PALETTE.dim, 5);
+    };
+    head('Гипотезы работы (evidence/daryn/hypotheses.json)');
+    d.hypRows.forEach(block);
+    y += 120;
+    head('Прогнозы отдельных анализов (пререги 01, 04–07)');
+    d.anaRows.forEach(block);
+    return y;
+  }
   header('Гипотезы работы (evidence/daryn/hypotheses.json)');
   d.hypRows.forEach(row);
   y += 120;
@@ -1593,7 +1866,7 @@ export const FIGURES = [
       `кривые потока на панели а (\`differentialFluxMatthia(Z, E, W)\` при W = 0 и W = ${ru(d.Wmsl, 2)}) и доли групп Z в H при W = ${ru(d.Wmsl, 2)} (панель б: ${d.groups.map((g, i) => `${g} ${pct(d.sharesM[i]!, 1)}`).join(', ')}) — \`computeFreeSpaceDose(W_CRUISE_2012)\`; доли при W = 0 сверены с замороженным \`${F_P1}\``,
     caption: (d: Fig02) =>
       `Поток ядер ГКЛ при солнечном минимуме (W = 0) и в период перелёта MSL (W = ${ru(d.Wmsl, 2)}) и доли групп Z в H в свободном пространстве: ядра Z 9–28 дают ${pct(d.shares0[4]!, 1)} H при W = 0, хотя их поток на порядки ниже протонного (а).`,
-    site: 'Fig. 3 (спектр без защиты, вклад в H по энергии)',
+    site: 'График 3 (спектр без защиты, вклад в H по энергии)',
     sources: [
       SRC.p1('W.headline; freeSpace.W0.perSpecies, freeSpace.W0.H; speciesShares_W0_pct (пересчёт computeFreeSpaceDose(0) сверен)'),
       { file: 'data/gcr/matthia2013.ts', keys: `differentialFluxMatthia(Z, E, W); доли при W = 47,50 — computeFreeSpaceDose(W_CRUISE_2012), в JSON не хранятся` },
@@ -1685,7 +1958,7 @@ export const FIGURES = [
     title: 'Рис. 9. Эквивалентная доза за защитой и проверка П1',
     caption: (d: Fig09) =>
       `При равной толщине лёгкие материалы защищают лучше (а), но при независимой неточности S защиты порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется лишь в ${ru(100 * d.p1.lo, 1)}–${pct(100 * d.p1.hi, 1)} из ${ru(d.p1.n, 0)} выборок, ниже порога ${pct(100 * d.p1.threshold, 0)}: П1 опровергнута; чаще всего меняются местами полиэтилен и вода (б); ${d.p1.scenarioNote}.`,
-    site: 'Fig. 1 (доза от толщины, при выбранном W)',
+    site: 'График 1 (доза от толщины, при выбранном W)',
     sources: [
       SRC.p1('sweep[].{material,t,H_prim,H_frag} (W = 0); unc.total'),
       SRC.r('02_ranking_robustness', 'tables.preserved, tables.pairFlips (polyethylene<water); summary.minPreservedFraction_independent, threshold, p1Holds, n'),
@@ -1717,8 +1990,8 @@ export function figureData(n: number): unknown {
 
 // ───────────────────────────── rendering ─────────────────────────────
 
-const TITLE_BASE = M + 150;
-const BODY_TOP = M + 330;
+const titleBase = (): number => M + 150;
+const bodyTop = (): number => M + 330;
 const CAP_LH = 152;
 const SRC_LH = 136;
 
@@ -1730,8 +2003,8 @@ function sourceText<D>(f: FigureSpec<D>): string {
 }
 function drawFigure<D>(ctx: Ctx, f: FigureSpec<D>, d: D, height: number): number {
   rect(ctx, 0, 0, W, height, PALETTE.panel);
-  text(ctx, f.title, M, TITLE_BASE, { kind: 'serif', size: SZ.title, weight: 700, color: PALETTE.ink, maxW: W - 2 * M });
-  const bottom = f.draw(ctx, d, BODY_TOP);
+  text(ctx, f.title, M, titleBase(), { kind: 'serif', size: SZ.title, weight: 700, color: PALETTE.ink, maxW: W - 2 * M });
+  const bottom = f.draw(ctx, d, bodyTop());
   let y = bottom + 120;
   line(ctx, M, y, W - M, y, PALETTE.edge, 4);
   y += 170;
@@ -1784,6 +2057,98 @@ export function finishSvg(svg: string, width: number, height: number, title: str
   out = out.replace(/\b(d|transform)="([^"]*)"/g, (_m, attr: string, val: string) => `${attr}="${val.replace(/-?\d+\.\d+/g, r1)}"`);
   out = out.replace(/<svg ([^>]*?)width="(\d+)" height="(\d+)"/, (_m, pre: string) => `<svg ${pre}width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc"`);
   return out.replace(/(<svg [^>]*>)/, `$1\n<title id="${idPrefix}-title">${xmlEsc(title)}</title>\n<desc id="${idPrefix}-desc">${xmlEsc(desc)}</desc>`);
+}
+
+// ───────────────────────────── print set (figures/stand_print/) ─────────────────────────────
+
+/**
+ * Print set: every figure at the width of its column on the 135 × 125 cm stand
+ * (rknp/stand_layout_135x125.md), 300 dpi, with the same pixel sizes as the 45 cm set — so on paper
+ * labels are ≥ 24 pt (100 px; subscripts too: SUB_MIN_PX = 100) and titles ≥ 36 pt (165 px = 39,6 pt).
+ * The caption is not printed under the figure (the stand's own text carries it); a short source line
+ * is. Same data step and the same checks as the 45 cm set: nothing here computes a new number.
+ */
+export const PRINT_WIDTH_CM: Record<number, number> = { 1: 38, 2: 38, 3: 38, 4: 29.5, 5: 29.5, 6: 29.5, 7: 29.5, 8: 29.5, 9: 29, 10: 29 };
+const PRINT_DIR = path.join(REPO_ROOT, 'figures', 'stand_print');
+const PRINT_COMMAND = 'npm run figures:stand-print';
+const cmToPx = (cm: number): number => Math.round((cm / 2.54) * DPI);
+
+function printSourceText<D>(f: FigureSpec<D>): string {
+  return `Источник: ${[...new Set(f.sources.map((s) => s.file))].join('; ')}. Ключи и подпись — figures/stand/INDEX.md. Команда: ${PRINT_COMMAND}.`;
+}
+function drawFigurePrint<D>(ctx: Ctx, f: FigureSpec<D>, d: D, height: number): number {
+  rect(ctx, 0, 0, W, height, PALETTE.panel);
+  const last = titleLines(ctx, f.title, M, M + 150, W - 2 * M, SZ.title, 195);
+  const bottom = f.draw(ctx, d, last + 180);
+  let y = bottom + 100;
+  line(ctx, M, y, W - M, y, PALETTE.edge, 4);
+  y += 150;
+  y = para(ctx, printSourceText(f), M, y, W - 2 * M, SRC_LH, { size: SZ.source, color: PALETTE.dim, literal: true });
+  return y - SRC_LH + 40 + M;
+}
+
+interface PrintedFigure { n: number; file: string; widthCm: number; widthPx: number; height: number; heightCm: number }
+function renderPrintFigure(f: (typeof FIGURES)[number]): PrintedFigure {
+  const spec = f as unknown as FigureSpec<unknown>;
+  const d = spec.data();
+  const probe = createCanvas(W, 10).getContext('2d');
+  const height = Math.ceil(drawFigurePrint(probe, spec, d, 10));
+  const stem = `fig${String(f.n).padStart(2, '0')}_${f.name}`;
+  const png = createCanvas(W, height);
+  drawFigurePrint(png.getContext('2d'), spec, d, height);
+  fs.writeFileSync(path.join(PRINT_DIR, `${stem}.png`), withDpi(png.toBuffer('image/png'), DPI));
+  // vector PDF, page = the printed size (1 px = 72/300 pt); text stays text with embedded fonts
+  const pdf = new PDFDocument({ title: f.title, creator: PRINT_COMMAND, producer: 'DOSEFIELD standFigures.ts' });
+  const pctx = pdf.beginPage((W * 72) / DPI, (height * 72) / DPI);
+  pctx.scale(72 / DPI, 72 / DPI);
+  drawFigurePrint(pctx as unknown as Ctx, spec, d, height); // the PDF context draws the same 2-D API
+  pdf.endPage();
+  fs.writeFileSync(path.join(PRINT_DIR, `${stem}.pdf`), pdf.close());
+  return { n: f.n, file: stem, widthCm: PRINT_WIDTH_CM[f.n]!, widthPx: W, height, heightCm: (height / DPI) * 2.54 };
+}
+
+/** Renders figures/stand_print/: PNG + PDF per figure and INDEX.md with the printed sizes. */
+export function renderPrintSet(only: number[] = []): PrintedFigure[] {
+  const saved = { W, M, SUB_MIN_PX };
+  fs.mkdirSync(PRINT_DIR, { recursive: true });
+  const out: PrintedFigure[] = [];
+  try {
+    PRINT = true;
+    M = 120;
+    SUB_MIN_PX = MIN_TEXT_PX;
+    for (const f of FIGURES) {
+      if (only.length && !only.includes(f.n)) continue;
+      W = cmToPx(PRINT_WIDTH_CM[f.n] ?? fail(`no print width for Рис. ${f.n}`));
+      out.push(renderPrintFigure(f));
+    }
+  } finally {
+    PRINT = false;
+    ({ W, M, SUB_MIN_PX } = saved);
+  }
+  return out;
+}
+
+function printIndexMarkdown(rendered: PrintedFigure[]): string {
+  const cm = (x: number): string => ru(x, 1);
+  return [
+    '# Рисунки стенда для печати (135 × 125 см)',
+    '',
+    `Сформировано командой \`${PRINT_COMMAND}\` (\`src/report/standFigures.ts\`, \`renderPrintSet\`). Не править вручную.`,
+    '',
+    'Каждый рисунок нарисован сразу под ширину своей колонки из `rknp/stand_layout_135x125.md`, 300 dpi.',
+    `Печатать **в 100 % масштаба** (без подгонки): тогда весь текст не меньше ${MIN_TEXT_PX} px = 24 pt (нижние`,
+    `индексы тоже), заголовки рисунков — ${SZ.title} px = ${ru((SZ.title * 72) / DPI, 1)} pt. PNG содержит блок pHYs (300 dpi);`,
+    'PDF векторный, размер страницы равен размеру рисунка на стенде.',
+    '',
+    'Числа — те же, что в `figures/stand/` (тот же шаг данных и те же сверки с закоммиченными файлами);',
+    'подписи под рисунками на печатной версии не повторяются, их полный текст и ключи источников — в',
+    '`figures/stand/INDEX.md`.',
+    '',
+    '| № | файлы | ширина, см | высота, см | пиксели |',
+    '|---|---|---|---|---|',
+    ...rendered.map((r) => `| Рис. ${r.n} | \`${r.file}.png\`, \`${r.file}.pdf\` | ${cm(r.widthCm)} | ${cm(r.heightCm)} | ${r.widthPx} × ${r.height} |`),
+    '',
+  ].join('\n');
 }
 
 interface RenderedFigure { n: number; file: string; height: number; ms: number; caption: string; unstored?: string }
@@ -1868,8 +2233,16 @@ async function main(): Promise<void> {
   const t0 = performance.now();
   const fonts = registerFonts();
   console.log(`fonts: serif → ${fonts.serif}; ui → ${fonts.ui}; mono → ${fonts.mono}`);
+  const args = process.argv.slice(2);
+  const only = args.map(Number).filter((n) => n >= 1 && n <= 10);
+  if (args.includes('--print')) {
+    const printed = renderPrintSet(only);
+    for (const r of printed) console.log(`${r.file}: ${r.widthPx} × ${r.height} px = ${r.widthCm} × ${r.heightCm.toFixed(1)} cm`);
+    if (!only.length) fs.writeFileSync(path.join(PRINT_DIR, 'INDEX.md'), printIndexMarkdown(printed));
+    console.log(`total ${((performance.now() - t0) / 1000).toFixed(1)} s → ${path.relative(REPO_ROOT, PRINT_DIR)}/`);
+    return;
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const only = process.argv.slice(2).map(Number).filter((n) => n >= 1 && n <= 10);
   const rendered: RenderedFigure[] = [];
   for (const f of FIGURES) {
     if (only.length && !only.includes(f.n)) continue;

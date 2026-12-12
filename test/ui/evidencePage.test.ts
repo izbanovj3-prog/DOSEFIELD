@@ -110,6 +110,13 @@ describe('Evidence page: headings, language and honest wording', () => {
     expect(code).toMatch(/открыть SVG в полном размере/);
   });
 
+  it('pre-registration commits and files are links to GitHub (the commit page, the file as committed)', () => {
+    expect(code).toMatch(/\$\{REPO_URL\}\/commit\/\$\{full\}/);
+    expect(code).toMatch(/\$\{REPO_URL\}\/blob\/\$\{h\.preregCommit\}\/\$\{h\.preregFile\}/);
+    expect(code).toMatch(/commitLink\(h\.preregCommit\)/);
+    expect(rd('src', 'ui', 'provenance.ts')).toMatch(/export const REPO_URL = 'https:\/\/github\.com\/izbanovj3-prog\/DOSEFIELD'/);
+  });
+
   it('a post-hoc verdict (H0) gets the neutral verdict-posthoc class, styled after the green one', () => {
     expect(code).toMatch(/verdict-\$\{h\.verdict\}\$\{h\.posthoc \? ' verdict-posthoc' : ''\}/);
     const css = rd('src', 'ui', 'styles.css');

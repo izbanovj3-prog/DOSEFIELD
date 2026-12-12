@@ -63,8 +63,8 @@
 
       <section class="statusband" id="valStrip" aria-label="Standing readings" data-i18n-attr="aria-label:index.strip.aria" aria-live="polite">
         <div class="sb-cell">
-          <span class="sb-label" data-i18n="index.strip.default">Default mission</span>
-          <p class="hero-subhead" id="heroSubhead" data-i18n="index.strip.heroPending">Computing the default-mission dose…</p>
+          <span class="sb-label" data-i18n="index.strip.default">Default: the “Custom” scenario (Al 10 g/cm², W = 0, 360 days)</span>
+          <p class="hero-subhead" id="heroSubhead" data-i18n="index.strip.heroPending">Computing the dose of the default scenario…</p>
         </div>
         <div class="sb-cell">
           <span class="sb-label" data-i18n="index.strip.nist">Stopping power vs NIST PSTAR (≥10&nbsp;MeV)</span>
@@ -73,6 +73,7 @@
         <div class="sb-cell">
           <span class="sb-label" data-i18n="index.strip.rad">Cruise dose-equivalent vs NASA MSL/RAD</span>
           <span class="vs-val" id="vsRad">—</span>
+          <span class="sb-note" data-i18n="index.context.strip">real 2011–2012 conditions; the main readout by default is the worst case</span>
         </div>
       </section>
 
@@ -206,6 +207,8 @@
           <div class="big-number">
             <span id="rateValue">—</span><span class="unit" data-i18n="unit.mSvDay">mSv/day</span>
           </div>
+          <!-- why 1.96 here and 1.32 in the RAD block: two different configurations, not a contradiction -->
+          <p class="context-note" data-i18n="index.context.readout">By default the main readout is the worst case (solar minimum, W = 0; Al&nbsp;10&nbsp;g/&#8288;cm²). The RAD comparison uses the real 2011–2012 conditions (a more active Sun, thicker shielding), so the dose in “Validation Suite” is lower.</p>
           <!-- Names the quantity so it cannot be mistaken for effective dose E. What the code
                computes is H = ∫ Φ(E)·S_water(E)·Q(L) dE with ICRP-60 Q(L) on unrestricted LET
                in water, deposited in a thin water target — see METHODS.md §1.1. No tissue
@@ -281,15 +284,13 @@
             data-i18n-attr="aria-label:index.chart.aria"
             aria-label="Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked."
           ></canvas>
+          <!-- the five materials are named by the direct labels at the curve ends (main.ts); the legend
+               lists only the two marks that carry no label of their own -->
           <div class="legend">
-            <span class="lg lg-al" data-i18n="mat.aluminum">Aluminium</span>
-            <span class="lg lg-poly" data-i18n="mat.polyethylene">Polyethylene</span>
-            <span class="lg lg-water" data-i18n="mat.water">Water</span>
-            <span class="lg lg-h" data-i18n="mat.hydrogen">Hydrogen</span>
-            <span class="lg lg-ch4" data-i18n="mat.methane">Methane</span>
             <span class="lg lg-mark" data-i18n="index.legend.current">current</span>
             <span class="lg lg-band" data-i18n="index.legend.band">± input uncertainty (active material)</span>
           </div>
+          <p class="stand-ref" data-i18n-html="index.chart.stand.html">On the printed stand: <a href="./evidence.html#fig-09">Рис. 9</a></p>
         </section>
 
         <!-- TIMELINE (v2.0) -->
@@ -304,6 +305,7 @@
             data-i18n-attr="aria-label:index.timeline.aria"
             aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked."
           ></canvas>
+          <p class="stand-ref" data-i18n="index.timeline.stand">On the printed stand: no separate figure (site only)</p>
         </section>
 
         <!-- DOSE SPECTRUM (v2.2) -->
@@ -330,6 +332,7 @@
             </span>
             <button id="ionToggle" class="tool-btn" aria-pressed="false" data-i18n="index.spectrum.showIons">Show H·He·C·O·Fe</button>
           </div>
+          <p class="stand-ref" data-i18n-html="index.spectrum.stand.html">On the printed stand: <a href="./evidence.html#fig-02">Рис. 2</a></p>
         </section>
 
         <!-- DOSE SPECTRUM BEHIND THE SHIELD (v2.3) -->
@@ -360,6 +363,7 @@
             <span class="lg lg-mark" data-i18n="index.spectrum.total">total (all Z = 1–28)</span>
             <span id="shieldedSpecClosure" class="spec-closure" data-i18n="index.computing">computing…</span>
           </div>
+          <p class="stand-ref" data-i18n="index.shielded.stand">On the printed stand: no separate figure (site only)</p>
         </section>
 
         <!-- VALIDATION -->
@@ -369,6 +373,7 @@
           <div id="validationResults" class="val-results">
             <p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p>
           </div>
+          <p class="stand-ref" data-i18n-html="index.validation.stand.html">On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)</p>
 
           <details class="selfchecks" open>
             <summary><span data-i18n="index.self.summary">Automated self-checks</span> · <span id="selfSummary" class="sc-sum" data-i18n="index.self.running">running…</span></summary>

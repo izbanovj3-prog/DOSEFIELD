@@ -26,12 +26,19 @@
     "hypotheses": "tsx scripts/hypotheses.ts",
     "validate:benchmark": "tsx scripts/validate_benchmark.ts",
     "runs:list": "tsx scripts/runs_list.ts",
-    "figures:stand": "tsx src/report/standFigures.ts"
+    "figures:stand": "tsx src/report/standFigures.ts",
+    "figures:stand-print": "tsx src/report/standFigures.ts --print",
+    "stand:qr": "tsx scripts/stand_qr.ts",
+    "stand:layout": "tsx scripts/stand_layout.ts",
+    "paper:ru": "python3 scripts/build_paper_ru_docx.py"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.0.0",
     "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.6",
+    "jsqr": "^1.4.0",
     "marked": "^18.0.6",
+    "qrcode": "^1.5.4",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",

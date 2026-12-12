@@ -7,6 +7,75 @@ computes, the code wins — rerun it.
 
 ---
 
+## Top 15 — short answers (Daryn, December 2026)
+
+Two or three sentences each; the long answers below and `rknp/jury_defense_sheet.md` §0 (Russian, the
+version for the stage) carry the detail. Numbers come from the committed JSON files
+(`evidence/paper1_results_0130722.json`, `evidence/daryn/*/results.json`).
+
+1. **The site shows 1.96, the paper 1.32, RAD measured 1.75 mSv/day — which is it?**
+   Three different quantities. 1.96 is the model at the site's default setting (Al 10 g/cm², solar
+   minimum W = 0, primaries only); 1.32 (1.318) is the same model at the MSL/RAD conditions (Al 16 g/cm²,
+   W = 47.50); 1.75 ± 0.30 is the RAD measurement. Only 1.32 vs 1.75 is a comparison: ratio 0.75.
+2. **0.58× of the measured absorbed dose — a failed validation?**
+   No: the model transports primaries only, RAD measured the whole field inside the spacecraft including
+   secondaries from the hull. So D must come out low and ⟨Q⟩ high (1.31×), and both errors go the
+   predicted way; the gap is measured and budgeted (Рис. 8), not tuned away.
+3. **How do you know the gap is secondaries?**
+   Not directly — the secondary contribution is not computed here, and I say so. By exclusion: neutrons,
+   input uncertainty and uneven shielding together close only 45.0% of the 0.194 mGy/day deficit; the
+   remaining 55.0% is compatible with secondary charged particles and target fragments.
+4. **Why was П1 falsified?**
+   П1 predicted that H₂ < CH₄ < PE < water < Al holds in at least 95% of draws when every material has
+   its own ±4.3% stopping-power uncertainty. It held in only 82.7–85.5%, because the model separates
+   polyethylene and water by just 1.4–3.3% in H. So "PE beats water" is not supported; "hydrogen-rich
+   beats aluminium" is robust.
+5. **Isn't a falsified hypothesis a weakness?**
+   No — pre-registration exists so that a prediction can fail: the 95% threshold was committed before the
+   run (`651e99b`) and never changed. The falsification narrowed the claim to what the model supports.
+6. **Why not 3-D / Monte Carlo transport like GEANT4 or HZETRN?**
+   The question is how much dose primary slowing-down alone explains, and a 1-D model answers it in a
+   form a judge can recompute by hand. Full 3-D codes still differ from RAD by up to 2× (Hassler &
+   Norbury 2017); uneven shielding was tested separately (20 runs) and adds at most 0.019 mGy/day.
+7. **What is new compared with OLTARIS/HZETRN?**
+   Not the physics — the equations are cited, and OLTARIS with secondaries is more complete. What is new
+   is checkability: every constant traced to a source, nothing fitted, hypotheses committed before the
+   runs, and the RAD gap split into parts quantitatively; anyone can recompute it from the code and git.
+8. **How do I know nothing was fitted to RAD?**
+   Constants predate the comparison; W = 47.50 comes from the Oulu monitor record and 16 g/cm² from Guo
+   et al. 2015. One function computes every number on the site and in the paper, CI reruns it on every
+   push, and a direction test fails if D is ever pulled toward the measurement.
+9. **How can I check the pre-registration came first?**
+   In git: each `prereg/NN_*.md` is committed before the code and results (commits in table 6 of the
+   paper). `npm run prereg:check` verifies the order — "8 пререгов, 0 аддендумов" — and every
+   `results.json` records the code commit, the seed and a clean-tree flag.
+10. **Why statistics for a deterministic model?**
+    The statistics are about input uncertainty, not noise: GCR flux, stopping power, W and thickness are
+    known only to within published errors. Monte Carlo propagates them to dose; Sobol indices rank them —
+    GCR flux dominates (total index 0.904 and 0.852).
+11. **What does "П2 confirmed" mean?**
+    Only that input uncertainty and uneven shielding do not close the D gap: the largest of 8000 draws is
+    0.424 mGy/day, of 20 geometry runs 0.283, against 0.458 measured. It does not compute, or prove the
+    size of, the secondary contribution.
+12. **Why is П3 untested?**
+    It needs the published Liulin-MO / ExoMars TGO data (Semkova et al. 2018) and the Oulu record for that
+    window; the pre-registration says the author enters them from the source, with page and table, and
+    they are not to be invented. The check is coded and tested; the plan is `evidence/daryn/P3_status.md`.
+13. **±20.5% or ±19.0% / 16.1% — which uncertainty is right?**
+    ±20.5% is the nominal quadrature sum, each published accuracy treated as 1σ; the pre-registered
+    Monte Carlo gives a 68% half-width of 19.0% and 16.1%, so the nominal band is slightly conservative.
+    Neither closes the D gap — that is model-form error, not input error.
+14. **What is the practical conclusion?**
+    Hydrogen content decides GCR shielding: at equal areal density liquid hydrogen beats aluminium by up to
+    44.2%, polyethylene by 11.6% at 20 g/cm². That survives input uncertainty; "PE beats water" does not
+    (П1); and it is a primaries-only model result, not a measurement.
+15. **What did you do and what did the AI do?**
+    `[AUTHOR WRITES THIS — 2–3 sentences]` Frame: physics, assumptions, hypotheses and thresholds were the
+    author's decisions; an AI assistant wrote code and text drafts; no number is taken on trust — tests and
+    the JSON cross-check recompute it. Log: `AI_USAGE_LOG.md`.
+
+---
+
 **Q: Your absorbed dose is 0.58× of what NASA measured. Why doesn't that disqualify the model?**
 
 Because the gap is *the finding*, not a defect I failed to fix. The model transports GCR
@@ -135,8 +204,8 @@ replaced by the zero-thickness and PSTAR checks.
 A fully transparent, CI-gated measurement of how far primary-particle transport with cited constants gets
 you on deep-space dose: stopping power to ≤1.55% of NIST, dose-equivalent to 0.75× of MSL/RAD
 with the discrepancy structure explained and quantified (the missing piece is secondary
-charged particles and target fragments; measured neutrons are only ~1–2% — Köhler 2015), an
+charged particles and target fragments; measured neutrons are only ~2–3% of the deficit — Köhler 2015), an
 input-uncertainty budget built from published comparisons, and a tested, monotonic
 material ranking of the model (a property of the model, not compared with a measurement) (hydrogen content decides shielding quality; H₂ beats Al by up to
-44.2% at equal mass). Plus a reproducibility standard — every number on the site is computed
+44.2% at equal mass; robust to input uncertainty for hydrogen-rich vs Al, not for PE vs water — П1). Plus a reproducibility standard — every number on the site is computed
 in the browser from the same code the tests gate.

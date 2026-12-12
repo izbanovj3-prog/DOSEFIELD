@@ -48,10 +48,11 @@ export const EN: Record<string, string> = {
   'index.subtitle': '1D deep-space radiation dose & shielding model · GCR → dose-equivalent',
   'index.status.init': 'INIT',
   'index.strip.aria': 'Standing readings',
-  'index.strip.default': 'Default mission',
-  'index.strip.heroPending': 'Computing the default-mission dose…',
+  'index.strip.default': 'Default: the “Custom” scenario (Al 10 g/cm², W = 0, 360 days)',
+  'index.strip.heroPending': 'Computing the dose of the default scenario…',
   'index.strip.nist': 'Stopping power vs NIST PSTAR (≥10 MeV)',
   'index.strip.rad': 'Cruise dose-equivalent vs NASA MSL/RAD',
+  'index.context.strip': 'real 2011–2012 conditions; the main readout by default is the worst case',
   'index.scope.html':
     'Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span> of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified Bradt–Peters fragmentation, no transport of secondary particles made in the shield — <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.',
   'index.brief.summary': 'What this instrument computes',
@@ -99,6 +100,8 @@ export const EN: Record<string, string> = {
   'index.foot.twoLayer':
     ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).',
   'index.readout.h2': 'Dose-Equivalent (behind shield)',
+  'index.context.readout':
+    'By default the main readout is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²). The RAD comparison uses the real 2011–2012 conditions (a more active Sun, thicker shielding), so the dose in “Validation Suite” is lower.',
   'index.quantity.html':
     'Dose equivalent <em>H</em> · ICRP-60 <em>Q(L)</em> on unrestricted LET in water · thin water target, no self-shielding. <strong>Not</strong> effective dose <em>E</em> — that needs organ-level tissue weighting this model does not do.',
   'index.metric.absorbed': 'Absorbed dose',
@@ -134,7 +137,9 @@ export const EN: Record<string, string> = {
     'Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked.',
   'index.legend.current': 'current',
   'index.legend.band': '± input uncertainty (active material)',
+  'index.chart.stand.html': 'On the printed stand: <a href="./evidence.html#fig-09">Рис. 9</a>',
   'index.timeline.h2': 'Cumulative Dose Over Mission',
+  'index.timeline.stand': 'On the printed stand: no separate figure (site only)',
   'index.timeline.aria':
     'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked.',
   'index.spectrum.h2': 'Dose Rate Contribution by Ion Energy',
@@ -144,7 +149,9 @@ export const EN: Record<string, string> = {
     'Log-log line chart: dose-equivalent contribution per decade of ion kinetic energy from 10 to 100,000 MeV per nucleon for the incident GCR field, with the peak-contribution energy marked.',
   'index.spectrum.total': 'total (all Z = 1–28)',
   'index.spectrum.showIons': 'Show H·He·C·O·Fe',
+  'index.spectrum.stand.html': 'On the printed stand: <a href="./evidence.html#fig-02">Рис. 2</a>',
   'index.shielded.h2': 'Same Contribution, Behind the Shield',
+  'index.shielded.stand': 'On the printed stand: no separate figure (site only)',
   'index.shielded.note.html':
     'Residual field at the scoring point · dose-equivalent contribution per decade of <strong>residual</strong> energy, dH/dlog₁₀E_out · updates with shield material, areal density, solar modulation and nuclear mode.',
   'index.shielded.warning.html':
@@ -157,6 +164,9 @@ export const EN: Record<string, string> = {
   'index.validation.running': 'Running…',
   'index.validation.runningHint': 'Running live physics checks…',
   'index.validation.hint': 'Runs the live physics checks behind this model.',
+  'index.context.rad':
+    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher.',
+  'index.validation.stand.html': 'On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)',
   'index.self.summary': 'Automated self-checks',
   'index.self.running': 'running…',
   'index.self.hint': 'Model invariants re-verified on every configuration change.',
@@ -186,6 +196,7 @@ export const EN: Record<string, string> = {
   'chart.timeline.annual': 'Annual Limit (50 mSv) · NCRP occupational',
   'chart.timeline.career': 'NASA Career Limit (600 mSv)',
   'chart.timeline.reached': 'Limit reached on day {day}',
+  'chart.timeline.reachedShort': 'day {day}',
   'chart.timeline.exceeds': 'EXCEEDS NASA CAREER LIMIT',
   'chart.spec.xIncident': 'incident kinetic energy  (MeV/n, log)',
   'chart.spec.xResidual': 'residual kinetic energy behind shield  (MeV/n, log)',
@@ -225,7 +236,7 @@ export const EN: Record<string, string> = {
   'evidence.hyp.loading': 'Loading hypotheses…',
   'evidence.fig.h2': 'Stand figures',
   'evidence.fig.intro.html':
-    'Ten figures, 45 cm wide on the stand (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. Select a figure to open it full size.',
+    'Ten figures, 45 cm wide (PNG at 300 dpi in <code>figures/stand/</code>); here as SVG. The printed stand carries Рис. 1, 3, 4, 8, 9 and 10 redrawn at the width of its columns (<code>figures/stand_print/</code>, labels ≥ 24 pt); Рис. 2, 5, 6 and 7 go on the A3 handout. Select a figure to open it full size.',
   'evidence.col.hypothesis': 'Hypothesis',
   'evidence.col.prediction': 'Prediction',
   'evidence.col.result': 'Result',
@@ -234,6 +245,7 @@ export const EN: Record<string, string> = {
   'evidence.table.caption': 'Hypotheses, predictions, results and verdicts',
   'evidence.posthoc': 'post hoc',
   'evidence.notPrereg': 'no — noticed after the numbers',
+  'evidence.commitTitle': 'Pre-registration commit {commit} on GitHub',
   'evidence.note.waiting': '«нет данных» ({ids}): the result file does not exist yet. ',
   'evidence.note.fig10': 'The predictions of the individual analyses (01, 04–07) and their verdicts are in figure 10 below.',
 };
