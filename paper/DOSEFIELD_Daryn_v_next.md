@@ -64,6 +64,21 @@ DOSEFIELD — открытая детерминированная одномер
 литературе о миссии до сравнения, а расхождения показаны в полном размере, а не спрятаны подгонкой.
 Место такой модели среди подходов — в табл. 1.
 
+<!--
+КОММЕНТАРИЙ ДЛЯ АВТОРОВ (в docx не попадает). Фраза «расхождения с измерением в два раза — не редкость [4]»
+обобщает больше, чем говорит [4]: [4] — предисловие к материалам семинара по моделированию MSL/RAD 2016 г.,
+где сравнение моделей с RAD шло на ПОВЕРХНОСТИ Марса (окно 15.11.2015–15.01.2016), а не на перелёте.
+Сводка сравнения — Matthiä D. [et al.] // Life Sciences in Space Research. 2017. Vol. 14. P. 18–28,
+DOI 10.1016/j.lssr.2017.06.003. Перед выбором варианта проверьте по [4] или по этой сводке, к каким
+величинам (доза, спектры каких частиц) относится «до двух раз».
+Вариант А: «Даже для них на семинаре 2016 г. по моделированию MSL/RAD расчёты разных кодов для поверхности
+Марса отличались от измерения по отдельным величинам до двух раз [4].»
+Вариант Б: «Даже эталонные коды, сравнённые с MSL/RAD на поверхности Марса, расходились с измерением
+по части величин до двух раз [4]; сопоставимого опубликованного сравнения для перелёта найти не удалось.»
+В табл. 1 строка «Монте-Карло 3-D» уже говорит «на поверхности Марса расхождения до двух раз [4]» — это
+точнее; при варианте А или Б можно уточнить «по отдельным величинам».
+-->
+
 : Таблица 1. Подходы к расчёту дозы ГКЛ за защитой
 
 | Подход | Физика | Открытость и проверяемость | Скорость | Сравнение с MSL/RAD на перелёте |
@@ -599,19 +614,20 @@ AI_USAGE_LOG.md и правилам конкурса]
 3. Variations of dose rate observed by MSL/RAD in transit to Mars / J. Guo, C. Zeitlin,
    R. F. Wimmer-Schweingruber [et al.] // Astronomy & Astrophysics. – 2015. – Vol. 577. – Art. A58. –
    DOI 10.1051/0004-6361/201525680.
-4. Hassler D. M. [Предисловие к материалам семинара по моделированию MSL/RAD] / D. M. Hassler,
-   J. W. Norbury // Life Sciences in Space Research. – 2017. – Vol. 14. – P. 1–2. – (Заглавие сверить.)
+4. Hassler D. M. Mars Science Laboratory Radiation Assessment Detector (MSL/RAD) Modeling Workshop
+   Proceedings / D. M. Hassler, J. W. Norbury, G. Reitz // Life Sciences in Space Research. – 2017. –
+   Vol. 14. – P. 1–2. – DOI 10.1016/j.lssr.2017.06.004.
 5. ICRP. 1990 Recommendations of the International Commission on Radiological Protection : ICRP
    Publication 60 // Annals of the ICRP. – 1991. – Vol. 21, № 1–3.
-6. ICRU Report 49. Stopping Powers and Ranges for Protons and Alpha Particles. – Bethesda : ICRU, 1993. –
-   (Место издания сверить.)
+6. ICRU Report 49. Stopping Powers and Ranges for Protons and Alpha Particles. – Bethesda, MD : ICRU,
+   1993.
 7. Izbanov Zh. DOSEFIELD: A Transparent 1-D Deep-Space Radiation Dose and Shielding Model Validated
    Against NIST PSTAR and MSL/RAD Without Parameter Fitting : preprint / Zh. Izbanov. – SSRN, 2026. –
    DOI 10.2139/ssrn.7202101.
 8. Izbanov Zh. DOSEFIELD : программный код, версия 1.0.1 (тег paper1-v1.0.1) : [электронный ресурс] /
    Zh. Izbanov. – Zenodo, 2026. – DOI 10.5281/zenodo.23433384.
 9. Jansen M. J. W. Analysis of variance designs for model output / M. J. W. Jansen // Computer Physics
-   Communications. – 1999. – Vol. 117, № 1–2. – P. 35–43. – (Выходные данные сверить.)
+   Communications. – 1999. – Vol. 117, № 1–2. – P. 35–43. – DOI 10.1016/S0010-4655(98)00154-4.
 10. Measurements of the neutron spectrum in transit to Mars on the Mars Science Laboratory / J. Köhler,
    C. Zeitlin, B. Ehresmann [et al.] // Life Sciences in Space Research. – 2015. – Vol. 5. – P. 6–12. –
    DOI 10.1016/j.lssr.2015.03.001.
@@ -624,10 +640,13 @@ AI_USAGE_LOG.md и правилам конкурса]
 14. PSTAR: Stopping-Power and Range Tables for Protons : [сайт] / National Institute of Standards and
     Technology. – URL: https://physics.nist.gov/PhysRefData/Star (дата обращения: 16.06.2026).
 15. Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity
-    index / A. Saltelli [et al.] // Computer Physics Communications. – 2010. – Vol. 181. – (Выходные
-    данные сверить.)
-16. [Заглавие сверить: измерения Liulin-MO на ExoMars TGO, перелёт 2016 г.] / J. Semkova [et al.] //
-    Icarus. – 2018. – Vol. 303. – P. 53–66.
+    index / A. Saltelli, P. Annoni, I. Azzini, F. Campolongo, M. Ratto, S. Tarantola // Computer Physics
+    Communications. – 2010. – Vol. 181, № 2. – P. 259–270. – DOI 10.1016/j.cpc.2009.09.018. – (Номер
+    выпуска сверить по странице журнала.)
+16. Charged particles radiation measurements with Liulin-MO dosimeter of FREND instrument aboard
+    ExoMars Trace Gas Orbiter during the transit and in high elliptic Mars orbit / J. Semkova,
+    R. Koleva, V. Benghin [et al.] // Icarus. – 2018. – Vol. 303. – P. 53–66. –
+    DOI 10.1016/j.icarus.2017.12.034.
 17. Sternheimer R. M. Density Effect for the Ionization Loss of Charged Particles in Various Substances /
     R. M. Sternheimer, M. J. Berger, S. M. Seltzer // Atomic Data and Nuclear Data Tables. – 1984. –
     Vol. 30. – P. 261.

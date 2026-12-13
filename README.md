@@ -572,7 +572,7 @@ cross-sections — i.e. the territory HZETRN/OLTARIS occupy.
 **Zhanbolat Izbanov**¹
 ¹ Republican Physics and Mathematics School (RFMSH), Almaty, Kazakhstan
 
-Built independently (Grade 10) as a NASA Stardance Challenge entry.
+[ВПИШИТЕ: как правильно — класс и соавтор] as a NASA Stardance Challenge entry.
 
 Suggested citation: Izbanov, Z. (2026). *DOSEFIELD: a transparent 1-D deep-space radiation dose
 and shielding model with source-traceable constants* (version 1.0.1). Zenodo.
