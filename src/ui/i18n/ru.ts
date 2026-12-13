@@ -331,7 +331,7 @@ export const RU: Record<string, string> = {
   'ws.val.soft.h': 'Программные тесты',
   'ws.val.soft.foot': 'Модульные и контрактные тесты (vitest) выполняются в CI и при сборке, а не на этой странице. Они проверяют, что код работает как задумано, — но не доказывают точность физики.',
   'ws.val.soft.row': 'Набор тестов, результат сборки',
-  'ws.val.soft.detail': '{passing}/{total} прошли · коммит {commit} · {date}',
+  'ws.val.soft.detail': '{passing} прошли, {skipped} пропущено из {total} · коммит {commit} · {date}',
   'ws.val.soft.ci': 'Сценарий CI на GitHub ↗',
   'ws.val.num.h': 'Численная проверка',
   'ws.val.phys.h': 'Физическая валидация',
