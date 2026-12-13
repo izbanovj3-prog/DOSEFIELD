@@ -317,7 +317,7 @@ export const EN: Record<string, string> = {
   'ws.val.soft.h': 'Software tests',
   'ws.val.soft.foot': 'Unit and contract tests (vitest) run in CI and at build time, not in this page. They check that the code behaves as specified — they do not show that the physics is accurate.',
   'ws.val.soft.row': 'Test suite, recorded by the build',
-  'ws.val.soft.detail': '{passing}/{total} passing · commit {commit} · {date}',
+  'ws.val.soft.detail': '{passing} passed, {skipped} skipped of {total} · commit {commit} · {date}',
   'ws.val.soft.ci': 'CI workflow on GitHub ↗',
   'ws.val.num.h': 'Numerical verification',
   'ws.val.phys.h': 'Physics validation',

@@ -1606,7 +1606,10 @@ const PSTAR_UI_TOL_PCT = 5;
 /** Group A: the test run recorded by the build (scripts/writeBuildInfo.ts), not a run in this page. */
 function renderSoftwareTests(): void {
   const b = BUILD_INFO;
-  const ok = b.testsTotal > 0 && b.testsPassing === b.testsTotal;
+  // scripts/writeBuildInfo.ts refuses to write this stamp unless the vitest run succeeded, so a
+  // stamped build had no failing tests: total − passing are skipped tests, not failures.
+  const skipped = Math.max(0, b.testsTotal - b.testsPassing);
+  const ok = b.testsTotal > 0 && b.testsPassing > 0;
   setGroupState('stateSoft', ok ? 'pass' : 'fail');
   const host = $('valSoft');
   host.replaceChildren();
@@ -1619,7 +1622,7 @@ function renderSoftwareTests(): void {
   name.textContent = t('ws.val.soft.row');
   const detail = document.createElement('span');
   detail.className = 'vr-detail';
-  detail.textContent = tf('ws.val.soft.detail', { passing: b.testsPassing, total: b.testsTotal, commit: b.commit, date: b.verifiedAt });
+  detail.textContent = tf('ws.val.soft.detail', { passing: b.testsPassing, skipped, total: b.testsTotal, commit: b.commit, date: b.verifiedAt });
   row.append(icon, name, detail);
   const ci = document.createElement('a');
   ci.className = 'vg-link';
