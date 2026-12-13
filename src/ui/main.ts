@@ -3,7 +3,9 @@
  * the slider readout interpolates the active curve (instant), and the canvas plots all three.
  */
 import './styles.css';
-import { renderProvenance } from './provenance.js';
+import { renderProvenance, REPO_URL } from './provenance.js';
+import { BUILD_INFO } from './buildInfo.js';
+import { MATERIALS } from '../physics/materials.js'; // read-only: cited density, <Z/A>, I for display
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
@@ -52,6 +54,8 @@ function readPalette() {
     ink: v('--ink'), text: v('--text'), body: v('--body'), dim: v('--dim'),
     accent: v('--accent'), warn: v('--warn'), mark: v('--mark'),
     grid: v('--grid'), gridFaint: v('--grid-faint'), band: v('--band'),
+    // semantic series colours: the incident/residual spectrum total, the dose-output line, caution
+    spectrum: v('--spectrum'), dose: v('--dose'), caution: v('--caution'),
     trace, line, specLine,
   };
 }
@@ -131,6 +135,10 @@ let bandRel = 0;
 const curveCache = new Map<string, CurveSeries>();
 const curveKey = (): string => `${state.W}:${state.mode}`;
 let curves: CurveSeries | null = null;
+let curvesFor = ''; // curveKey() the displayed `curves` belong to — differs while a new set computes
+let mlSent = 0; // two-layer requests posted / answered: unequal while a stack result is outstanding
+let mlRecv = 0;
+let mlQueued = false; // a debounced two-layer request has not been posted yet
 let heroSet = false; // hero subhead is computed once, from the default-config curve
 
 const worker = new Worker(new URL('./dose.worker.ts', import.meta.url), { type: 'module' });
@@ -178,10 +186,12 @@ function requestCurves(): void {
   const cached = curveCache.get(curveKey());
   if (cached) {
     curves = cached;
+    curvesFor = curveKey();
     render();
     return;
   }
   setStatus('busy', t('index.status.computing'));
+  updateCalcState();
   worker.postMessage({ type: 'curves', W: state.W, mode: state.mode });
 }
 
@@ -190,10 +200,12 @@ function scheduleCurves(): void {
   const cached = curveCache.get(curveKey());
   if (cached) {
     curves = cached;
+    curvesFor = curveKey();
     render();
     return;
   }
   setStatus('busy', t('index.status.computing'));
+  updateCalcState();
   clearTimeout(curveTimer);
   curveTimer = window.setTimeout(() => worker.postMessage({ type: 'curves', W: state.W, mode: state.mode }), 140);
 }
@@ -238,11 +250,13 @@ worker.onmessage = (e: MessageEvent) => {
     }
     if (msg.W === state.W && msg.mode === state.mode) {
       curves = msg.series;
+      curvesFor = `${msg.W}:${msg.mode}`;
       setStatus('ready', t('index.status.ready'));
       render();
     }
   } else if (msg.type === 'multiLayer') {
     ml = { H: msg.H, D: msg.D, Q: msg.Q };
+    mlRecv++; // the worker answers in order, so equal counts mean the last request is answered
     setStatus('ready', t('index.status.ready'));
     render();
   } else if (msg.type === 'organs') {
@@ -304,16 +318,20 @@ function refreshReadout(): void {
   if (!state.singleLayer) {
     setStatus('busy', t('index.status.computing'));
     clearTimeout(mlTimer);
-    mlTimer = window.setTimeout(
-      () => worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode }),
-      90,
-    );
+    mlQueued = true;
+    mlTimer = window.setTimeout(() => {
+      mlQueued = false;
+      mlSent++;
+      worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode });
+    }, 90);
   }
   renderGeometry();
+  renderStack();
   requestOrgans();
   requestShieldedSpectrum();
   syncURL();
   render();
+  updateCalcState();
 }
 
 /**
@@ -414,11 +432,103 @@ function render(): void {
   }
   const baseFoot = state.mode === 'fragmentation' ? t('index.foot.fragmentation') : t('index.foot.primaries');
   $('footnote').textContent = baseFoot + (state.singleLayer ? '' : t('index.foot.twoLayer'));
+  $('totalCtx').textContent = tf('ws.total.ctx', { days: state.duration });
+  renderEffectiveness(cur);
+  renderBaseline(cur);
+  updateCalcState();
   renderOrgans();
   renderSensitivity();
   drawChart();
   drawTimeline();
   requestSelfChecks();
+}
+
+/** Signed percentage, one decimal: the format of the sensitivity rows, reused for every comparison. */
+const signedPct = (p: number): string => `${p >= 0 ? '+' : ''}${p.toFixed(1)}%`;
+
+/**
+ * Calculation state. The readouts are current only when the curves on screen belong to the current
+ * (W, model) and, for a two-layer stack, the last stack request has been answered. Until then the
+ * results column is marked stale (dimmed, "Calculating…", aria-busy) instead of passing old numbers
+ * off as the new configuration's, and pinning a baseline is disabled.
+ */
+function isStale(): boolean {
+  if (!curves || curvesFor !== curveKey()) return true;
+  return !state.singleLayer && (mlQueued || mlRecv < mlSent);
+}
+function updateCalcState(): void {
+  const stale = isStale();
+  const res = $('results');
+  res.dataset.stale = String(stale);
+  res.setAttribute('aria-busy', String(stale));
+  const cs = $('calcState');
+  cs.dataset.state = stale ? 'busy' : 'ready';
+  cs.textContent = t(stale ? 'ws.calc.busy' : 'ws.calc.ready');
+  setStatus(stale ? 'busy' : 'ready', t(stale ? 'index.status.computing' : 'index.status.ready'));
+  $<HTMLButtonElement>('pinBaseline').disabled = stale;
+}
+
+/**
+ * Shielding effectiveness: the change of H against the unshielded field at the same W and nuclear
+ * model — the t = 0 node of the plotted curve (all five materials share it; free space to 1e-3,
+ * see the self-check «Zero thickness = free space»). A thin shield can raise H; that shows as «+».
+ */
+function renderEffectiveness(cur: { H: number }): void {
+  if (!curves) return;
+  const free = curves[state.material]![0]!;
+  const dH = (cur.H / free.H - 1) * 100;
+  const el = $('effH');
+  el.textContent = signedPct(dH);
+  el.dataset.dir = dH < -0.05 ? 'down' : dH > 0.05 ? 'up' : 'same';
+  $('effFill').style.width = `${Math.min(100, Math.max(0, -dH))}%`;
+  $('effCtx').textContent = tf('ws.eff.ctx', { free: free.H.toFixed(2) });
+}
+
+// ---- pinned baseline (compare configurations) -----------------------------------------
+interface Baseline { H: number; D: number; Q: number; totalMsv: number; markT: number; label: string }
+let baseline: Baseline | null = null;
+
+function pinBaseline(): void {
+  if (isStale()) return;
+  const cur = readout();
+  baseline = {
+    H: cur.H,
+    D: cur.D,
+    Q: cur.Q,
+    totalMsv: cur.H * state.duration,
+    markT: state.singleLayer ? state.thickness : state.thickness + state.layer2.thickness,
+    label: configCaption(t('ws.base.pinned')),
+  };
+  $('clearBaseline').hidden = false;
+  $('lgBase').hidden = false;
+  render();
+}
+function clearBaseline(): void {
+  baseline = null;
+  $('clearBaseline').hidden = true;
+  $('lgBase').hidden = true;
+  $('baseLabel').textContent = t('ws.base.none');
+  render();
+}
+/** One «±x.x% vs baseline» line per readout; direction as an arrow word, not colour alone. */
+function renderBaseline(cur: { H: number; D: number; Q: number }): void {
+  const cells: [string, number | null][] = [
+    ['deltaH', baseline ? (cur.H / baseline.H - 1) * 100 : null],
+    ['deltaD', baseline ? (cur.D / baseline.D - 1) * 100 : null],
+    ['deltaQ', baseline ? (cur.Q / baseline.Q - 1) * 100 : null],
+    ['deltaT', baseline ? ((cur.H * state.duration) / baseline.totalMsv - 1) * 100 : null],
+  ];
+  for (const [id, p] of cells) {
+    const el = $(id);
+    if (p === null || !Number.isFinite(p)) {
+      el.textContent = '';
+      delete el.dataset.dir;
+      continue;
+    }
+    el.dataset.dir = p < -0.05 ? 'down' : p > 0.05 ? 'up' : 'same';
+    el.textContent = tf('ws.delta', { pct: signedPct(p) });
+  }
+  if (baseline) $('baseLabel').textContent = baseline.label;
 }
 
 // ---- sensitivity panel (Phase B) ---------------------------------------------
@@ -541,7 +651,9 @@ const CURVE_LABEL: Record<MaterialKey, string> = {
   aluminum: t('mat.aluminum'), polyethylene: t('mat.polyethylene'), water: t('mat.water'), hydrogen: t('mat.hydrogen'), methane: t('mat.methane'),
 };
 /** Axis titles of every chart: heavier and larger than the tick labels, readable from 1–2 m. */
-const AXIS_LABEL_FONT = '600 13px "IBM Plex Sans", system-ui, sans-serif';
+const AXIS_LABEL_FONT = '600 12.5px "Inter", system-ui, sans-serif';
+/** Tick labels: tabular mono numerals, so decades and decimals line up. */
+const TICK_FONT = '11.5px "IBM Plex Mono", ui-monospace, monospace';
 
 /**
  * fillText that narrows the text only when it is wider than maxW (phones; the Russian labels are
@@ -568,7 +680,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number,
   ctx.strokeStyle = PAL.grid;
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(12, plotH + 6); ctx.lineTo(cssW - 12, plotH + 6); ctx.stroke();
-  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+  ctx.font = '12px "Inter", system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = PAL.body;
   ctx.fillText(caption, 12, plotH + 22);
@@ -606,7 +718,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
   const maxAbs = Math.max(20, ...rows.filter((r) => Number.isFinite(r.pct)).map((r) => Math.abs(r.pct)));
   rows.forEach((r, i) => {
     const y = padT + i * rowH;
-    ctx.font = '14px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = '14px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.text;
     ctx.fillText(r.label, 16, y + 14);
@@ -622,7 +734,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
       ctx.fillStyle = r.pct > 0 ? PAL.warn : PAL.trace.water; // red = raises dose, green = lowers it
       ctx.fillRect(16, y + 24, (Math.abs(r.pct) / maxAbs) * barW, 10);
     }
-    ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = '12px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.dim;
     ctx.fillText(r.note, 16, y + 52);
@@ -676,6 +788,16 @@ function exportChartPNG(
   }, 'image/png');
 }
 
+// ---- Fig. 1 view state (display only) ----------------------------------------------
+// The x-range can be zoomed by dragging; the y-axis is always fixed by ALL five curves over the full
+// 0–40 g/cm² range, so a zoomed view, a hidden curve or a different configuration never rescales it
+// (identical axes keep comparisons honest). Exports always draw the full range.
+const DOSE_T_FULL = 40;
+const DOSE_MIN_SPAN = 2; // g/cm²: the narrowest zoom (two grid nodes at the 1 g/cm² curve spacing)
+let doseView = { t0: 0, t1: DOSE_T_FULL };
+const hiddenMat = new Set<MaterialKey>(); // curves switched off with the series chips
+let showDoseLabels = true; // direct labels at the curve ends + legend marks
+
 function drawChart(): void {
   const canvas = $<HTMLCanvasElement>('chart');
   renderDoseChart(canvas, canvas.clientWidth || 900, window.devicePixelRatio || 1);
@@ -691,44 +813,55 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   ctx.clearRect(0, 0, cssW, totalH);
   if (caption) { ctx.fillStyle = PAL.panel; ctx.fillRect(0, 0, cssW, totalH); }
 
-  const pad = { l: 60, r: 104, t: 14, b: 40 }; // r: room for the direct curve labels
+  const labelsOn = !!caption || showDoseLabels;
+  const pad = { l: 60, r: labelsOn ? 104 : 18, t: 14, b: 40 }; // r: room for the direct curve labels
   const plotW = cssW - pad.l - pad.r;
   const plotH = cssH - pad.t - pad.b;
 
-  const tMax = 40;
+  const tMax = DOSE_T_FULL;
+  const v0 = caption ? 0 : doseView.t0; // visible areal-density window, g/cm²
+  const v1 = caption ? tMax : doseView.t1;
   let hMax = 0;
   for (const m of Object.keys(curves)) for (const p of curves[m]!) hMax = Math.max(hMax, p.H);
   hMax = Math.ceil(hMax * 1.1 * 2) / 2 || 3;
 
-  const xOf = (t: number) => pad.l + (t / tMax) * plotW;
+  const xOf = (t: number) => pad.l + ((t - v0) / (v1 - v0)) * plotW;
   const yOf = (h: number) => pad.t + plotH - (h / hMax) * plotH;
 
   // grid + axes
   ctx.strokeStyle = PAL.grid;
   ctx.fillStyle = PAL.dim;
-  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+  ctx.font = TICK_FONT;
   ctx.lineWidth = 1;
   for (let h = 0; h <= hMax + 1e-9; h += 0.5) {
     const y = yOf(h);
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.textAlign = 'right'; ctx.fillText(h.toFixed(1), pad.l - 8, y + 4);
   }
-  const tLabelStep = tickStep(ctx, 5, tMax, plotW, String(tMax)); // 5 g/cm² unless the labels would touch
-  for (let t = 0; t <= tMax; t += 5) {
+  const span = v1 - v0;
+  const gStep = span > 20 ? 5 : span > 8 ? 2 : span > 4 ? 1 : 0.5; // grid step of the visible window
+  const tLabelStep = tickStep(ctx, gStep, span, plotW, String(tMax)); // the grid step unless the labels would touch
+  for (let t = Math.ceil(v0 / gStep - 1e-9) * gStep; t <= v1 + 1e-9; t += gStep) {
     const x = xOf(t);
     ctx.strokeStyle = PAL.gridFaint;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
-    if (t % tLabelStep === 0) { ctx.textAlign = 'center'; ctx.fillText(String(t), x, cssH - pad.b + 18); }
+    if (Math.abs(t / tLabelStep - Math.round(t / tLabelStep)) < 1e-6) { ctx.textAlign = 'center'; ctx.fillText(String(t), x, cssH - pad.b + 18); }
   }
+  ctx.strokeStyle = PAL.edge;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH + 0.5); ctx.lineTo(cssW - pad.r, pad.t + plotH + 0.5); ctx.stroke();
   ctx.font = AXIS_LABEL_FONT;
   ctx.fillStyle = PAL.body; ctx.textAlign = 'center';
   fillFit(ctx, t('chart.dose.x'), pad.l + plotW / 2, cssH - 4, centredRoom(pad.l + plotW / 2, cssW));
   ctx.save(); ctx.translate(14, pad.t + plotH / 2); ctx.rotate(-Math.PI / 2);
   fillFit(ctx, t('chart.dose.y'), 0, 0, centredRoom(pad.t + plotH / 2, cssH)); ctx.restore();
 
+  // everything that follows the data is clipped to the plot rectangle (zoomed views)
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t - 6, plotW, plotH + 12); ctx.clip();
+
   // Phase A: shaded ±input-uncertainty band around the ACTIVE material's curve
   // (H·(1±bandRel); input propagation only — the un-modeled-secondaries gap is separate).
-  if (bandRel > 0) {
+  if (bandRel > 0 && !hiddenMat.has(state.material)) {
     const pts = curves[state.material]!;
     ctx.fillStyle = PAL.band;
     ctx.beginPath();
@@ -744,6 +877,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   // traces: every curve fully opaque (FIG1_CURVE.alpha), so each keeps its ≥ 3:1 *-line contrast;
   // the selected one stands out by width and by its bold label
   for (const m of ['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const) {
+    if (hiddenMat.has(m)) continue;
     const pts = curves[m]!;
     ctx.strokeStyle = LINE[m];
     ctx.lineWidth = m === state.material ? FIG1_CURVE.selectedWidth : FIG1_CURVE.otherWidth;
@@ -754,28 +888,19 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   }
   ctx.globalAlpha = 1;
 
-  // direct labels at the right edge, in curve order, pushed apart so none overlap (no legend
-  // lookup needed from across the room); the block is shifted up if it runs off the plot
-  {
-    const labels = (['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const)
-      .map((m) => {
-        const pts = curves![m]!;
-        const last = pts[pts.length - 1]!;
-        return { m, y: yOf(last.H) };
-      })
-      .sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labels.length; i++) labels[i]!.y = Math.max(labels[i]!.y, labels[i - 1]!.y + 15);
-    const overflow = labels[labels.length - 1]!.y - (pad.t + plotH);
-    if (overflow > 0) for (const lab of labels) lab.y -= overflow;
-    ctx.textAlign = 'left';
-    for (const lab of labels) {
-      const x = cssW - pad.r + 8;
-      ctx.fillStyle = LINE[lab.m]; // the label's line swatch matches its curve
-      ctx.fillRect(x, lab.y - 1.5, 10, 3);
-      ctx.font = lab.m === state.material ? '600 12.5px "IBM Plex Sans", system-ui, sans-serif' : '12px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillStyle = lab.m === state.material ? PAL.ink : PAL.body;
-      ctx.fillText(CURVE_LABEL[lab.m], x + 14, lab.y + 4);
+  // pinned baseline (on screen only): its dose rate as a reference line, its configuration as a ring
+  if (!caption && baseline) {
+    const by = yOf(baseline.H);
+    ctx.strokeStyle = PAL.body; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, by); ctx.lineTo(cssW - pad.r, by); ctx.stroke();
+    ctx.setLineDash([]);
+    if (baseline.markT >= v0 && baseline.markT <= v1) {
+      ctx.beginPath(); ctx.arc(xOf(baseline.markT), by, 5, 0, Math.PI * 2);
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
     }
+    ctx.font = '500 11px "Inter", system-ui, sans-serif';
+    ctx.fillStyle = PAL.body; ctx.textAlign = 'left';
+    ctx.fillText(t('ws.legend.baseline'), pad.l + 6, by - 5);
   }
 
   // current-config marker — single-layer: (thickness, dose) on the active curve; two-layer:
@@ -785,6 +910,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   const mx = xOf(Math.min(markT, tMax));
   const my = yOf(rd.H);
   ctx.strokeStyle = PAL.mark;
+  ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + plotH); ctx.stroke();
   ctx.setLineDash([]);
@@ -792,16 +918,17 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
   ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = LINE[state.material]; ctx.lineWidth = 2; ctx.stroke();
 
-  // on-screen only: remember the plot geometry for the hover read-out, and draw its crosshair
-  // and the five curve points at the hovered grid node (exports never carry a hover state)
+  // on-screen only: remember the plot geometry for the hover read-out and the drag zoom, and draw
+  // the crosshair and the visible curve points at the hovered grid node (exports carry no hover state)
   if (!caption) {
-    doseHoverGeom = { padL: pad.l, plotW, tMax };
+    doseHoverGeom = { padL: pad.l, plotW, t0: v0, t1: v1 };
     if (doseHoverT !== null) {
       const hx = xOf(doseHoverT);
       ctx.strokeStyle = PAL.dim; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
       for (const m of MATERIAL_KEYS) {
+        if (hiddenMat.has(m)) continue;
         const p = curves[m]!.find((q) => Math.abs(q.t - doseHoverT!) < 1e-9);
         if (p) {
           ctx.fillStyle = LINE[m];
@@ -811,24 +938,85 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
       }
     }
   }
+  ctx.restore(); // end of the plot clip
+
+  // direct labels at the right edge, in curve order, pushed apart so none overlap (no legend
+  // lookup needed from across the room); the block is shifted up if it runs off the plot
+  if (labelsOn) {
+    const labels = (['aluminum', 'polyethylene', 'water', 'hydrogen', 'methane'] as const)
+      .filter((m) => !hiddenMat.has(m))
+      .map((m) => ({ m, y: yOf(interp(curves![m]!, v1).H) }))
+      .sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i]!.y = Math.max(labels[i]!.y, labels[i - 1]!.y + 15);
+    const overflow = labels.length ? labels[labels.length - 1]!.y - (pad.t + plotH) : 0;
+    if (overflow > 0) for (const lab of labels) lab.y -= overflow;
+    ctx.textAlign = 'left';
+    for (const lab of labels) {
+      const x = cssW - pad.r + 8;
+      ctx.fillStyle = LINE[lab.m]; // the label's line swatch matches its curve
+      ctx.fillRect(x, lab.y - 1.5, 10, 3);
+      ctx.font = lab.m === state.material ? '600 12.5px "Inter", system-ui, sans-serif' : '12px "Inter", system-ui, sans-serif';
+      ctx.fillStyle = lab.m === state.material ? PAL.ink : PAL.body;
+      ctx.fillText(CURVE_LABEL[lab.m], x + 14, lab.y + 4);
+    }
+  }
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
 }
 
 // ---- Fig. 1 hover read-out --------------------------------------------------------
-// Display only: the tooltip shows H of the five materials at the grid node of the ALREADY
+// Display only: the tooltip shows H of the visible materials at the grid node of the ALREADY
 // computed curves nearest to the pointer (no interpolation, no new computation), formatted
 // as the curves' own values. Built with createElement/textContent — never innerHTML.
-let doseHoverGeom: { padL: number; plotW: number; tMax: number } | null = null;
+let doseHoverGeom: { padL: number; plotW: number; t0: number; t1: number } | null = null;
 let doseHoverT: number | null = null; // areal density of the hovered grid node, g/cm²
+
+/** A chart tooltip element, appended to the canvas's .plot wrapper (aria-hidden: the readouts carry the numbers). */
+function makeTip(canvas: HTMLCanvasElement): HTMLDivElement {
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.hidden = true;
+  canvas.parentElement!.appendChild(tip);
+  return tip;
+}
+interface TipRow { name: string; value: string; color: string; active?: boolean }
+/** Fill a tooltip (head, one row per series, unit) and place it beside the pointer. */
+function showTip(tip: HTMLDivElement, canvas: HTMLCanvasElement, px: number, head: string, rows: TipRow[], unit: string): void {
+  tip.replaceChildren();
+  const h = document.createElement('div');
+  h.className = 'tip-head';
+  h.textContent = head;
+  tip.appendChild(h);
+  for (const r of rows) {
+    const row = document.createElement('div');
+    row.className = 'tip-row' + (r.active ? ' is-active' : '');
+    row.style.setProperty('--c', r.color);
+    const name = document.createElement('span');
+    name.textContent = r.name;
+    const val = document.createElement('b');
+    val.textContent = r.value;
+    row.append(name, val);
+    tip.appendChild(row);
+  }
+  const u = document.createElement('div');
+  u.className = 'tip-unit';
+  u.textContent = unit;
+  tip.appendChild(u);
+  tip.hidden = false;
+  // beside the pointer, flipped to its left in the right part of the plot
+  const rect = canvas.getBoundingClientRect();
+  const host = canvas.parentElement!.getBoundingClientRect();
+  const x = rect.left - host.left + px;
+  const flip = px > rect.width * 0.62;
+  tip.style.left = `${flip ? x - 14 : x + 14}px`;
+  tip.style.top = `${rect.top - host.top + 24}px`;
+  tip.style.transform = flip ? 'translateX(-100%)' : 'none';
+}
 
 function initDoseTooltip(): void {
   const canvas = $<HTMLCanvasElement>('chart');
-  const tip = document.createElement('div');
-  tip.className = 'chart-tip';
-  tip.setAttribute('aria-hidden', 'true'); // the readouts and the table carry the same numbers
-  tip.hidden = true;
-  canvas.parentElement!.appendChild(tip);
+  const tip = makeTip(canvas);
 
   const hide = (): void => {
     doseHoverT = null;
@@ -837,11 +1025,12 @@ function initDoseTooltip(): void {
   };
   canvas.addEventListener('pointerleave', hide);
   canvas.addEventListener('pointermove', (ev) => {
-    if (!curves || !doseHoverGeom) return;
+    if (!curves || !doseHoverGeom || zoomDragging) return;
     const rect = canvas.getBoundingClientRect();
     const px = ev.clientX - rect.left;
-    const tPtr = ((px - doseHoverGeom.padL) / doseHoverGeom.plotW) * doseHoverGeom.tMax; // g/cm² under the pointer
-    if (tPtr < -0.5 || tPtr > doseHoverGeom.tMax + 0.5) {
+    const g = doseHoverGeom;
+    const tPtr = g.t0 + ((px - g.padL) / g.plotW) * (g.t1 - g.t0); // g/cm² under the pointer
+    if (tPtr < g.t0 - 0.5 || tPtr > g.t1 + 0.5) {
       hide();
       return;
     }
@@ -853,39 +1042,120 @@ function initDoseTooltip(): void {
       doseHoverT = node.t;
       drawChart();
     }
-    const rows = MATERIAL_KEYS.map((m) => ({ m, p: curves![m]!.find((q) => Math.abs(q.t - node.t) < 1e-9) }))
+    const rows = MATERIAL_KEYS.filter((m) => !hiddenMat.has(m))
+      .map((m) => ({ m, p: curves![m]!.find((q) => Math.abs(q.t - node.t) < 1e-9) }))
       .filter((r): r is { m: MaterialKey; p: CurvePoint } => !!r.p)
       .sort((a, b) => b.p.H - a.p.H);
+    showTip(
+      tip,
+      canvas,
+      px,
+      tu(`${node.t.toFixed(1)} g/cm²`),
+      rows.map((r) => ({ name: CURVE_LABEL[r.m], value: r.p.H.toFixed(2), color: `var(${MAT_VAR[r.m]})`, active: r.m === state.material })),
+      t('chart.tip.unit'),
+    );
+  });
+}
 
-    tip.replaceChildren();
-    const head = document.createElement('div');
-    head.className = 'tip-head';
-    head.textContent = tu(`${node.t.toFixed(1)} g/cm²`);
-    tip.appendChild(head);
-    for (const r of rows) {
-      const row = document.createElement('div');
-      row.className = 'tip-row' + (r.m === state.material ? ' is-active' : '');
-      row.style.setProperty('--c', `var(${MAT_VAR[r.m]})`);
-      const name = document.createElement('span');
-      name.textContent = CURVE_LABEL[r.m];
-      const val = document.createElement('b');
-      val.textContent = r.p.H.toFixed(2);
-      row.append(name, val);
-      tip.appendChild(row);
+// ---- drag-to-zoom on the x-axis (Fig. 1, 3, 4) -------------------------------------
+// Mouse / pen drag across the plot selects an x-range; a click without a drag does nothing. The
+// selection is reported as fractions of the plot width; each chart maps them onto its own axis.
+let zoomDragging = false;
+function attachZoom(
+  canvas: HTMLCanvasElement,
+  geom: () => { padL: number; plotW: number } | null,
+  onZoom: (f0: number, f1: number) => void,
+): void {
+  const sel = document.createElement('div');
+  sel.className = 'zoom-sel';
+  sel.hidden = true;
+  canvas.parentElement!.appendChild(sel);
+  let x0 = 0;
+  let active = false;
+  const frac = (px: number): number => {
+    const g = geom();
+    return g ? Math.min(1, Math.max(0, (px - g.padL) / g.plotW)) : 0;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || !geom()) return;
+    active = true;
+    x0 = e.clientX - canvas.getBoundingClientRect().left;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!active) return;
+    const g = geom();
+    if (!g) return;
+    const x = e.clientX - canvas.getBoundingClientRect().left;
+    if (Math.abs(x - x0) < 4) return;
+    zoomDragging = true;
+    const a = g.padL + frac(Math.min(x, x0)) * g.plotW;
+    const b = g.padL + frac(Math.max(x, x0)) * g.plotW;
+    const off = canvas.offsetLeft;
+    sel.style.left = `${off + a}px`;
+    sel.style.width = `${b - a}px`;
+    sel.style.top = `${canvas.offsetTop}px`;
+    sel.style.height = `${canvas.offsetHeight}px`;
+    sel.hidden = false;
+  });
+  const end = (e: PointerEvent): void => {
+    if (!active) return;
+    active = false;
+    sel.hidden = true;
+    const x = e.clientX - canvas.getBoundingClientRect().left;
+    const wasDrag = zoomDragging;
+    zoomDragging = false;
+    if (wasDrag && Math.abs(x - x0) >= 8) {
+      const f0 = frac(Math.min(x, x0));
+      const f1 = frac(Math.max(x, x0));
+      if (f1 > f0) onZoom(f0, f1);
     }
-    const unit = document.createElement('div');
-    unit.className = 'tip-unit';
-    unit.textContent = t('chart.tip.unit');
-    tip.appendChild(unit);
-    tip.hidden = false;
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+}
 
-    // beside the pointer, flipped to its left in the right part of the plot
-    const host = canvas.parentElement!.getBoundingClientRect();
-    const x = rect.left - host.left + px;
-    const flip = px > rect.width * 0.62;
-    tip.style.left = `${flip ? x - 14 : x + 14}px`;
-    tip.style.top = `${rect.top - host.top + 24}px`;
-    tip.style.transform = flip ? 'translateX(-100%)' : 'none';
+function initDoseZoom(): void {
+  const reset = $<HTMLButtonElement>('resetDose');
+  attachZoom($<HTMLCanvasElement>('chart'), () => doseHoverGeom, (f0, f1) => {
+    const { t0, t1 } = doseView;
+    let a = t0 + f0 * (t1 - t0);
+    let b = t0 + f1 * (t1 - t0);
+    if (b - a < DOSE_MIN_SPAN) { const c = (a + b) / 2; a = c - DOSE_MIN_SPAN / 2; b = c + DOSE_MIN_SPAN / 2; }
+    a = Math.max(0, a); b = Math.min(DOSE_T_FULL, b);
+    doseView = { t0: Math.round(a * 2) / 2, t1: Math.round(b * 2) / 2 }; // on the 0.5 g/cm² slider grid
+    if (doseView.t1 - doseView.t0 < DOSE_MIN_SPAN) doseView = { t0: 0, t1: DOSE_T_FULL };
+    reset.disabled = doseView.t0 === 0 && doseView.t1 === DOSE_T_FULL;
+    drawChart();
+  });
+  reset.addEventListener('click', () => {
+    doseView = { t0: 0, t1: DOSE_T_FULL };
+    reset.disabled = true;
+    drawChart();
+  });
+  // series chips: switch each material curve on and off (the y-axis does not move)
+  const host = $('doseSeries');
+  for (const m of MATERIAL_KEYS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'series-chip';
+    b.dataset.mat = m;
+    b.setAttribute('aria-pressed', 'true');
+    b.textContent = CURVE_LABEL[m];
+    b.addEventListener('click', () => {
+      if (hiddenMat.has(m)) hiddenMat.delete(m);
+      else hiddenMat.add(m);
+      b.setAttribute('aria-pressed', String(!hiddenMat.has(m)));
+      drawChart();
+    });
+    host.appendChild(b);
+  }
+  const lg = $<HTMLButtonElement>('legendDose');
+  lg.addEventListener('click', () => {
+    showDoseLabels = !showDoseLabels;
+    lg.setAttribute('aria-pressed', String(showDoseLabels));
+    $('doseLegend').classList.toggle('marks-off', !showDoseLabels);
+    drawChart();
   });
 }
 
@@ -920,7 +1190,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   const xOf = (d: number) => pad.l + (d / days) * plotW;
   const yOf = (sv: number) => pad.t + plotH - (Math.min(sv, yMax) / yMax) * plotH;
 
-  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+  ctx.font = TICK_FONT;
   let ystep = yMax > 0.5 ? 0.1 : 0.02;
   while ((ystep / yMax) * plotH < 16) ystep *= 2; // long, high-dose missions: no stacked tick labels
   for (let v = 0; v <= yMax + 1e-9; v += ystep) {
@@ -966,7 +1236,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   refLine(CAREER, PAL.warn, t('chart.timeline.career'));
 
   // cumulative-dose line (straight, constant rate)
-  ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.6;
+  ctx.strokeStyle = PAL.dose; ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(days), yOf(totalSv)); ctx.stroke();
   ctx.fillStyle = PAL.mark;
   ctx.beginPath(); ctx.arc(xOf(days), yOf(totalSv), 4, 0, Math.PI * 2); ctx.fill();
@@ -978,7 +1248,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.strokeStyle = PAL.warn; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = PAL.warn; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillStyle = PAL.warn; ctx.font = '600 12px "Inter", system-ui, sans-serif';
       // The label goes beside the dashed day line, never across it, and clear of the cumulative line,
       // the reference lines and their labels. Tried in order: full text left of the day line, then
       // right of it, then the short text («307-е сутки») left and right; first on the row just above
@@ -1020,7 +1290,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
         haloText(texts[1]!, left ? x - 6 : x + 6, bottom - 5, Math.max(1, left ? roomLeft : roomRight));
       }
     }
-    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "Inter", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
   }
 
@@ -1049,15 +1319,24 @@ interface SpecAxis {
 const AXIS_INCIDENT: SpecAxis = { lo: T_INCIDENT_LO, hi: T_INCIDENT_HI, xLabel: t('chart.spec.xIncident') };
 const AXIS_RESIDUAL: SpecAxis = { lo: E_RESIDUAL_LO, hi: E_RESIDUAL_HI, xLabel: t('chart.spec.xResidual') };
 
+// View state of the two spectrum panels (display only): the visible x-window in log10 of the panel's
+// own energy variable, or null for the full axis. The y-axis always spans the same five decades below
+// the total's maximum, whatever the zoom.
+type SpecKind = 'incident' | 'shielded';
+const specView: Record<SpecKind, { lo: number; hi: number } | null> = { incident: null, shielded: null };
+const specGeom: Record<SpecKind, { padL: number; plotW: number; lo: number; hi: number } | null> = { incident: null, shielded: null };
+const specHover: Record<SpecKind, number | null> = { incident: null, shielded: null }; // index into data.T
+const SPEC_MIN_DECADES = 0.5;
+
 function drawSpectrum(): void {
   const canvas = $<HTMLCanvasElement>('spectrum');
   if (!canvas) return;
-  renderSpectrumChart(canvas, canvas.clientWidth || 900, window.devicePixelRatio || 1);
+  renderSpectrumChart(canvas, canvas.clientWidth || 900, window.devicePixelRatio || 1, undefined, spectrum, AXIS_INCIDENT, 'incident');
 }
 function drawShieldedSpectrum(): void {
   const canvas = $<HTMLCanvasElement>('spectrumShielded');
   if (!canvas) return;
-  renderSpectrumChart(canvas, canvas.clientWidth || 900, window.devicePixelRatio || 1, undefined, shieldedSpec, AXIS_RESIDUAL);
+  renderSpectrumChart(canvas, canvas.clientWidth || 900, window.devicePixelRatio || 1, undefined, shieldedSpec, AXIS_RESIDUAL, 'shielded');
   const note = document.getElementById('shieldedSpecClosure');
   if (note) {
     note.textContent = shieldedSpec
@@ -1072,6 +1351,7 @@ function renderSpectrumChart(
   caption?: string,
   data: SpectrumData | null = spectrum,
   axis: SpecAxis = AXIS_INCIDENT,
+  kind?: SpecKind, // on-screen panel: its zoom window and hover state apply (exports pass none)
 ): void {
   if (!data) return;
   const cssH = 340;
@@ -1090,18 +1370,21 @@ function renderSpectrumChart(
   // x: this panel's own energy variable and range; y: 5 decades down from the total's maximum
   const xExpLo = Math.round(Math.log10(axis.lo));
   const xExpHi = Math.round(Math.log10(axis.hi));
-  const xDecades = xExpHi - xExpLo;
+  const view = kind ? specView[kind] : null;
+  const vLo = view ? view.lo : xExpLo; // visible window, log10(MeV/n)
+  const vHi = view ? view.hi : xExpHi;
+  const xDecades = vHi - vLo;
   const vMax = Math.max(...data.total);
   const expHi = Math.ceil(Math.log10(vMax));
   const Y_DECADES = 5;
   const expLo = expHi - Y_DECADES;
-  const xOf = (T: number): number => pad.l + ((Math.log10(T) - xExpLo) / xDecades) * plotW;
+  const xOf = (T: number): number => pad.l + ((Math.log10(T) - vLo) / xDecades) * plotW;
   const yOf = (v: number): number => {
     const lv = Math.log10(Math.max(v, Math.pow(10, expLo)));
     return pad.t + plotH - ((lv - expLo) / Y_DECADES) * plotH;
   };
 
-  ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+  ctx.font = TICK_FONT;
   ctx.lineWidth = 1;
   // y grid: one line per decade
   for (let ex = expLo; ex <= expHi; ex++) {
@@ -1111,20 +1394,32 @@ function renderSpectrumChart(
     ctx.fillStyle = PAL.dim; ctx.textAlign = 'right';
     ctx.fillText(`1e${ex}`, pad.l - 8, y + 4);
   }
-  // x grid: one line per decade of this panel's energy variable
-  for (let ex = xExpLo; ex <= xExpHi; ex++) {
-    const x = xOf(Math.pow(10, ex));
+  // x grid: one line per decade of this panel's energy variable; a zoom narrower than about two
+  // decades adds the 2× and 5× lines so the axis still carries at least two labelled ticks
+  const xTicks: number[] = [];
+  const mults = xDecades < 2 ? [1, 2, 5] : [1];
+  for (let ex = Math.floor(vLo); ex <= Math.ceil(vHi); ex++) {
+    for (const k of mults) {
+      const lv = ex + Math.log10(k);
+      if (lv >= vLo - 1e-9 && lv <= vHi + 1e-9) xTicks.push(k * Math.pow(10, ex));
+    }
+  }
+  for (const T of xTicks) {
+    const x = xOf(T);
     ctx.strokeStyle = PAL.gridFaint;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
   }
+  ctx.strokeStyle = PAL.edge;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH + 0.5); ctx.lineTo(cssW - pad.r, pad.t + plotH + 0.5); ctx.stroke();
   // tick labels, right to left: each kept inside the canvas, and one that would overlap its right
   // neighbour is left out (narrow screens; the Russian «тыс.» is wider than «k») — a no-op when all fit
   ctx.fillStyle = PAL.dim; ctx.textAlign = 'center';
   let leftEdge = Infinity;
-  for (let ex = xExpHi; ex >= xExpLo; ex--) {
-    const tick = fmtEnergy(Math.pow(10, ex));
+  for (let i = xTicks.length - 1; i >= 0; i--) {
+    const T = xTicks[i]!;
+    const tick = fmtEnergy(T);
     const w = ctx.measureText(tick).width;
-    const cx = Math.min(xOf(Math.pow(10, ex)), cssW - 2 - w / 2);
+    const cx = Math.min(xOf(T), cssW - 2 - w / 2);
     if (cx + w / 2 + 4 > leftEdge) continue;
     ctx.fillText(tick, cx, cssH - pad.b + 18);
     leftEdge = cx - w / 2;
@@ -1152,41 +1447,111 @@ function renderSpectrumChart(
     ctx.globalAlpha = 1;
   };
 
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t - 4, plotW, plotH + 8); ctx.clip();
   // per-ion overlays first (under the total)
   if (showIons) {
     // opaque *-line strokes: ≥ 3:1 on the panel in both themes (base colours at alpha 0.8 were 2.1:1)
     for (const k of SPEC_ION_KEYS) trace(data.perIon[k] ?? [], PAL.specLine[k]!, 1.3, ION_OVERLAY_ALPHA);
   }
   // total — the headline trace
-  trace(data.total, PAL.mark, 2.4);
+  trace(data.total, PAL.spectrum, 2.2);
 
-  // peak-contribution marker (drawn label instead of a hover tooltip — hand-rolled canvas)
+  // hover crosshair and the hovered node (on screen only)
+  const hov = kind ? specHover[kind] : null;
+  if (hov !== null && data.T[hov] !== undefined) {
+    const hx = xOf(data.T[hov]!);
+    ctx.strokeStyle = PAL.dim; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    if ((data.total[hov] ?? 0) > 0) {
+      ctx.fillStyle = PAL.spectrum;
+      ctx.beginPath(); ctx.arc(hx, yOf(data.total[hov]!), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // peak-contribution marker (drawn label; the hover read-out gives values at any energy)
   const px = xOf(data.peakT);
-  ctx.strokeStyle = PAL.accent;
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
-  ctx.setLineDash([]);
-  // right of the marker, or left of it near the right edge (as on wide screens always); on a narrow
-  // screen the other side if the usual one has no room, and if neither has, kept inside the plot
-  // area (never over the y-axis ticks), narrowed if it is wider than the plot
-  const peakLabel = tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) });
-  const peakW = ctx.measureText(peakLabel).width;
-  const lo = pad.l + 4;
-  const hi = cssW - 2;
-  const fitsRight = px + 6 + peakW <= hi;
-  const fitsLeft = px - 6 - peakW >= lo;
-  const usualLeft = px > pad.l + plotW * 0.7;
-  const left = usualLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
-  ctx.fillStyle = PAL.accent;
-  if (left ? fitsLeft : fitsRight) {
-    ctx.textAlign = left ? 'right' : 'left';
-    ctx.fillText(peakLabel, left ? px - 6 : px + 6, pad.t + 12);
-  } else {
-    ctx.textAlign = 'right';
-    fillFit(ctx, peakLabel, hi, pad.t + 12, hi - lo);
+  if (px >= pad.l - 0.5 && px <= pad.l + plotW + 0.5) {
+    ctx.strokeStyle = PAL.accent;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    // right of the marker, or left of it near the right edge (as on wide screens always); on a narrow
+    // screen the other side if the usual one has no room, and if neither has, kept inside the plot
+    // area (never over the y-axis ticks), narrowed if it is wider than the plot
+    const peakLabel = tf('chart.spec.peak', { energy: fmtEnergy(data.peakT) });
+    const peakW = ctx.measureText(peakLabel).width;
+    const lo = pad.l + 4;
+    const hi = cssW - 2;
+    const fitsRight = px + 6 + peakW <= hi;
+    const fitsLeft = px - 6 - peakW >= lo;
+    const usualLeft = px > pad.l + plotW * 0.7;
+    const left = usualLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
+    ctx.fillStyle = PAL.accent;
+    if (left ? fitsLeft : fitsRight) {
+      ctx.textAlign = left ? 'right' : 'left';
+      ctx.fillText(peakLabel, left ? px - 6 : px + 6, pad.t + 12);
+    } else {
+      ctx.textAlign = 'right';
+      fillFit(ctx, peakLabel, hi, pad.t + 12, hi - lo);
+    }
   }
 
+  if (kind) specGeom[kind] = { padL: pad.l, plotW, lo: vLo, hi: vHi };
   if (caption) drawCaption(ctx, cssW, cssH, caption);
+}
+
+/** Hover read-out and drag zoom of one spectrum panel. Values are the computed bins, never interpolated. */
+function initSpectrumPanel(kind: SpecKind, canvasId: string, resetId: string): void {
+  const canvas = $<HTMLCanvasElement>(canvasId);
+  const reset = $<HTMLButtonElement>(resetId);
+  const tip = makeTip(canvas);
+  const data = (): SpectrumData | null => (kind === 'incident' ? spectrum : shieldedSpec);
+  const redraw = (): void => (kind === 'incident' ? drawSpectrum() : drawShieldedSpectrum());
+  const hide = (): void => {
+    specHover[kind] = null;
+    tip.hidden = true;
+    redraw();
+  };
+  canvas.addEventListener('pointerleave', hide);
+  canvas.addEventListener('pointermove', (ev) => {
+    const d = data();
+    const g = specGeom[kind];
+    if (!d || !g || zoomDragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = ev.clientX - rect.left;
+    const lv = g.lo + ((px - g.padL) / g.plotW) * (g.hi - g.lo);
+    if (lv < g.lo - 0.05 || lv > g.hi + 0.05) { hide(); return; }
+    let best = 0;
+    for (let i = 1; i < d.T.length; i++) if (Math.abs(Math.log10(d.T[i]!) - lv) < Math.abs(Math.log10(d.T[best]!) - lv)) best = i;
+    if (specHover[kind] !== best) { specHover[kind] = best; redraw(); }
+    const rows: TipRow[] = [{ name: t('ws.tip.total'), value: (d.total[best] ?? 0).toExponential(2), color: 'var(--spectrum)', active: true }];
+    if (showIons) for (const k of SPEC_ION_KEYS) rows.push({ name: k, value: (d.perIon[k]?.[best] ?? 0).toExponential(2), color: `var(${SPEC_VAR[k]!}-line)` });
+    showTip(tip, canvas, px, tf('ws.tip.energy', { energy: fmtEnergy(d.T[best]!) }), rows, t('ws.tip.specUnit'));
+  });
+  attachZoom(canvas, () => specGeom[kind], (f0, f1) => {
+    const g = specGeom[kind];
+    if (!g) return;
+    const full = kind === 'incident' ? AXIS_INCIDENT : AXIS_RESIDUAL;
+    const fLo = Math.round(Math.log10(full.lo));
+    const fHi = Math.round(Math.log10(full.hi));
+    let a = g.lo + f0 * (g.hi - g.lo);
+    let b = g.lo + f1 * (g.hi - g.lo);
+    if (b - a < SPEC_MIN_DECADES) { const c = (a + b) / 2; a = c - SPEC_MIN_DECADES / 2; b = c + SPEC_MIN_DECADES / 2; }
+    a = Math.max(fLo, a); b = Math.min(fHi, b);
+    specView[kind] = { lo: a, hi: b };
+    reset.disabled = false;
+    redraw();
+  });
+  reset.addEventListener('click', () => {
+    specView[kind] = null;
+    reset.disabled = true;
+    redraw();
+  });
 }
 
 // ---- automated self-checks (v2.2) ------------------------------------------------
@@ -1216,10 +1581,67 @@ function renderSelfChecks(): void {
   $('selfCheckRows').innerHTML = selfChecks
     .map(
       (c) =>
-        `<div class="val-row ${c.pass ? 'pass' : 'fail'}"><span class="vr-icon">${c.pass ? t('index.self.ok') : t('index.self.fail')}</span>` +
+        `<div class="val-row ${c.pass ? 'pass' : 'fail'}"><span class="vr-icon">${stateLabel(c.pass ? 'pass' : 'fail')}</span>` +
         `<span>${selfCheckName(c.name)}</span><span class="vr-detail">${tu(c.detail)}</span></div>`,
     )
     .join('');
+  setGroupState('stateNum', allPass ? 'pass' : 'fail');
+  renderValSummary();
+}
+
+// ---- validation states (display only) ------------------------------------------------
+// Five explicit states, each shown as a word, never by colour alone.
+type ValState = 'pass' | 'warn' | 'fail' | 'notrun' | 'running';
+const stateLabel = (s: ValState): string => t(`ws.state.${s}`);
+function setGroupState(id: string, s: ValState): void {
+  const el = $(id);
+  el.dataset.state = s;
+  el.textContent = stateLabel(s);
+}
+/** Acceptance bar of `npm run validate:phase4` (src/validation/runPhase4.ts: within2x). */
+const within2x = (r: number): boolean => r >= 0.5 && r <= 2.0;
+/** The PSTAR tolerance this panel's stopping-power row is checked against (unchanged from the suite). */
+const PSTAR_UI_TOL_PCT = 5;
+
+/** Group A: the test run recorded by the build (scripts/writeBuildInfo.ts), not a run in this page. */
+function renderSoftwareTests(): void {
+  const b = BUILD_INFO;
+  const ok = b.testsTotal > 0 && b.testsPassing === b.testsTotal;
+  setGroupState('stateSoft', ok ? 'pass' : 'fail');
+  const host = $('valSoft');
+  host.replaceChildren();
+  const row = document.createElement('div');
+  row.className = `val-row ${ok ? 'pass' : 'fail'}`;
+  const icon = document.createElement('span');
+  icon.className = 'vr-icon';
+  icon.textContent = stateLabel(ok ? 'pass' : 'fail');
+  const name = document.createElement('span');
+  name.textContent = t('ws.val.soft.row');
+  const detail = document.createElement('span');
+  detail.className = 'vr-detail';
+  detail.textContent = tf('ws.val.soft.detail', { passing: b.testsPassing, total: b.testsTotal, commit: b.commit, date: b.verifiedAt });
+  row.append(icon, name, detail);
+  const ci = document.createElement('a');
+  ci.className = 'vg-link';
+  ci.href = `${REPO_URL}/actions/workflows/ci.yml`;
+  ci.target = '_blank';
+  ci.rel = 'noopener';
+  ci.textContent = t('ws.val.soft.ci');
+  host.append(row, ci);
+}
+
+/** A reference / metric / tolerance / result line under a validation row (text only, no markup). */
+function specLine(items: [string, string][]): HTMLElement {
+  const dl = document.createElement('dl');
+  dl.className = 'val-spec';
+  for (const [k, v] of items) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  return dl;
 }
 
 // Köhler et al. 2015 (LSSR 5, 6): cruise neutron absorbed dose, mGy/day — measured 12–436 MeV and
@@ -1230,7 +1652,7 @@ const NEUTRON_EXTRAP_MGY = 0.006;
 function renderValidation(d: ValidationSummary): void {
   const f = (x: number, n = 2): string => x.toFixed(n);
   const check = (ok: boolean, label: string, detail: string): string =>
-    `<div class="val-row ${ok ? 'pass' : 'fail'}"><span class="vr-icon">${ok ? t('index.self.ok') : t('index.self.fail')}</span>` +
+    `<div class="val-row ${ok ? 'pass' : 'fail'}"><span class="vr-icon">${stateLabel(ok ? 'pass' : 'fail')}</span>` +
     `<span>${label}</span><span class="vr-detail">${detail}</span></div>`;
   const r = d.rad;
   const radRow = (q: string, model: string, meas: string, ratio: string): string =>
@@ -1239,7 +1661,7 @@ function renderValidation(d: ValidationSummary): void {
   // it stays byte for byte, and tu() translates the words around its numbers
   $('validationResults').innerHTML = tu(
     check(
-      d.nist.maxSolidPct <= 5,
+      d.nist.maxSolidPct <= PSTAR_UI_TOL_PCT,
       t('index.val.pstar'),
       `max err ≥10 MeV ${f(d.nist.maxSolidPct)}% · all energies ${f(d.nist.maxAllPct)}%`,
     ) +
@@ -1277,6 +1699,158 @@ function renderValidation(d: ValidationSummary): void {
   context.className = 'rad-note rad-context';
   context.textContent = t('index.context.rad');
   radNotes[radNotes.length - 1]?.after(context);
+  distributeValidation(d);
+}
+
+/**
+ * Split the rendered suite into the workspace groups: the two physics rows (with their reference,
+ * metric and tolerance) into C, the MSL/RAD table and its acceptance check into D. Nodes are moved,
+ * not re-rendered, so the numbers on screen are the ones the frozen template above produced.
+ */
+function distributeValidation(d: ValidationSummary): void {
+  const src = $('validationResults');
+  const rows = [...src.querySelectorAll<HTMLElement>(':scope > .val-row')];
+  const phys = $('valPhysics');
+  phys.replaceChildren();
+  const [pstarRow, rankRow] = rows;
+  if (pstarRow) {
+    phys.append(pstarRow, specLine([
+      [t('ws.val.ref'), t('ws.val.pstar.ref')],
+      [t('ws.val.metric'), t('ws.val.pstar.metric')],
+      [t('ws.val.tol'), tf('ws.val.pstar.tol', { tol: PSTAR_UI_TOL_PCT })],
+    ]));
+  }
+  if (rankRow) {
+    phys.append(rankRow, specLine([
+      [t('ws.val.ref'), t('ws.val.rank.ref')],
+      [t('ws.val.metric'), t('ws.val.rank.metric')],
+      [t('ws.val.tol'), t('ws.val.rank.tol')],
+    ]));
+  }
+  setGroupState('statePhys', d.nist.maxSolidPct <= PSTAR_UI_TOL_PCT && d.trend.ok ? 'pass' : 'fail');
+
+  const bench = $('valBenchmark');
+  bench.replaceChildren();
+  const r = d.rad;
+  const q: { key: string; model: number; meas: number; sigma: number; ratio: number }[] = [
+    { key: 'ws.val.rad.D', model: r.model.D, meas: r.measured.D, sigma: d.radSigma.D, ratio: r.ratioD },
+    { key: 'ws.val.rad.H', model: r.model.H, meas: r.measured.H, sigma: d.radSigma.H, ratio: r.ratioH },
+    { key: 'ws.val.rad.Q', model: r.model.Q, meas: r.measured.Q, sigma: d.radSigma.Q, ratio: r.ratioQ },
+  ];
+  const wrap = document.createElement('div');
+  wrap.className = 'bench-grid';
+  const box = src.querySelector('.rad-box');
+  if (box) wrap.appendChild(box);
+  const side = document.createElement('div');
+  side.className = 'bench-side';
+  side.appendChild(benchmarkPlot(q));
+  // acceptance table: ratio, deviation in %, deviation in units of the measurement σ, criterion, state
+  const tbl = document.createElement('table');
+  tbl.className = 'acc-table';
+  const head = document.createElement('tr');
+  for (const k of ['ws.val.acc.q', 'ws.val.acc.dev', 'ws.val.acc.sigma', 'ws.val.acc.state']) {
+    const th = document.createElement('th');
+    th.textContent = t(k);
+    head.appendChild(th);
+  }
+  const thead = document.createElement('thead');
+  thead.appendChild(head);
+  const tbody = document.createElement('tbody');
+  for (const x of q) {
+    const tr = document.createElement('tr');
+    const ok = within2x(x.ratio);
+    const cells = [t(x.key), signedPct((x.ratio - 1) * 100), `${((x.model - x.meas) / x.sigma).toFixed(1)} σ`];
+    for (const c of cells) {
+      const td = document.createElement('td');
+      td.textContent = c;
+      tr.appendChild(td);
+    }
+    const td = document.createElement('td');
+    const st = document.createElement('span');
+    st.className = 'state';
+    st.dataset.state = ok ? 'pass' : 'fail';
+    st.textContent = stateLabel(ok ? 'pass' : 'fail');
+    td.appendChild(st);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+  tbl.append(thead, tbody);
+  side.appendChild(tbl);
+  const crit = document.createElement('p');
+  crit.className = 'vg-foot';
+  crit.textContent = t('ws.val.acc.crit');
+  side.appendChild(crit);
+  wrap.appendChild(side);
+  bench.appendChild(wrap);
+  const lim = src.querySelector('.limitations');
+  if (lim) bench.appendChild(lim);
+  // the gate of validate:phase4: absorbed dose and dose equivalent both within 2×
+  setGroupState('stateRad', within2x(r.ratioH) && within2x(r.ratioD) ? 'pass' : 'fail');
+  renderValSummary();
+}
+
+/**
+ * Benchmark overlay: model / measured ratio of D, H and ⟨Q⟩ on a log axis, with the measurement's
+ * ±1σ carried into the ratio (model / (measured ∓ σ)), the ratio-1 line and the 0.5–2 acceptance band.
+ */
+function benchmarkPlot(q: { key: string; model: number; meas: number; sigma: number; ratio: number }[]): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 320;
+  const rowH = 30;
+  const top = 14;
+  const H = top + q.length * rowH + 26;
+  const x0 = 70;
+  const x1 = W - 12;
+  const LO = Math.log10(0.25);
+  const HI = Math.log10(4);
+  const xOf = (r: number): number => x0 + ((Math.log10(Math.min(4, Math.max(0.25, r))) - LO) / (HI - LO)) * (x1 - x0);
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'bench-plot');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', t('ws.val.plot.aria'));
+  const el = (name: string, attrs: Record<string, string | number>, text?: string): SVGElement => {
+    const e = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text !== undefined) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  };
+  el('rect', { x: xOf(0.5), y: top - 6, width: xOf(2) - xOf(0.5), height: q.length * rowH + 2, class: 'bp-band' });
+  for (const r of [0.25, 0.5, 1, 2, 4]) {
+    el('line', { x1: xOf(r), x2: xOf(r), y1: top - 6, y2: top + q.length * rowH - 4, class: r === 1 ? 'bp-one' : 'bp-grid' });
+    el('text', { x: xOf(r), y: H - 10, class: 'bp-tick', 'text-anchor': 'middle' }, `${r}×`);
+  }
+  q.forEach((x, i) => {
+    const y = top + i * rowH + 9;
+    const lo = x.model / (x.meas + x.sigma);
+    const hi = x.model / Math.max(1e-12, x.meas - x.sigma);
+    el('text', { x: 4, y: y + 4, class: 'bp-label' }, t(`${x.key}.short`));
+    el('line', { x1: xOf(lo), x2: xOf(hi), y1: y, y2: y, class: 'bp-err' });
+    el('line', { x1: xOf(lo), x2: xOf(lo), y1: y - 4, y2: y + 4, class: 'bp-err' });
+    el('line', { x1: xOf(hi), x2: xOf(hi), y1: y - 4, y2: y + 4, class: 'bp-err' });
+    el('circle', { cx: xOf(x.ratio), cy: y, r: 4, class: 'bp-pt' });
+  });
+  return svg;
+}
+
+/** Right-rail digest of the four validation groups. */
+function renderValSummary(): void {
+  const host = document.getElementById('valSummary');
+  if (!host) return;
+  host.replaceChildren();
+  for (const [id, key] of [['stateSoft', 'ws.val.soft.h'], ['stateNum', 'ws.val.num.h'], ['statePhys', 'ws.val.phys.h'], ['stateRad', 'ws.val.rad.h']] as const) {
+    const s = $(id);
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = t(key);
+    const st = document.createElement('span');
+    st.className = 'state';
+    st.dataset.state = s.dataset.state ?? 'notrun';
+    st.textContent = s.textContent;
+    li.append(name, st);
+    host.appendChild(li);
+  }
 }
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
@@ -1357,11 +1931,135 @@ function reflectControls(): void {
   (['thickness', 'thickness2', 'duration', 'wSlider'] as const).forEach((id) => syncFill($<HTMLInputElement>(id)));
   setSeg('presetSeg', 'preset', state.preset);
   setSeg('modeSeg', 'mode', state.mode);
-  setSeg('layerModeSeg', 'layers', state.singleLayer ? 'single' : 'double');
   setSeg('materialSeg', 'mat', state.material);
   setSeg('material2Seg', 'mat', state.layer2.material);
-  $('layer2Group').toggleAttribute('hidden', state.singleLayer);
   $('totalArealVal').textContent = (state.thickness + (state.singleLayer ? 0 : state.layer2.thickness)).toFixed(1);
+  renderStack();
+  syncNums(true);
+}
+
+// ---- shield stack editor ------------------------------------------------------------
+// The stack is the model's own: one layer, or two (outermost first). Add / remove / reorder edit
+// `state` and go through refreshReadout() like any other control; the order matters physically
+// (test/auditGuards: Al 10 + PE 5 differs from PE 5 + Al 10).
+/** Layer cards, totals and the density-derived linear thickness (display only: ρ is a cited input). */
+function renderStack(): void {
+  const two = !state.singleLayer;
+  $('layer2Group').toggleAttribute('hidden', !two);
+  $('addLayer').toggleAttribute('hidden', two);
+  $('stackNote').toggleAttribute('hidden', !two);
+  for (const b of document.querySelectorAll<HTMLElement>('#layer1Group .layer-move, #layer1Group .layer-remove')) b.toggleAttribute('hidden', !two);
+  const stack = layers();
+  let lin = 0;
+  stack.forEach((l, i) => {
+    const n = i + 1;
+    const rho = MATERIALS[l.material]!.density;
+    $(`layer${n}Group`).dataset.mat = l.material;
+    $(`layer${n}Mat`).textContent = CURVE_LABEL[l.material as MaterialKey];
+    $(`layer${n}Rho`).textContent = rho.toFixed(4);
+    $(`layer${n}Lin`).textContent = (l.thickness / rho).toFixed(2);
+    lin += l.thickness / rho;
+  });
+  $('stackTotal').textContent = $('totalArealVal').textContent;
+  $('stackLinear').textContent = lin.toFixed(2);
+}
+function setLayerCount(two: boolean): void {
+  state.singleLayer = !two;
+  reflectControls();
+  refreshReadout();
+}
+function swapLayers(): void {
+  const outer = { material: state.material, thickness: state.thickness };
+  state.material = state.layer2.material;
+  state.thickness = state.layer2.thickness;
+  state.layer2 = outer;
+  reflectControls();
+  refreshReadout();
+}
+function removeLayer(n: 1 | 2): void {
+  if (n === 1) { // the inner layer becomes the only one
+    state.material = state.layer2.material;
+    state.thickness = state.layer2.thickness;
+  }
+  setLayerCount(false);
+}
+
+// ---- numeric entry beside each slider ---------------------------------------------------
+// Each number box drives its slider: a typed value is clamped to the slider's range and snapped to
+// its step by the range input itself, then the slider's own input handler runs — one code path.
+const NUM_IDS = { thickness: 'thicknessNum', thickness2: 'thickness2Num', wSlider: 'wNum', duration: 'durationNum' } as const;
+type SliderId = keyof typeof NUM_IDS;
+/** Mirror the state into the number boxes (the one being typed in is left alone unless forced). */
+function syncNums(force = false): void {
+  const vals: Record<SliderId, string> = {
+    thickness: state.thickness.toFixed(1),
+    thickness2: state.layer2.thickness.toFixed(1),
+    wSlider: String(state.W),
+    duration: String(state.duration),
+  };
+  for (const id of Object.keys(NUM_IDS) as SliderId[]) {
+    const box = $<HTMLInputElement>(NUM_IDS[id]);
+    if (force || document.activeElement !== box) box.value = vals[id];
+  }
+}
+function commitNum(id: SliderId, final: boolean): void {
+  const box = $<HTMLInputElement>(NUM_IDS[id]);
+  const slider = $<HTMLInputElement>(id);
+  const v = parseFloat(box.value);
+  const min = parseFloat(slider.min);
+  const max = parseFloat(slider.max);
+  if (!Number.isFinite(v) || (!final && (v < min || v > max))) {
+    if (final) syncNums(true); // not a number: put the current value back
+    return;
+  }
+  const clamped = Math.min(max, Math.max(min, v));
+  if (slider.value !== String(clamped) || final) {
+    slider.value = String(clamped); // the range input snaps to its own step
+    slider.dispatchEvent(new Event('input'));
+  }
+  if (final) syncNums(true);
+}
+function initNumbers(): void {
+  for (const id of Object.keys(NUM_IDS) as SliderId[]) {
+    const box = $<HTMLInputElement>(NUM_IDS[id]);
+    box.addEventListener('input', () => commitNum(id, false));
+    box.addEventListener('change', () => commitNum(id, true));
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter') commitNum(id, true); });
+  }
+  // reset-to-default buttons: the default is the slider's own initial value in the markup
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.reset-btn')) {
+    b.addEventListener('click', () => {
+      const id = b.dataset.reset as SliderId;
+      const slider = $<HTMLInputElement>(id);
+      slider.value = b.dataset.default ?? slider.defaultValue;
+      slider.dispatchEvent(new Event('input'));
+      syncNums(true);
+    });
+  }
+}
+
+/** Material library: the cited inputs of src/physics/materials.ts, read, not restated. */
+function renderLibrary(): void {
+  const body = document.querySelector('#libTable tbody');
+  if (!body) return;
+  body.replaceChildren();
+  for (const m of MATERIAL_KEYS) {
+    const mat = MATERIALS[m]!;
+    const tr = document.createElement('tr');
+    tr.dataset.mat = m;
+    const name = document.createElement('th');
+    name.scope = 'row';
+    const sw = document.createElement('span');
+    sw.className = 'lib-swatch';
+    name.append(sw, document.createTextNode(CURVE_LABEL[m]));
+    tr.appendChild(name);
+    for (const v of [mat.density.toFixed(4), mat.ZoverA.toFixed(4), mat.I_eV.toFixed(1)]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
 }
 
 function loadPresetFields(key: string): boolean {
@@ -1503,18 +2201,25 @@ $('material2Seg').querySelectorAll('button').forEach((b) =>
     refreshReadout();
   }),
 );
-$('layerModeSeg').querySelectorAll('button').forEach((b) =>
+$('addLayer').addEventListener('click', () => setLayerCount(true));
+document.querySelectorAll<HTMLButtonElement>('.layer-move').forEach((b) => b.addEventListener('click', swapLayers));
+document.querySelectorAll<HTMLButtonElement>('.layer-remove').forEach((b) =>
+  b.addEventListener('click', () => removeLayer(b.dataset.remove === '1' ? 1 : 2)),
+);
+$('pinBaseline').addEventListener('click', pinBaseline);
+$('clearBaseline').addEventListener('click', clearBaseline);
+document.querySelectorAll<HTMLButtonElement>('.legend-toggle').forEach((b) =>
   b.addEventListener('click', () => {
-    state.singleLayer = (b as HTMLElement).dataset.layers === 'single';
-    setSeg('layerModeSeg', 'layers', state.singleLayer ? 'single' : 'double');
-    $('layer2Group').toggleAttribute('hidden', state.singleLayer);
-    refreshReadout();
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    $(b.dataset.legend!).toggleAttribute('hidden', !on);
   }),
 );
 $<HTMLInputElement>('thickness2').addEventListener('input', (e) => {
   state.layer2.thickness = parseFloat((e.target as HTMLInputElement).value);
   $('thickness2Val').textContent = state.layer2.thickness.toFixed(1);
   syncFill(e.target as HTMLInputElement);
+  syncNums();
   refreshReadout();
 });
 $<HTMLInputElement>('wSlider').addEventListener('input', (e) => {
@@ -1522,6 +2227,7 @@ $<HTMLInputElement>('wSlider').addEventListener('input', (e) => {
   state.W = parseInt((e.target as HTMLInputElement).value, 10);
   $('wVal').textContent = String(state.W);
   syncFill(e.target as HTMLInputElement);
+  syncNums();
   scheduleCurves(); // debounced — the curve set is the heavy compute
   requestSpectrum();
   refreshReadout(); // also refreshes the residual spectrum
@@ -1538,6 +2244,7 @@ $<HTMLInputElement>('thickness').addEventListener('input', (e) => {
   state.thickness = parseFloat((e.target as HTMLInputElement).value);
   $('thicknessVal').textContent = state.thickness.toFixed(1);
   syncFill(e.target as HTMLInputElement);
+  syncNums();
   refreshReadout();
 });
 $<HTMLInputElement>('duration').addEventListener('input', (e) => {
@@ -1545,6 +2252,7 @@ $<HTMLInputElement>('duration').addEventListener('input', (e) => {
   state.duration = parseInt((e.target as HTMLInputElement).value, 10);
   $('durationVal').textContent = String(state.duration);
   syncFill(e.target as HTMLInputElement);
+  syncNums();
   syncURL();
   render();
 });
@@ -1658,6 +2366,9 @@ $<HTMLButtonElement>('runValidation').addEventListener('click', () => {
   btn.disabled = true;
   btn.textContent = t('index.validation.running');
   $('validationResults').innerHTML = `<p class="val-hint">${t('index.validation.runningHint')}</p>`;
+  setGroupState('statePhys', 'running');
+  setGroupState('stateRad', 'running');
+  renderValSummary();
   worker.postMessage({ type: 'validate' });
   setTimeout(() => {
     btn.disabled = false;
@@ -1701,6 +2412,13 @@ window.addEventListener('themechange', () => {
 
 renderVersion();
 initDoseTooltip();
+initDoseZoom();
+initSpectrumPanel('incident', 'spectrum', 'resetSpectrum');
+initSpectrumPanel('shielded', 'spectrumShielded', 'resetShielded');
+initNumbers();
+renderLibrary();
+renderSoftwareTests();
+renderValSummary();
 initTheme(); // before the first paint, so the charts are drawn in the remembered theme
 initLangToggle();
 PAL = readPalette();
@@ -1710,9 +2428,12 @@ renderProvenance(document.getElementById('provenance'));
 applyURLParams(); // restore a shared configuration before the first compute
 (['thickness', 'thickness2', 'duration', 'wSlider'] as const).forEach((id) => syncFill($<HTMLInputElement>(id)));
 renderGeometry(); // independent of the physics run — draw it immediately
+renderStack();
+syncNums(true);
+updateCalcState();
 setStatus('busy', t('index.status.computing'));
 requestCurves();
-if (!state.singleLayer) worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode });
+if (!state.singleLayer) { mlSent++; worker.postMessage({ type: 'multiLayer', layers: layers(), W: state.W, mode: state.mode }); }
 requestOrgans();
 requestSpectrum();
 requestShieldedSpectrum();

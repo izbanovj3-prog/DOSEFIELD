@@ -14,6 +14,9 @@
         try { s = localStorage.getItem('dosefield.lang.v1'); } catch (e) {}
         var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : 'ru';
         if (l !== 'en') d.classList.add('i18n-pending');
+        var th = null;
+        try { th = localStorage.getItem('dosefield.theme.v4'); } catch (e) {}
+        try { if (th !== 'light') d.setAttribute('data-theme', 'dark'); } catch (e) {}
       })();
     </script>
     <style>html.i18n-pending body{visibility:hidden;animation:i18n-reveal 0s 2s forwards}@keyframes i18n-reveal{to{visibility:visible}}</style>
@@ -23,7 +26,7 @@
       data-i18n-attr="content:index.meta.description"
       content="Scientifically-honest 1D deep-space radiation dose &amp; shielding model — GCR ion spectra to dose-equivalent behind spacecraft shielding, compared with NIST PSTAR and NASA MSL/RAD."
     />
-    <meta name="theme-color" content="#f4f5f7" />
+    <meta name="theme-color" content="#0b1016" />
     <meta property="og:title" content="DOSEFIELD · Deep-Space Dosimeter" />
     <meta
       property="og:description"
@@ -39,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,650;8..60,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
     />
     <link rel="stylesheet" href="/src/ui/styles.css" />
   </head>
@@ -52,17 +55,33 @@
           <p class="subtitle" data-i18n="index.subtitle">1D deep-space radiation dose &amp; shielding model · GCR → dose-equivalent</p>
         </div>
         <div class="mast-right">
-          <nav class="site-nav"><a href="./methods.html" data-i18n="common.nav.methods">Methods &amp; Limitations</a><a href="./evidence.html" data-i18n="common.nav.evidence">Evidence</a></nav>
+          <nav class="site-nav"><a href="./methods.html" data-i18n="common.nav.methods">Methods &amp; Limitations</a><a href="./evidence.html" data-i18n="common.nav.evidence">Evidence</a><a href="#validation" data-i18n="ws.nav.validation">Validation</a></nav>
+          <div class="status-lamp" id="statusLamp" role="status"><span class="dot"></span><span id="statusText" data-i18n="index.status.init">INIT</span></div>
           <div class="mast-tools">
             <button class="lang-toggle tool-btn" type="button" lang="en">EN</button>
             <button class="theme-toggle tool-btn" type="button">Dark</button>
           </div>
-          <div class="status-lamp" id="statusLamp"><span class="dot"></span><span id="statusText" data-i18n="index.status.init">INIT</span></div>
         </div>
       </header>
 
+      <!-- command bar: mission presets + share, on one line under the masthead -->
+      <nav class="preset-bar" aria-label="Mission presets" data-i18n-attr="aria-label:index.presets.aria">
+        <span class="preset-title" data-i18n="index.presets.title">Mission preset</span>
+        <div class="segmented presets" id="presetSeg" role="group" aria-label="Mission preset" data-i18n-attr="aria-label:index.presets.title">
+          <button data-preset="mars-cruise" aria-pressed="false" data-i18n="preset.mars-cruise">Mars Cruise</button>
+          <button data-preset="lunar-gateway" aria-pressed="false" data-i18n="preset.lunar-gateway">Lunar Gateway</button>
+          <button data-preset="artemis-transit" aria-pressed="false" data-i18n="preset.artemis-transit">Artemis Transit</button>
+          <button data-preset="custom" class="active" aria-pressed="true" data-i18n="preset.custom">Custom</button>
+        </div>
+        <span class="preset-note" data-i18n="index.presets.note">illustrative configs — not spacecraft specs</span>
+        <span class="bar-spacer"></span>
+        <button id="copyLink" class="tool-btn" title="Copy a shareable link to this exact configuration" data-i18n="index.copyLink" data-i18n-attr="title:index.copyLink.title">Copy link</button>
+        <button id="exportReport" class="tool-btn" title="Download this configuration and its computed doses as a plain-text report" data-i18n="index.export.report" data-i18n-attr="title:index.export.reportTitle">Export report</button>
+      </nav>
+
+      <!-- telemetry strip: standing readings from the validation summary -->
       <section class="statusband" id="valStrip" aria-label="Standing readings" data-i18n-attr="aria-label:index.strip.aria" aria-live="polite">
-        <div class="sb-cell">
+        <div class="sb-cell sb-hero">
           <span class="sb-label" data-i18n="index.strip.default">Default: the “Custom” scenario (Al 10 g/cm², W = 0, 360 days)</span>
           <p class="hero-subhead" id="heroSubhead" data-i18n="index.strip.heroPending">Computing the dose of the default scenario…</p>
         </div>
@@ -77,153 +96,455 @@
         </div>
       </section>
 
-      <p class="hero-scope" data-i18n-html="index.scope.html">
-        Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span>
-        of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified
-        Bradt–Peters fragmentation, no transport of secondary particles made in the shield —
-        <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.
-      </p>
-
-      <details class="brief">
-        <summary data-i18n="index.brief.summary">What this instrument computes</summary>
-        <p class="hero-plain" data-i18n-html="index.brief.html">
-          DOSEFIELD turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent
-          behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60
-          quality factors, a cited GCR model. Every constant is sourced and cited, nothing is tuned
-          to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.
-        </p>
-      </details>
-
-      <nav class="preset-bar" aria-label="Mission presets" data-i18n-attr="aria-label:index.presets.aria">
-        <span class="preset-title" data-i18n="index.presets.title">Mission preset</span>
-        <div class="segmented presets" id="presetSeg" role="group" aria-label="Mission preset" data-i18n-attr="aria-label:index.presets.title">
-          <button data-preset="mars-cruise" aria-pressed="false" data-i18n="preset.mars-cruise">Mars Cruise</button>
-          <button data-preset="lunar-gateway" aria-pressed="false" data-i18n="preset.lunar-gateway">Lunar Gateway</button>
-          <button data-preset="artemis-transit" aria-pressed="false" data-i18n="preset.artemis-transit">Artemis Transit</button>
-          <button data-preset="custom" class="active" aria-pressed="true" data-i18n="preset.custom">Custom</button>
-        </div>
-        <button id="copyLink" class="tool-btn" title="Copy a shareable link to this exact configuration" data-i18n="index.copyLink" data-i18n-attr="title:index.copyLink.title">Copy link</button>
-        <span class="preset-note" data-i18n="index.presets.note">illustrative configs — not spacecraft specs</span>
-      </nav>
-
       <main class="deck" id="deck" tabindex="-1">
-        <!-- CONTROLS -->
+        <!-- ================= LEFT: configuration ================= -->
         <aside class="panel controls" aria-label="Mission configuration" data-i18n-attr="aria-label:index.controls.aria">
-          <h2 data-i18n="index.controls.h2">Mission Configuration</h2>
+          <h2 class="col-title" data-i18n="index.controls.h2">Mission Configuration</h2>
 
-          <!-- What the model actually is, drawn: one ray through a uniform spherical shell
-               (the same areal density in every direction). Contents are generated by
-               renderGeometry() in main.ts from the same state as every other control, so the
-               block widths and labels follow the material and areal density live. -->
-          <figure class="geom">
-            <svg id="geomSvg" viewBox="0 0 264 78" role="img" data-i18n-attr="aria-label:index.geom.aria"
-                 aria-label="Model geometry schematic: an isotropic galactic-cosmic-ray field crosses the same areal density of shield from every direction and deposits dose in a thin water target."></svg>
-            <figcaption data-i18n="index.geom.caption">Schematic. Straight-ahead transport through the same areal density in every direction (uniform shell) — not a 3-D field calculation.</figcaption>
-          </figure>
-
-          <div class="control">
-            <label data-i18n="index.layers.label">Shielding configuration</label>
-            <div class="segmented switch" id="layerModeSeg" role="group" aria-label="Shielding configuration" data-i18n-attr="aria-label:index.layers.label">
-              <button data-layers="single" class="active" aria-pressed="true" data-i18n="index.layers.single">Single layer</button>
-              <button data-layers="double" aria-pressed="false" data-i18n="index.layers.double">Two layers</button>
-            </div>
-          </div>
-
-          <div class="layer-group" id="layer1Group">
-            <div class="control">
-              <label data-i18n="index.layer1.label">Layer 1 · structural</label>
-              <div class="segmented matgrid" id="materialSeg" role="group" aria-label="Layer 1 material" data-i18n-attr="aria-label:index.layer1.aria">
-                <button data-mat="aluminum" class="active" aria-pressed="true" data-i18n="mat.aluminum">Aluminium</button>
-                <button data-mat="polyethylene" aria-pressed="false" data-i18n="mat.polyethylene">Polyethylene</button>
-                <button data-mat="water" aria-pressed="false" data-i18n="mat.water">Water</button>
-                <button data-mat="hydrogen" aria-pressed="false" data-i18n="mat.hydrogen">Hydrogen</button>
-                <button data-mat="methane" aria-pressed="false" data-i18n="mat.methane">Methane</button>
+          <!-- 1 · radiation source -->
+          <details class="sect" open>
+            <summary class="sect-head"><span class="sect-idx">01</span><span data-i18n="ws.sect.source">Radiation source</span><span class="sect-val">W = <span id="wVal" class="readback">0</span></span></summary>
+            <div class="sect-body">
+              <dl class="kv">
+                <dt data-i18n="ws.source.field">Field</dt><dd data-i18n="ws.source.fieldVal">Galactic cosmic rays, Z = 1–28</dd>
+                <dt data-i18n="ws.source.model">Spectrum model</dt><dd>Matthiä 2013 (BON)</dd>
+              </dl>
+              <div class="param">
+                <div class="param-head">
+                  <label class="param-label" for="wNum" data-i18n="index.w.label">Solar modulation</label>
+                  <span class="num-wrap"><input type="number" class="num" id="wNum" min="0" max="130" step="5" value="0" autocomplete="off" inputmode="numeric" data-for="wSlider" /><span class="num-unit">W</span></span>
+                  <button type="button" class="reset-btn" data-reset="wSlider" data-default="0" title="Reset to default" aria-label="Reset to default" data-i18n-attr="title:ws.reset;aria-label:ws.reset">↺</button>
+                </div>
+                <div class="param-input">
+                  <input
+                    type="range"
+                    id="wSlider"
+                    min="0"
+                    max="130"
+                    step="5"
+                    value="0"
+                    autocomplete="off"
+                    aria-label="Solar modulation W (Matthiä 2013), 0 = solar minimum with worst-case GCR, 130 = strong solar maximum"
+                    data-i18n-attr="aria-label:index.w.aria"
+                  />
+                </div>
+                <div class="ticks" aria-hidden="true"><span>0</span><span>65</span><span>130</span></div>
+                <div class="range-ends"><span data-i18n="index.w.endMin">W&nbsp;=&nbsp;0 · worst GCR (solar min)</span><span data-i18n="index.w.endMax">W&nbsp;=&nbsp;130 · solar max</span></div>
               </div>
             </div>
-            <div class="control">
-              <label for="thickness"><span data-i18n="index.areal">Areal density</span> · <span id="thicknessVal" class="readback">10.0</span> <span data-i18n="unit.gcm2">g/cm²</span></label>
-              <input type="range" id="thickness" min="0" max="40" step="0.5" value="10" autocomplete="off" aria-label="Layer 1 areal density, grams per square centimetre" data-i18n-attr="aria-label:index.layer1.slider.aria" />
-            </div>
-          </div>
+          </details>
 
-          <div class="layer-group" id="layer2Group" hidden>
-            <div class="control">
-              <label data-i18n="index.layer2.label">Layer 2 · inner lining</label>
-              <div class="segmented matgrid" id="material2Seg" role="group" aria-label="Layer 2 material" data-i18n-attr="aria-label:index.layer2.aria">
-                <button data-mat="aluminum" aria-pressed="false" data-i18n="mat.aluminum">Aluminium</button>
-                <button data-mat="polyethylene" class="active" aria-pressed="true" data-i18n="mat.polyethylene">Polyethylene</button>
-                <button data-mat="water" aria-pressed="false" data-i18n="mat.water">Water</button>
-                <button data-mat="hydrogen" aria-pressed="false" data-i18n="mat.hydrogen">Hydrogen</button>
-                <button data-mat="methane" aria-pressed="false" data-i18n="mat.methane">Methane</button>
+          <!-- 2 · shielding stack builder -->
+          <details class="sect" open>
+            <summary class="sect-head"><span class="sect-idx">02</span><span data-i18n="index.layers.label">Shielding configuration</span><span class="sect-val"><span id="totalArealVal" class="readback">10.0</span> <span data-i18n="unit.gcm2">g/cm²</span></span></summary>
+            <div class="sect-body">
+              <!-- What the model actually is, drawn: one ray through a uniform spherical shell
+                   (the same areal density in every direction). Contents are generated by
+                   renderGeometry() in main.ts from the same state as every other control, so the
+                   block widths and labels follow the material and areal density live. -->
+              <figure class="geom">
+                <svg id="geomSvg" viewBox="0 0 264 78" role="img" data-i18n-attr="aria-label:index.geom.aria"
+                     aria-label="Model geometry schematic: an isotropic galactic-cosmic-ray field crosses the same areal density of shield from every direction and deposits dose in a thin water target."></svg>
+                <figcaption data-i18n="index.geom.caption">Schematic. Straight-ahead transport through the same areal density in every direction (uniform shell) — not a 3-D field calculation.</figcaption>
+              </figure>
+
+              <ol class="stack" id="stack" aria-label="Shield layers, outermost first" data-i18n-attr="aria-label:ws.stack.aria">
+                <li class="layer-card" id="layer1Group" data-layer="1">
+                  <div class="layer-head">
+                    <span class="layer-swatch" id="layer1Swatch" aria-hidden="true"></span>
+                    <span class="layer-name"><span class="layer-idx">L1</span> <span class="layer-mat" id="layer1Mat">Aluminium</span><span class="layer-areal"><span id="thicknessVal" class="readback">10.0</span> <span data-i18n="unit.gcm2">g/cm²</span></span><span class="layer-role" data-i18n="ws.layer.outer">outer · met first by the GCR</span></span>
+                    <span class="layer-actions">
+                      <button type="button" class="icon-btn layer-move" data-move="down" title="Move inward (swap the two layers)" aria-label="Move inward (swap the two layers)" data-i18n-attr="title:ws.layer.moveDown;aria-label:ws.layer.moveDown">↓</button>
+                      <button type="button" class="icon-btn layer-remove" data-remove="1" title="Remove this layer" aria-label="Remove this layer" data-i18n-attr="title:ws.layer.remove;aria-label:ws.layer.remove">✕</button>
+                    </span>
+                  </div>
+                  <div class="segmented matgrid" id="materialSeg" role="group" aria-label="Layer 1 material" data-i18n-attr="aria-label:index.layer1.aria">
+                    <button data-mat="aluminum" class="active" aria-pressed="true" data-i18n="mat.aluminum">Aluminium</button>
+                    <button data-mat="polyethylene" aria-pressed="false" data-i18n="mat.polyethylene">Polyethylene</button>
+                    <button data-mat="water" aria-pressed="false" data-i18n="mat.water">Water</button>
+                    <button data-mat="hydrogen" aria-pressed="false" data-i18n="mat.hydrogen">Hydrogen</button>
+                    <button data-mat="methane" aria-pressed="false" data-i18n="mat.methane">Methane</button>
+                  </div>
+                  <div class="param">
+                    <div class="param-head">
+                      <label class="param-label" for="thicknessNum" data-i18n="index.areal">Areal density</label>
+                      <span class="num-wrap"><input type="number" class="num" id="thicknessNum" min="0" max="40" step="0.5" value="10.0" autocomplete="off" inputmode="decimal" data-for="thickness" /><span class="num-unit" data-i18n="unit.gcm2">g/cm²</span></span>
+                  <button type="button" class="reset-btn" data-reset="thickness" data-default="10" title="Reset to default" aria-label="Reset to default" data-i18n-attr="title:ws.reset;aria-label:ws.reset">↺</button>
+                    </div>
+                    <div class="param-input">
+                      <input type="range" id="thickness" min="0" max="40" step="0.5" value="10" autocomplete="off" aria-label="Layer 1 areal density, grams per square centimetre" data-i18n-attr="aria-label:index.layer1.slider.aria" />
+                    </div>
+                    <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+                  </div>
+                  <dl class="layer-meta">
+                    <dt data-i18n="ws.layer.density">density ρ</dt><dd><span id="layer1Rho">—</span> <span data-i18n="ws.unit.gcm3">g/cm³</span></dd>
+                    <dt data-i18n="ws.layer.linear">linear thickness</dt><dd><span id="layer1Lin">—</span> <span data-i18n="ws.unit.cm">cm</span></dd>
+                  </dl>
+                </li>
+
+                <li class="layer-card" id="layer2Group" data-layer="2" hidden>
+                  <div class="layer-head">
+                    <span class="layer-swatch" id="layer2Swatch" aria-hidden="true"></span>
+                    <span class="layer-name"><span class="layer-idx">L2</span> <span class="layer-mat" id="layer2Mat">Polyethylene</span><span class="layer-areal"><span id="thickness2Val" class="readback">5.0</span> <span data-i18n="unit.gcm2">g/cm²</span></span><span class="layer-role" data-i18n="ws.layer.inner">inner · next to the crew</span></span>
+                    <span class="layer-actions">
+                      <button type="button" class="icon-btn layer-move" data-move="up" title="Move outward (swap the two layers)" aria-label="Move outward (swap the two layers)" data-i18n-attr="title:ws.layer.moveUp;aria-label:ws.layer.moveUp">↑</button>
+                      <button type="button" class="icon-btn layer-remove" data-remove="2" title="Remove this layer" aria-label="Remove this layer" data-i18n-attr="title:ws.layer.remove;aria-label:ws.layer.remove">✕</button>
+                    </span>
+                  </div>
+                  <div class="segmented matgrid" id="material2Seg" role="group" aria-label="Layer 2 material" data-i18n-attr="aria-label:index.layer2.aria">
+                    <button data-mat="aluminum" aria-pressed="false" data-i18n="mat.aluminum">Aluminium</button>
+                    <button data-mat="polyethylene" class="active" aria-pressed="true" data-i18n="mat.polyethylene">Polyethylene</button>
+                    <button data-mat="water" aria-pressed="false" data-i18n="mat.water">Water</button>
+                    <button data-mat="hydrogen" aria-pressed="false" data-i18n="mat.hydrogen">Hydrogen</button>
+                    <button data-mat="methane" aria-pressed="false" data-i18n="mat.methane">Methane</button>
+                  </div>
+                  <div class="param">
+                    <div class="param-head">
+                      <label class="param-label" for="thickness2Num" data-i18n="index.areal">Areal density</label>
+                      <span class="num-wrap"><input type="number" class="num" id="thickness2Num" min="0" max="40" step="0.5" value="5.0" autocomplete="off" inputmode="decimal" data-for="thickness2" /><span class="num-unit" data-i18n="unit.gcm2">g/cm²</span></span>
+                  <button type="button" class="reset-btn" data-reset="thickness2" data-default="5" title="Reset to default" aria-label="Reset to default" data-i18n-attr="title:ws.reset;aria-label:ws.reset">↺</button>
+                    </div>
+                    <div class="param-input">
+                      <input type="range" id="thickness2" min="0" max="40" step="0.5" value="5" autocomplete="off" aria-label="Layer 2 areal density, grams per square centimetre" data-i18n-attr="aria-label:index.layer2.slider.aria" />
+                    </div>
+                    <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+                  </div>
+                  <dl class="layer-meta">
+                    <dt data-i18n="ws.layer.density">density ρ</dt><dd><span id="layer2Rho">—</span> <span data-i18n="ws.unit.gcm3">g/cm³</span></dd>
+                    <dt data-i18n="ws.layer.linear">linear thickness</dt><dd><span id="layer2Lin">—</span> <span data-i18n="ws.unit.cm">cm</span></dd>
+                  </dl>
+                </li>
+              </ol>
+
+              <div class="stack-tools">
+                <button type="button" class="tool-btn" id="addLayer" data-i18n="ws.layer.add">+ Add inner layer</button>
+                <span class="stack-cap" data-i18n="ws.layer.cap">up to 2 layers</span>
+              </div>
+              <dl class="kv stack-total">
+                <dt data-i18n="index.arealTotal">Total areal density</dt><dd><span id="stackTotal">—</span> <span data-i18n="unit.gcm2">g/cm²</span></dd>
+                <dt data-i18n="ws.stack.linear">Total linear thickness</dt><dd><span id="stackLinear">—</span> <span data-i18n="ws.unit.cm">cm</span></dd>
+              </dl>
+              <p class="footnote stack-note" id="stackNote" data-i18n="ws.stack.note" hidden>Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).</p>
+            </div>
+          </details>
+
+          <!-- 3 · physics -->
+          <details class="sect" open>
+            <summary class="sect-head"><span class="sect-idx">03</span><span data-i18n="ws.sect.physics">Physics parameters</span></summary>
+            <div class="sect-body">
+              <div class="param">
+                <div class="param-head"><span class="param-label" data-i18n="index.mode.label">Nuclear model</span></div>
+                <div class="segmented switch" id="modeSeg" role="group" aria-label="Nuclear model" data-i18n-attr="aria-label:index.mode.label">
+                  <button data-mode="primaries" class="active" aria-pressed="true" data-i18n="index.mode.primaries">Primaries only</button>
+                  <button data-mode="fragmentation" aria-pressed="false" data-i18n="index.mode.fragmentation">+ Fragmentation</button>
+                </div>
+              </div>
+              <dl class="kv">
+                <dt data-i18n="ws.phys.stopping">Stopping power</dt><dd>Bethe–Bloch + Sternheimer δ</dd>
+                <dt data-i18n="ws.phys.transport">Transport</dt><dd data-i18n="ws.phys.transportVal">1-D CSDA, straight-ahead</dd>
+                <dt data-i18n="ws.phys.quality">Quality factor</dt><dd>ICRP-60 Q(L)</dd>
+                <dt data-i18n="ws.phys.target">Target</dt><dd data-i18n="ws.phys.targetVal">thin water slab</dd>
+              </dl>
+              <p class="footnote" id="footnote" data-i18n="index.foot.initial">
+                Free space, primaries only. GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.
+              </p>
+            </div>
+          </details>
+
+          <!-- 4 · mission -->
+          <details class="sect" open>
+            <summary class="sect-head"><span class="sect-idx">04</span><span data-i18n="ws.sect.mission">Mission</span><span class="sect-val"><span id="durationVal" class="readback">360</span> <span data-i18n="unit.days">days</span></span></summary>
+            <div class="sect-body">
+              <div class="param">
+                <div class="param-head">
+                  <label class="param-label" for="durationNum" data-i18n="index.duration.label">Mission duration</label>
+                  <span class="num-wrap"><input type="number" class="num" id="durationNum" min="10" max="1000" step="10" value="360" autocomplete="off" inputmode="numeric" data-for="duration" /><span class="num-unit" data-i18n="unit.days">days</span></span>
+                  <button type="button" class="reset-btn" data-reset="duration" data-default="360" title="Reset to default" aria-label="Reset to default" data-i18n-attr="title:ws.reset;aria-label:ws.reset">↺</button>
+                </div>
+                <div class="param-input">
+                  <input type="range" id="duration" min="10" max="1000" step="10" value="360" autocomplete="off" aria-label="Mission duration, days" data-i18n-attr="aria-label:index.duration.aria" />
+                </div>
+                <div class="ticks" aria-hidden="true"><span>10</span><span>500</span><span>1000</span></div>
               </div>
             </div>
-            <div class="control">
-              <label for="thickness2"><span data-i18n="index.areal">Areal density</span> · <span id="thickness2Val" class="readback">5.0</span> <span data-i18n="unit.gcm2">g/cm²</span></label>
-              <input type="range" id="thickness2" min="0" max="40" step="0.5" value="5" autocomplete="off" aria-label="Layer 2 areal density, grams per square centimetre" data-i18n-attr="aria-label:index.layer2.slider.aria" />
+          </details>
+
+          <!-- 5 · material library (cited inputs, read from src/physics/materials.ts) -->
+          <details class="sect">
+            <summary class="sect-head"><span class="sect-idx">05</span><span data-i18n="ws.sect.library">Material library</span></summary>
+            <div class="sect-body">
+              <table class="lib-table" id="libTable">
+                <thead><tr><th scope="col" data-i18n="ws.lib.material">material</th><th scope="col">ρ <span class="th-unit" data-i18n="ws.unit.gcm3">g/cm³</span></th><th scope="col">⟨Z/A⟩</th><th scope="col">I <span class="th-unit" data-i18n="ws.unit.eV">eV</span></th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p class="footnote" data-i18n="ws.lib.note">NIST PSTAR inputs, as used by the stopping-power engine. Density only converts areal density to linear thickness; the dose depends on areal density.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="control total-line">
-            <label><span data-i18n="index.arealTotal">Total areal density</span> · <span id="totalArealVal" class="readback">10.0</span> <span data-i18n="unit.gcm2">g/cm²</span></label>
-          </div>
-
-          <div class="control">
-            <label for="wSlider"><span data-i18n="index.w.label">Solar modulation</span> · W = <span id="wVal" class="readback">0</span> <span class="preset-note">· Matthiä 2013</span></label>
-            <input
-              type="range"
-              id="wSlider"
-              min="0"
-              max="130"
-              step="5"
-              value="0"
-              autocomplete="off"
-              aria-label="Solar modulation W (Matthiä 2013), 0 = solar minimum with worst-case GCR, 130 = strong solar maximum"
-              data-i18n-attr="aria-label:index.w.aria"
-            />
-            <div class="range-ends"><span data-i18n="index.w.endMin">W&nbsp;=&nbsp;0 · worst GCR (solar min)</span><span data-i18n="index.w.endMax">W&nbsp;=&nbsp;130 · solar max</span></div>
-          </div>
-
-          <div class="control">
-            <label data-i18n="index.mode.label">Nuclear model</label>
-            <div class="segmented switch" id="modeSeg" role="group" aria-label="Nuclear model" data-i18n-attr="aria-label:index.mode.label">
-              <button data-mode="primaries" class="active" aria-pressed="true" data-i18n="index.mode.primaries">Primaries only</button>
-              <button data-mode="fragmentation" aria-pressed="false" data-i18n="index.mode.fragmentation">+ Fragmentation</button>
+          <!-- 6 · advanced / scope -->
+          <details class="sect">
+            <summary class="sect-head"><span class="sect-idx">06</span><span data-i18n="ws.sect.scope">Scope &amp; method</span></summary>
+            <div class="sect-body">
+              <p class="hero-scope" data-i18n-html="index.scope.html">
+                Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span>
+                of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified
+                Bradt–Peters fragmentation, no transport of secondary particles made in the shield —
+                <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.
+              </p>
+              <details class="brief">
+                <summary data-i18n="index.brief.summary">What this instrument computes</summary>
+                <p class="hero-plain" data-i18n-html="index.brief.html">
+                  DOSEFIELD turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent
+                  behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60
+                  quality factors, a cited GCR model. Every constant is sourced and cited, nothing is tuned
+                  to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.
+                </p>
+              </details>
             </div>
-          </div>
-
-          <div class="control">
-            <label for="duration"><span data-i18n="index.duration.label">Mission duration</span> · <span id="durationVal" class="readback">360</span> <span data-i18n="unit.days">days</span></label>
-            <input type="range" id="duration" min="10" max="1000" step="10" value="360" autocomplete="off" aria-label="Mission duration, days" data-i18n-attr="aria-label:index.duration.aria" />
-          </div>
-
-          <p class="footnote" id="footnote" data-i18n="index.foot.initial">
-            Free space, primaries only. GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.
-          </p>
+          </details>
         </aside>
 
-        <!-- READOUT -->
-        <section class="panel readout">
-          <h2 data-i18n="index.readout.h2">Dose-Equivalent (behind shield)</h2>
-          <div class="big-number">
-            <span id="rateValue">—</span><span class="unit" data-i18n="unit.mSvDay">mSv/day</span>
+        <!-- ================= CENTER: visualisation workspace ================= -->
+        <div class="workspace">
+          <!-- CHART · Fig. 1 -->
+          <section class="panel chart" id="figDose">
+            <div class="panel-head">
+              <h2 data-i18n="index.chart.h2">Dose-Equivalent vs Shield Areal Density</h2>
+              <div class="chart-tools" role="toolbar" aria-label="Chart tools" data-i18n-attr="aria-label:ws.chart.tools">
+                <span class="zoom-hint" data-i18n="ws.chart.zoomHint">drag to zoom</span>
+                <button type="button" class="tool-btn" id="resetDose" disabled data-i18n="ws.chart.reset">Reset view</button>
+                <button type="button" class="tool-btn" id="legendDose" aria-pressed="true" data-i18n="ws.chart.legend">Legend</button>
+                <button id="exportDose" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
+              </div>
+            </div>
+            <div class="plot">
+              <canvas
+                id="chart"
+                width="900"
+                height="420"
+                role="img"
+                data-i18n-attr="aria-label:index.chart.aria"
+                aria-label="Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked."
+              ></canvas>
+            </div>
+            <!-- the five materials are named by the direct labels at the curve ends (main.ts); the chips
+                 below switch each curve on and off, the y-axis stays fixed so views stay comparable -->
+            <div class="legend" id="doseLegend">
+              <div class="series-toggles" id="doseSeries" role="group" aria-label="Curves shown" data-i18n-attr="aria-label:ws.chart.series"></div>
+              <span class="lg lg-mark" data-i18n="index.legend.current">current</span>
+              <span class="lg lg-band" data-i18n="index.legend.band">± input uncertainty (active material)</span>
+              <span class="lg lg-base" id="lgBase" data-i18n="ws.legend.baseline" hidden>pinned baseline</span>
+            </div>
+            <p class="stand-ref" data-i18n-html="index.chart.stand.html">On the printed stand: <a href="./evidence.html#fig-09">Рис. 9</a></p>
+          </section>
+
+          <!-- TIMELINE · Fig. 2 -->
+          <section class="panel timeline-panel">
+            <div class="panel-head">
+              <h2 data-i18n="index.timeline.h2">Cumulative Dose Over Mission</h2>
+              <div class="chart-tools">
+                <button id="exportTimeline" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
+              </div>
+            </div>
+            <div class="plot">
+              <canvas
+                id="timeline"
+                width="900"
+                height="320"
+                role="img"
+                data-i18n-attr="aria-label:index.timeline.aria"
+                aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked."
+              ></canvas>
+            </div>
+            <p class="stand-ref" data-i18n="index.timeline.stand">On the printed stand: no separate figure (site only)</p>
+          </section>
+
+          <!-- DOSE SPECTRUM · Fig. 3 -->
+          <section class="panel spectrum-panel">
+            <div class="panel-head">
+              <h2 data-i18n="index.spectrum.h2">Dose Rate Contribution by Ion Energy</h2>
+              <div class="chart-tools">
+                <span class="zoom-hint" data-i18n="ws.chart.zoomHint">drag to zoom</span>
+                <button type="button" class="tool-btn" id="resetSpectrum" disabled data-i18n="ws.chart.reset">Reset view</button>
+                <button type="button" class="tool-btn legend-toggle" data-legend="specLegend" aria-pressed="true" data-i18n="ws.chart.legend">Legend</button>
+                <button id="exportSpectrum" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
+              </div>
+            </div>
+            <p class="spec-note" data-i18n="index.spectrum.note">Incident GCR spectrum (before shielding) · dose-equivalent contribution per decade of ion energy, dH/dlog₁₀T · updates with solar modulation W · its integral over the axis equals the free-space dose rate (verified to &lt;0.01%)</p>
+            <div class="plot">
+              <canvas
+                id="spectrum"
+                width="900"
+                height="340"
+                role="img"
+                data-i18n-attr="aria-label:index.spectrum.aria"
+                aria-label="Log-log line chart: dose-equivalent contribution per decade of ion kinetic energy from 10 to 100,000 MeV per nucleon for the incident GCR field, with the peak-contribution energy marked."
+              ></canvas>
+            </div>
+            <div class="legend" id="specLegend">
+              <span class="lg lg-spec-total" data-i18n="index.spectrum.total">total (all Z = 1–28)</span>
+              <span id="specIonLegend" hidden>
+                <span class="lg lg-spec-h">H</span>
+                <span class="lg lg-spec-he">He</span>
+                <span class="lg lg-spec-c">C</span>
+                <span class="lg lg-spec-o">O</span>
+                <span class="lg lg-spec-fe">Fe</span>
+              </span>
+              <button id="ionToggle" class="tool-btn" aria-pressed="false" data-i18n="index.spectrum.showIons">Show H·He·C·O·Fe</button>
+            </div>
+            <p class="stand-ref" data-i18n-html="index.spectrum.stand.html">On the printed stand: <a href="./evidence.html#fig-02">Рис. 2</a></p>
+          </section>
+
+          <!-- DOSE SPECTRUM BEHIND THE SHIELD · Fig. 4 -->
+          <section class="panel spectrum-panel spectrum-shielded">
+            <div class="panel-head">
+              <h2 data-i18n="index.shielded.h2">Same Contribution, Behind the Shield</h2>
+              <div class="chart-tools">
+                <span class="zoom-hint" data-i18n="ws.chart.zoomHint">drag to zoom</span>
+                <button type="button" class="tool-btn" id="resetShielded" disabled data-i18n="ws.chart.reset">Reset view</button>
+                <button type="button" class="tool-btn legend-toggle" data-legend="shieldedLegend" aria-pressed="true" data-i18n="ws.chart.legend">Legend</button>
+                <button id="exportSpectrumShielded" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
+              </div>
+            </div>
+            <p class="spec-note" data-i18n-html="index.shielded.note.html">
+              Residual field at the scoring point · dose-equivalent contribution per decade of
+              <strong>residual</strong> energy, dH/dlog₁₀E_out · updates with shield material, areal density,
+              solar modulation and nuclear mode.
+            </p>
+            <p class="spec-note spec-axis-warning" data-i18n-html="index.shielded.warning.html">
+              <strong>Different abscissa from the panel above.</strong> That one is differential in the
+              <em>incident</em> energy the ion arrives with; this one in the <em>residual</em> energy it still
+              carries after crossing the shield — the variable the shielded dose integral is taken over.
+              The two are separate physical quantities and are deliberately not drawn on a shared axis or
+              re-projected into each other’s coordinates. Compare the shapes, not the abscissae point by point.
+            </p>
+            <div class="plot">
+              <canvas
+                id="spectrumShielded"
+                width="900"
+                height="340"
+                role="img"
+                data-i18n-attr="aria-label:index.shielded.aria"
+                aria-label="Log-log line chart: dose-equivalent contribution per decade of residual ion kinetic energy from 1 to 100,000 MeV per nucleon at the scoring point behind the shield, with the peak-contribution energy marked."
+              ></canvas>
+            </div>
+            <div class="legend" id="shieldedLegend">
+              <span class="lg lg-spec-total" data-i18n="index.spectrum.total">total (all Z = 1–28)</span>
+              <span id="shieldedSpecClosure" class="spec-closure" data-i18n="index.computing">computing…</span>
+            </div>
+            <p class="stand-ref" data-i18n="index.shielded.stand">On the printed stand: no separate figure (site only)</p>
+          </section>
+
+          <!-- VALIDATION -->
+          <section class="panel validation" id="validation" tabindex="-1">
+            <div class="panel-head">
+              <h2 data-i18n="index.validation.h2">Validation Suite</h2>
+              <div class="chart-tools">
+                <button id="runValidation" class="run-btn" data-i18n="index.validation.run">Run validation</button>
+              </div>
+            </div>
+            <p class="val-lead" data-i18n="ws.val.lead">Four separate kinds of evidence. Passing one does not imply the others: software tests check the code, numerical checks check internal consistency, physics validation and the benchmark compare with external references.</p>
+
+            <div class="val-groups">
+              <!-- A · software tests (recorded by the build; not run in the browser) -->
+              <section class="val-group" aria-labelledby="vgSoftH">
+                <header class="vg-head"><span class="vg-idx">A</span><h3 id="vgSoftH" data-i18n="ws.val.soft.h">Software tests</h3><span class="state" id="stateSoft" data-state="notrun">NOT RUN</span></header>
+                <div class="vg-body" id="valSoft"></div>
+                <p class="vg-foot" data-i18n="ws.val.soft.foot">Unit and contract tests (vitest) run in CI and at build time, not in this page. They check that the code behaves as specified — they do not show that the physics is accurate.</p>
+              </section>
+
+              <!-- B · numerical verification: the live self-checks -->
+              <section class="val-group" aria-labelledby="vgNumH">
+                <header class="vg-head"><span class="vg-idx">B</span><h3 id="vgNumH" data-i18n="ws.val.num.h">Numerical verification</h3><span class="state" id="stateNum" data-state="running">RUNNING</span></header>
+                <details class="selfchecks" open>
+                  <summary><span data-i18n="index.self.summary">Automated self-checks</span> · <span id="selfSummary" class="sc-sum" data-i18n="index.self.running">running…</span></summary>
+                  <div id="selfCheckRows" class="selfcheck-rows">
+                    <p class="val-hint" data-i18n="index.self.hint">Model invariants re-verified on every configuration change.</p>
+                  </div>
+                  <p class="footnote sc-foot" data-i18n="index.self.foot">
+                    Physics invariants checked live in the worker: thick-shield dose reduction, solar-modulation
+                    monotonicity, zero thickness reproducing free space, material ordering, and stopping power
+                    within the PSTAR tolerance. The same checks run in CI. The dot in the page corner is green
+                    only while all five hold.
+                  </p>
+                </details>
+              </section>
+
+              <!-- C · physics validation vs NIST PSTAR + the shielding trend -->
+              <section class="val-group" aria-labelledby="vgPhysH">
+                <header class="vg-head"><span class="vg-idx">C</span><h3 id="vgPhysH" data-i18n="ws.val.phys.h">Physics validation</h3><span class="state" id="statePhys" data-state="notrun">NOT RUN</span></header>
+                <div class="vg-body" id="valPhysics"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
+              </section>
+
+              <!-- D · NASA MSL/RAD benchmark -->
+              <section class="val-group vg-wide" aria-labelledby="vgRadH">
+                <header class="vg-head"><span class="vg-idx">D</span><h3 id="vgRadH" data-i18n="ws.val.rad.h">NASA MSL/RAD benchmark</h3><span class="state" id="stateRad" data-state="notrun">NOT RUN</span></header>
+                <div class="vg-body" id="valBenchmark"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
+              </section>
+            </div>
+            <!-- the validation summary is rendered here, then its parts are moved into groups C and D -->
+            <div id="validationResults" class="val-results" hidden></div>
+            <p class="stand-ref" data-i18n-html="index.validation.stand.html">On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)</p>
+          </section>
+
+          <footer class="colophon">
+            <span class="colophon-text" data-i18n="common.colophon">
+              Compared with NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
+              deterministic 1D CSDA · fragmentation approximated (not a substitute for HZETRN).
+            </span>
+            <p class="provenance" id="provenance"></p>
+            <p class="provenance" data-i18n-html="common.paper.html">Paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101" target="_blank" rel="noopener">SSRN</a> · Code archive: <a href="https://doi.org/10.5281/zenodo.23433384" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.23433384</a></p>
+          </footer>
+        </div>
+
+        <!-- ================= RIGHT: live results ================= -->
+        <aside class="panel readout" id="results" aria-label="Live results" data-i18n-attr="aria-label:ws.results.aria" data-stale="true" aria-busy="true">
+          <div class="col-title-row">
+            <h2 class="col-title" data-i18n="ws.results.h2">Live results</h2>
+            <span class="calc-state" id="calcState" data-state="busy" role="status" data-i18n="ws.calc.busy">Calculating…</span>
           </div>
+
+          <!-- KPI · dose equivalent -->
+          <div class="kpi kpi-hero">
+            <div class="kpi-label"><span data-i18n="index.readout.h2">Dose-Equivalent (behind shield)</span> <em>H</em></div>
+            <div class="big-number">
+              <span id="rateValue">—</span><span class="unit" data-i18n="unit.mSvDay">mSv/day</span>
+            </div>
+            <p class="unc-line" id="uncLine"></p>
+            <div class="kpi-delta" id="deltaH"></div>
+          </div>
+
+          <div class="sub-metrics">
+            <div class="metric"><span class="m-label"><span data-i18n="index.metric.absorbed">Absorbed dose</span> <em>D</em></span><span class="m-val" id="absVal">—</span><span class="m-unit" data-i18n="unit.mGyDay">mGy/day</span><span class="m-delta" id="deltaD"></span></div>
+            <div class="metric"><span class="m-label" data-i18n="index.metric.quality">Mean quality ⟨Q⟩</span><span class="m-val" id="qVal">—</span><span class="m-unit"></span><span class="m-delta" id="deltaQ"></span></div>
+            <div class="metric"><span class="m-label"><span data-i18n="index.metric.total">Mission total</span> <span class="m-ctx" id="totalCtx"></span></span><span class="m-val" id="totalVal">—</span><span class="m-unit" data-i18n="unit.Sv">Sv</span><span class="m-delta" id="deltaT"></span></div>
+          </div>
+
+          <!-- KPI · shielding effectiveness vs the unshielded field (t = 0 point of the same curves) -->
+          <div class="kpi kpi-eff">
+            <div class="kpi-label" data-i18n="ws.eff.h">Shielding effectiveness</div>
+            <div class="eff-row">
+              <span class="eff-val" id="effH">—</span>
+              <span class="eff-desc" data-i18n="ws.eff.desc">change in H vs no shield</span>
+            </div>
+            <div class="eff-bar" aria-hidden="true"><div class="eff-fill" id="effFill"></div></div>
+            <p class="kpi-ctx" id="effCtx"></p>
+          </div>
+
+          <!-- KPI · pinned baseline comparison -->
+          <div class="kpi kpi-base">
+            <div class="kpi-label-row">
+              <span class="kpi-label" data-i18n="ws.base.h">Baseline comparison</span>
+              <span class="base-tools">
+                <button type="button" class="tool-btn" id="pinBaseline" data-i18n="ws.base.pin">Pin current</button>
+                <button type="button" class="tool-btn" id="clearBaseline" data-i18n="ws.base.clear" hidden>Clear</button>
+              </span>
+            </div>
+            <p class="kpi-ctx" id="baseLabel" data-i18n="ws.base.none">No baseline pinned. Pin a configuration, change the controls, and every result shows its change against it.</p>
+          </div>
+
           <!-- why 1.96 here and 1.32 in the RAD block: two different configurations, not a contradiction -->
           <p class="context-note" data-i18n="index.context.readout">By default the main readout is the worst case (solar minimum, W = 0; Al&nbsp;10&nbsp;g/&#8288;cm²). The RAD comparison uses the real 2011–2012 conditions (a more active Sun, thicker shielding), so the dose in “Validation Suite” is lower.</p>
-          <!-- Names the quantity so it cannot be mistaken for effective dose E. What the code
-               computes is H = ∫ Φ(E)·S_water(E)·Q(L) dE with ICRP-60 Q(L) on unrestricted LET
-               in water, deposited in a thin water target — see METHODS.md §1.1. No tissue
-               weighting factors exist anywhere in this model, so "effective" would be wrong. -->
-          <p class="quantity-note" data-i18n-html="index.quantity.html">
-            Dose equivalent <em>H</em> · ICRP-60 <em>Q(L)</em> on unrestricted LET in water ·
-            thin water target, no self-shielding. <strong>Not</strong> effective dose <em>E</em> —
-            that needs organ-level tissue weighting this model does not do.
-          </p>
-          <p class="unc-line" id="uncLine"></p>
-          <div class="sub-metrics">
-            <div class="metric"><span class="m-label" data-i18n="index.metric.absorbed">Absorbed dose</span><span class="m-val" id="absVal">—</span><span class="m-unit" data-i18n="unit.mGyDay">mGy/day</span></div>
-            <div class="metric"><span class="m-label" data-i18n="index.metric.quality">Mean quality ⟨Q⟩</span><span class="m-val" id="qVal">—</span><span class="m-unit"></span></div>
-            <div class="metric"><span class="m-label" data-i18n="index.metric.total">Mission total</span><span class="m-val" id="totalVal">—</span><span class="m-unit" data-i18n="unit.Sv">Sv</span></div>
-          </div>
 
           <div class="career">
             <div class="career-head">
@@ -239,6 +560,16 @@
               dose equivalent <em>H</em> against it. Comparable in magnitude, not the same quantity.
             </p>
           </div>
+
+          <!-- Names the quantity so it cannot be mistaken for effective dose E. What the code
+               computes is H = ∫ Φ(E)·S_water(E)·Q(L) dE with ICRP-60 Q(L) on unrestricted LET
+               in water, deposited in a thin water target — see METHODS.md §1.1. No tissue
+               weighting factors exist anywhere in this model, so "effective" would be wrong. -->
+          <p class="quantity-note" data-i18n-html="index.quantity.html">
+            Dose equivalent <em>H</em> · ICRP-60 <em>Q(L)</em> on unrestricted LET in water ·
+            thin water target, no self-shielding. <strong>Not</strong> effective dose <em>E</em> —
+            that needs organ-level tissue weighting this model does not do.
+          </p>
 
           <details class="organs">
             <summary data-i18n="index.organs.summary">Organ dose estimates (ICRP-60)</summary>
@@ -267,137 +598,16 @@
             <button id="exportSens" class="tool-btn" title="Download the sensitivity comparison as a print-resolution PNG" data-i18n="index.export.png" data-i18n-attr="title:index.export.sensTitle">PNG · print</button>
           </details>
 
-          <div class="readout-tools">
-            <button id="exportReport" class="tool-btn" title="Download this configuration and its computed doses as a plain-text report" data-i18n="index.export.report" data-i18n-attr="title:index.export.reportTitle">Export report</button>
-          </div>
-        </section>
-
-        <!-- CHART -->
-        <section class="panel chart">
-          <h2 data-i18n="index.chart.h2">Dose-Equivalent vs Shield Areal Density</h2>
-          <button id="exportDose" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
-          <canvas
-            id="chart"
-            width="900"
-            height="420"
-            role="img"
-            data-i18n-attr="aria-label:index.chart.aria"
-            aria-label="Line chart: dose-equivalent in millisievert per day versus shield areal density from 0 to 40 grams per square centimetre, one curve per material (aluminium, polyethylene, water, hydrogen, methane), with the current configuration marked."
-          ></canvas>
-          <!-- the five materials are named by the direct labels at the curve ends (main.ts); the legend
-               lists only the two marks that carry no label of their own -->
-          <div class="legend">
-            <span class="lg lg-mark" data-i18n="index.legend.current">current</span>
-            <span class="lg lg-band" data-i18n="index.legend.band">± input uncertainty (active material)</span>
-          </div>
-          <p class="stand-ref" data-i18n-html="index.chart.stand.html">On the printed stand: <a href="./evidence.html#fig-09">Рис. 9</a></p>
-        </section>
-
-        <!-- TIMELINE (v2.0) -->
-        <section class="panel timeline-panel">
-          <h2 data-i18n="index.timeline.h2">Cumulative Dose Over Mission</h2>
-          <button id="exportTimeline" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
-          <canvas
-            id="timeline"
-            width="900"
-            height="320"
-            role="img"
-            data-i18n-attr="aria-label:index.timeline.aria"
-            aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked."
-          ></canvas>
-          <p class="stand-ref" data-i18n="index.timeline.stand">On the printed stand: no separate figure (site only)</p>
-        </section>
-
-        <!-- DOSE SPECTRUM (v2.2) -->
-        <section class="panel spectrum-panel">
-          <h2 data-i18n="index.spectrum.h2">Dose Rate Contribution by Ion Energy</h2>
-          <button id="exportSpectrum" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
-          <p class="spec-note" data-i18n="index.spectrum.note">Incident GCR spectrum (before shielding) · dose-equivalent contribution per decade of ion energy, dH/dlog₁₀T · updates with solar modulation W · its integral over the axis equals the free-space dose rate (verified to &lt;0.01%)</p>
-          <canvas
-            id="spectrum"
-            width="900"
-            height="340"
-            role="img"
-            data-i18n-attr="aria-label:index.spectrum.aria"
-            aria-label="Log-log line chart: dose-equivalent contribution per decade of ion kinetic energy from 10 to 100,000 MeV per nucleon for the incident GCR field, with the peak-contribution energy marked."
-          ></canvas>
-          <div class="legend">
-            <span class="lg lg-mark" data-i18n="index.spectrum.total">total (all Z = 1–28)</span>
-            <span id="specIonLegend" hidden>
-              <span class="lg lg-spec-h">H</span>
-              <span class="lg lg-spec-he">He</span>
-              <span class="lg lg-spec-c">C</span>
-              <span class="lg lg-spec-o">O</span>
-              <span class="lg lg-spec-fe">Fe</span>
-            </span>
-            <button id="ionToggle" class="tool-btn" aria-pressed="false" data-i18n="index.spectrum.showIons">Show H·He·C·O·Fe</button>
-          </div>
-          <p class="stand-ref" data-i18n-html="index.spectrum.stand.html">On the printed stand: <a href="./evidence.html#fig-02">Рис. 2</a></p>
-        </section>
-
-        <!-- DOSE SPECTRUM BEHIND THE SHIELD (v2.3) -->
-        <section class="panel spectrum-panel spectrum-shielded">
-          <h2 data-i18n="index.shielded.h2">Same Contribution, Behind the Shield</h2>
-          <button id="exportSpectrumShielded" class="tool-btn chart-export" title="Download this chart as a print-resolution PNG (3200 px wide, caption baked in)" data-i18n="index.export.png" data-i18n-attr="title:index.export.chartTitle">PNG · print</button>
-          <p class="spec-note" data-i18n-html="index.shielded.note.html">
-            Residual field at the scoring point · dose-equivalent contribution per decade of
-            <strong>residual</strong> energy, dH/dlog₁₀E_out · updates with shield material, areal density,
-            solar modulation and nuclear mode.
-          </p>
-          <p class="spec-note spec-axis-warning" data-i18n-html="index.shielded.warning.html">
-            <strong>Different abscissa from the panel above.</strong> That one is differential in the
-            <em>incident</em> energy the ion arrives with; this one in the <em>residual</em> energy it still
-            carries after crossing the shield — the variable the shielded dose integral is taken over.
-            The two are separate physical quantities and are deliberately not drawn on a shared axis or
-            re-projected into each other’s coordinates. Compare the shapes, not the abscissae point by point.
-          </p>
-          <canvas
-            id="spectrumShielded"
-            width="900"
-            height="340"
-            role="img"
-            data-i18n-attr="aria-label:index.shielded.aria"
-            aria-label="Log-log line chart: dose-equivalent contribution per decade of residual ion kinetic energy from 1 to 100,000 MeV per nucleon at the scoring point behind the shield, with the peak-contribution energy marked."
-          ></canvas>
-          <div class="legend">
-            <span class="lg lg-mark" data-i18n="index.spectrum.total">total (all Z = 1–28)</span>
-            <span id="shieldedSpecClosure" class="spec-closure" data-i18n="index.computing">computing…</span>
-          </div>
-          <p class="stand-ref" data-i18n="index.shielded.stand">On the printed stand: no separate figure (site only)</p>
-        </section>
-
-        <!-- VALIDATION -->
-        <section class="panel validation">
-          <h2 data-i18n="index.validation.h2">Validation Suite</h2>
-          <button id="runValidation" class="run-btn" data-i18n="index.validation.run">Run validation</button>
-          <div id="validationResults" class="val-results">
-            <p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p>
-          </div>
-          <p class="stand-ref" data-i18n-html="index.validation.stand.html">On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)</p>
-
-          <details class="selfchecks" open>
-            <summary><span data-i18n="index.self.summary">Automated self-checks</span> · <span id="selfSummary" class="sc-sum" data-i18n="index.self.running">running…</span></summary>
-            <div id="selfCheckRows" class="selfcheck-rows">
-              <p class="val-hint" data-i18n="index.self.hint">Model invariants re-verified on every configuration change.</p>
+          <!-- validation at a glance; the full panel is in the workspace -->
+          <div class="kpi kpi-val">
+            <div class="kpi-label-row">
+              <span class="kpi-label" data-i18n="ws.valsum.h">Validation summary</span>
+              <a class="kpi-link" href="#validation" data-i18n="ws.valsum.open">Open panel ↓</a>
             </div>
-            <p class="footnote sc-foot" data-i18n="index.self.foot">
-              Physics invariants checked live in the worker: thick-shield dose reduction, solar-modulation
-              monotonicity, zero thickness reproducing free space, material ordering, and stopping power
-              within the PSTAR tolerance. The same checks run in CI. The dot in the page corner is green
-              only while all five hold.
-            </p>
-          </details>
-        </section>
+            <ul class="valsum" id="valSummary"></ul>
+          </div>
+        </aside>
       </main>
-
-      <footer class="colophon">
-        <span class="colophon-text" data-i18n="common.colophon">
-          Compared with NIST PSTAR stopping-power tables and NASA MSL/RAD measurements ·
-          deterministic 1D CSDA · fragmentation approximated (not a substitute for HZETRN).
-        </span>
-      </footer>
-      <p class="provenance" id="provenance"></p>
-      <p class="provenance" data-i18n-html="common.paper.html">Paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101" target="_blank" rel="noopener">SSRN</a> · Code archive: <a href="https://doi.org/10.5281/zenodo.23433384" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.23433384</a></p>
     </div>
 
     <div class="selfcheck-lamp" id="selfLamp" data-state="pending" title="Automated self-checks: running…" data-i18n-attr="title:index.self.lampPending" aria-live="polite"></div>

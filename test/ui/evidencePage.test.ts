@@ -94,7 +94,8 @@ describe('Evidence page: headings, language and honest wording', () => {
     expect(htmlNoComments.match(/<h1\b/g)).toHaveLength(1);
     expect(htmlNoComments).toMatch(/<main\b[\s\S]*<h1>Evidence<\/h1>/);
     expect(htmlNoComments).toMatch(/<p class="wordmark-name">DOSEFIELD/);
-    expect(rd('src', 'ui', 'styles.css')).toMatch(/\.wordmark \.wordmark-name\s*\{[^}]*font-family: var\(--serif\)/);
+    // styled by the same rule as the dosimeter's <h1> wordmark, so it looks the same without being a heading
+    expect(rd('src', 'ui', 'styles.css')).toMatch(/\.wordmark h1,\s*\.wordmark \.wordmark-name\s*\{[^}]*font-family: var\(--ui\)/);
   });
 
   it('does not claim that every hypothesis was pre-registered: H0 is a posteriori', () => {
