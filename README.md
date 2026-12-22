@@ -384,15 +384,17 @@ against the measured **0.458 ± 0.032 mGy/day** (ratio 0.58), and **1.318 vs 1.7
 of dose-equivalent (ratio 0.75). The gap is understood, and its structure is consistent with a
 model in which no constant was fitted to the validation data:
 
-- **The missing dose is the secondary charged-particle field, not neutrons alone.** RAD counts
-  everything the spacecraft shell produces — secondary protons, target fragments, neutrons —
-  while this model transports primaries (plus simplified projectile fragmentation). The neutron
+- **The missing dose is the secondary charged-particle field, not neutrons alone.** RAD's
+  silicon detector counts the charged particles the spacecraft shell produces — secondary protons, target
+  fragments — while this model transports primaries (plus simplified projectile fragmentation). The neutron
   component was measured directly during the same cruise: **3.8 ± 1.2 µGy/day** from the measured
   12–436 MeV spectrum (medium not stated in the abstract), **6 ± 2 µGy/day and 30 ± 10 µSv/day**
   extrapolated to 0.1–1000 MeV (Köhler et al. 2015) — ≈0.8 % (measured) and ≈1.3 % (extrapolated) of
   the measured absorbed dose, and ≈2 % / ≈3 % of the 0.194 mGy/day deficit — and, being neutral, it is largely not
-  part of the silicon-detector dose RAD reports as D in the first place. The bulk of the gap is therefore
-  carried by secondary *charged* particles and target fragments produced in the shielding.
+  part of the silicon-detector dose RAD reports as D in the first place. The gap is therefore
+  attributed mainly to secondary *charged* particles and target fragments produced in the shielding. A post-hoc
+  check against Artemis-I flight data puts 63–79 % of the gap in silicon down to them (an older slab
+  calculation: 41–60 %); the rest is unexplained ([evidence note](evidence/free_space_check_2026-12/RESULTS.md)).
 - **The two errors are coherent and partially cancel.** Absorbed dose is *under*-predicted
   (missing secondary production) while ⟨Q⟩ is *over*-predicted at 4.995 vs 3.82 (no fragmentation
   softening of the HZE LET spectrum); their product H = ⟨Q⟩·D lands closer to the measurement

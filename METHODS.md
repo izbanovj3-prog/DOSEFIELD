@@ -377,7 +377,7 @@ calculation; heavy bin also at 20 and 80) gives H ratios 0.81–0.88 and D ratio
 (primaries only): the H gap narrows, the D gap barely moves, and the headline stays the uniform 16 g/cm² shell.
 
 **The 0.58× absorbed-dose ratio is the model's declared limit, and it is left open on purpose.**
-Three observations make it a diagnosis rather than an excuse:
+Four observations make it a diagnosis rather than an excuse:
 
 1. **The structure of the disagreement matches the omission.** With no secondary production, the
    model must under-predict D. With no fragmentation to break HZE ions into lower-LET pieces, it
@@ -397,8 +397,16 @@ Three observations make it a diagnosis rather than an excuse:
    charged-particle-dominated dose in silicon detector B; the neutral component, measured separately
    with other RAD detectors (Köhler et al. 2015: 6 ± 2 µGy/day and 30 ± 10 µSv/day, spectrum
    extrapolated to 0.1–1000 MeV), is largely not part of that quantity — and even if it were, it would
-   be ~1–2% of the measured totals and ≈3% of the 0.194 mGy/day absorbed-dose deficit. The gap is therefore carried by secondary *charged*
-   particles and target fragments — a specific, falsifiable attribution.
+   be ~1–2% of the measured totals and ≈3% of the 0.194 mGy/day absorbed-dose deficit. The gap is therefore attributed mainly to secondary *charged*
+   particles and target fragments — a specific, falsifiable attribution, checked in item 4.
+4. **Flight data support this attribution, but not for the whole gap (post-hoc, December 2026).** On
+   Artemis I, HZETRN2020, which transports secondaries, predicted the deep-space silicon dose blind to
+   within 5% (Slaba et al. 2025). At mean shielding of 11.3 and 49.5 g/cm² the measured dose is 1.29×
+   and 1.93× this model's primaries: it rises with shielding while the primaries' dose falls. Applied to
+   RAD's shielding, this accounts for 63–79% of the gap in silicon (model 0.216, RAD 0.332 mGy/day, ratio
+   0.65); an older HZETRN slab calculation gives 41–60%. The rest is unexplained. The comparison was
+   chosen after the gap was known and is not a pre-registered test
+   (`evidence/free_space_check_2026-12/`).
 
 Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm² from
 **11.6% → 33.3%**, which is the physically expected direction for a hydrogen-rich shield.
@@ -462,7 +470,7 @@ mission planning.
 
 ## 13. Known limitations
 
-1. **Absorbed dose is under-predicted by a factor 0.58** (W = 47.50; 0.56 at the SEP-masked full-cruise W = 49.88) against MSL/RAD, because secondary charged
+1. **Absorbed dose is under-predicted by a factor 0.58** (W = 47.50; 0.56 at the SEP-masked full-cruise W = 49.88) against MSL/RAD, mainly because secondary charged
    particles and target fragments produced in the shield are not transported. Declared scope limit;
    diagnosed in §11.3; not closed by any correction factor.
 2. **⟨Q⟩ is over-predicted (1.31×)** in primaries mode for the same reason — no fragmentation

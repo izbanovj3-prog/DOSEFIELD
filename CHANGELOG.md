@@ -13,6 +13,13 @@ can be created retroactively and the mapping stays auditable. The only tags that
   (`test/selfChecks.test.ts`).
 - Site colophon: "Compared with NIST PSTAR … and NASA MSL/RAD measurements" (was "Validated
   against").
+- Post-hoc evidence note `evidence/free_space_check_2026-12/`: the model GCR spectrum against
+  AMS-02 and ACE/CRIS, and the silicon dose against published Geant4, CRaTER and RAD values.
+  Section E adds HZETRN and Artemis-I flight data and softens the claim made in section C.
+  No computed number changed.
+- METHODS, README and the paper drafts now call untransported secondaries the main cause of the RAD
+  absorbed-dose gap, not the whole of it, and cite the post-hoc Artemis-I check. SSRN PDF and the
+  Russian draft docx rebuilt.
 
 ## [audit] — branch `audit/physics-review`, merged in PR #3 (2026-11-28)
 - Physics, documentation and test audit (`AUDIT.md`); no computed number changed.

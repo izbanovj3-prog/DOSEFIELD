@@ -82,8 +82,8 @@ test suite asserts its *direction*, so any change that closed the gap by tuning 
 
 # Research use
 
-The package underlies a preprint analysing the structure of that disagreement, including a
-quantitative attribution of the missing absorbed dose to secondary charged particles rather than
+The package underlies a preprint analysing the structure of that disagreement, including the
+attribution of most of the missing absorbed dose to secondary charged particles rather than
 neutrons, using contemporaneous in-cruise neutron measurements [@koehler2015]. That preprint is
 disclosed here as a related publication; this paper does not report its results.
 
