@@ -1,0 +1,59 @@
+[0] guards
+  Si density-effect C from I and plasma energy: 4.4355 (expected 4.4355 ± 0.001) ok
+  Si delta at x0: 0.1398 (expected 0.14 ± 0.001) ok
+  Si minimum stopping power, MeV cm2/g: 1.6658 (expected 1.664 ± 0.004) ok
+  D(16 g/cm2 Al, water) against computeShieldedDose: 0.2638 (expected 0.2638 ± 0.00002) ok
+  H(16 g/cm2 Al) against computeShieldedDose: 1.3178 (expected 1.3178 ± 0.0002) ok
+
+[A] measured / model flux, W = 47.50
+  AMS-02 overlap p: 0.49:0.84 1.10:0.86 2.04:0.90 3.39:0.95 5.32:0.98 7.98:0.98 11.60:0.96 16.39:0.93 22.83:0.89 31.38:0.86 42.57:0.83 57.27:0.81  (GeV/n : ratio)
+  AMS-02 overlap He: 0.45:1.05 0.89:0.98 1.57:0.95 2.58:0.94 4.00:0.96 5.90:0.96 8.48:0.98 11.95:0.98 16.49:0.98 22.48:0.98 28.18:0.98  (GeV/n : ratio)
+  AMS-02 clean p: 0.49:0.86 1.10:0.87 2.04:0.91 3.39:0.96 5.32:0.98 7.98:0.98 11.60:0.96 16.39:0.94 22.83:0.89 31.38:0.86 42.57:0.83 57.27:0.81  (GeV/n : ratio)
+  AMS-02 clean He: 0.45:1.07 0.89:1.00 1.57:0.96 2.58:0.95 4.00:0.96 5.90:0.97 8.48:0.98 11.95:0.99 16.49:0.98 22.48:0.99 28.18:0.98  (GeV/n : ratio)
+  CRIS B  49.1-172.3 MeV/n: 1.11 0.95 0.95 0.94 0.91 0.88 0.92 | count-weighted 0.94
+  CRIS C  56.3-198.7 MeV/n: 0.95 0.94 0.94 0.95 0.97 0.98 0.95 | count-weighted 0.96
+  CRIS N  60.4-213.8 MeV/n: 1.16 1.07 1.04 1.06 1.03 1.02 0.98 | count-weighted 1.05
+  CRIS O  66.3-235.8 MeV/n: 1.04 1.04 1.06 1.05 1.07 1.06 1.04 | count-weighted 1.05
+  CRIS F  68.7-245.3 MeV/n: 1.10 0.92 0.92 0.94 0.95 0.88 0.85 | count-weighted 0.93
+  CRIS Ne 73.7-264.3 MeV/n: 0.77 0.81 0.85 0.86 0.87 0.89 0.87 | count-weighted 0.84
+  CRIS Na 77.3-278.3 MeV/n: 0.60 0.62 0.65 0.69 0.73 0.77 0.68 | count-weighted 0.67
+  CRIS Mg 82.4-298 MeV/n: 1.51 1.43 1.38 1.30 1.30 1.30 1.24 | count-weighted 1.35
+  CRIS Al 85.3-309.6 MeV/n: 0.82 0.89 0.82 0.88 0.83 0.92 0.93 | count-weighted 0.87
+  CRIS Si 90.5-329.8 MeV/n: 0.89 0.91 0.97 0.98 1.00 0.99 0.99 | count-weighted 0.96
+  CRIS P  92.6-338.5 MeV/n: 0.70 0.62 0.65 0.77 0.72 0.69 0.70 | count-weighted 0.69
+  CRIS S  97.1-356.4 MeV/n: 0.87 0.83 0.91 0.88 0.89 0.89 0.87 | count-weighted 0.87
+  CRIS Cl 98.6-362.7 MeV/n: 0.79 0.81 0.79 0.71 0.79 0.90 0.83 | count-weighted 0.80
+  CRIS Ar 102.9-380.4 MeV/n: 0.90 0.90 0.97 0.96 0.90 0.87 0.95 | count-weighted 0.93
+  CRIS K  104.9-388.8 MeV/n: 0.91 0.93 1.00 1.07 1.00 0.95 1.05 | count-weighted 0.99
+  CRIS Ca 108.2-402.4 MeV/n: 0.76 0.84 0.88 0.96 1.00 1.02 0.96 | count-weighted 0.90
+  CRIS Sc 109.4-407.9 MeV/n: 0.98 0.97 1.04 1.00 1.08 1.12 0.89 | count-weighted 1.01
+  CRIS Ti 112.2-419.7 MeV/n: 0.93 0.97 1.04 0.92 0.98 1.21 1.01 | count-weighted 1.00
+  CRIS V  114.5-429.7 MeV/n: 0.83 0.83 0.86 0.85 0.97 0.94 0.90 | count-weighted 0.87
+  CRIS Cr 117.7-443.1 MeV/n: 0.80 0.84 0.87 0.90 1.10 0.94 0.91 | count-weighted 0.90
+  CRIS Mn 120.1-453.6 MeV/n: 0.88 0.87 1.00 0.88 0.92 0.97 0.93 | count-weighted 0.92
+  CRIS Fe 122.9-465.9 MeV/n: 0.94 0.97 1.03 1.02 1.02 1.04 1.00 | count-weighted 1.00
+  CRIS Ni 129.9-496.1 MeV/n: 1.16 1.05 1.22 1.03 0.97 0.98 1.20 | count-weighted 1.10
+
+[B] dose in water with the spectrum rescaled to the measurements
+  model spectrum                    free space D 0.305 H 1.91 | 16 g/cm2 Al D 0.264 H 1.32  D/RAD 0.58
+  measured, all rotations           free space D 0.291 H 1.87 | 16 g/cm2 Al D 0.250 H 1.29  D/RAD 0.55
+  measured, SEP-free rotations      free space D 0.294 H 1.88 | 16 g/cm2 Al D 0.253 H 1.30  D/RAD 0.55
+  all rotations, p < 433 MeV x 0.6  free space D 0.282 H 1.86 | 16 g/cm2 Al D 0.242 H 1.28  D/RAD 0.53
+  all rotations, p < 433 MeV x 1.2  free space D 0.304 H 1.89 | 16 g/cm2 Al D 0.263 H 1.31  D/RAD 0.57
+  protons below the AMS-02 range (433 MeV): 10.5 % of free-space D
+
+[C] dose in SILICON, uGy/day: reference, and model primaries behind t g/cm2 Al (reference/model)
+  Geant4, March 2015         W 80.3 ref 308 | t0 172 (1.79)  t5 168 (1.83)  t10 162 (1.90)  t16 157 (1.97)  t20 153 (2.01)  t30 146 (2.11)  t40 140 (2.20)
+  Geant4, January 2019       W 15.5 ref 455 | t0 347 (1.31)  t5 319 (1.43)  t10 300 (1.52)  t16 283 (1.61)  t20 273 (1.66)  t30 255 (1.78)  t40 240 (1.89)
+  CRaTER x 2, December 2009  W  2.2 ref 473 | t0 387 (1.22)  t5 351 (1.35)  t10 328 (1.44)  t16 308 (1.54)  t20 297 (1.59)  t30 276 (1.71)  t40 259 (1.82)
+  MSL/RAD cruise             W 47.5 ref 332 | t0 250 (1.33)  t5 238 (1.40)  t10 227 (1.46)  t16 216 (1.54)  t20 210 (1.58)  t30 198 (1.67)  t40 189 (1.76)
+  Geant4 interpolated to W = 47.5: 375 (log dose in W), 386 (ratio to the model at 16 g/cm2) | RAD 332 +/- 23
+  model primaries surviving nuclear collisions behind 16 g/cm2 (Bradt-Peters): 156; RAD minus survivors: 176 (53 % of RAD)
+
+[D] silicon -> water
+  model stopping-power ratio water/Si: 1.220 (no delta-ray escape); RAD 1.38, CRaTER 1.33, LND 1.30
+  model / RAD: in silicon 0.65, in water 0.58
+  RAD dose in water with factor 1.3: 0.432 -> model/RAD 0.61
+  RAD dose in water with factor 1.33: 0.442 -> model/RAD 0.60
+  RAD dose in water with factor 1.38: 0.458 -> model/RAD 0.58
+  share of the 0.194 mGy/day gap that the factor could remove, upper bound: 27 %
