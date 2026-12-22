@@ -57,3 +57,22 @@
   RAD dose in water with factor 1.33: 0.442 -> model/RAD 0.60
   RAD dose in water with factor 1.38: 0.458 -> model/RAD 0.58
   share of the 0.194 mGy/day gap that the factor could remove, upper bound: 27 %
+
+[E] HZETRN, Geant4, Artemis-I
+  slab HZETRN: D(t)/D(0) t10 1.07  t16 1.05  t20 1.03
+  slab Geant4: D(t)/D(0) t10 1.04
+  slab UPROP: D(t)/D(0) t16 0.71  t20 0.65
+  slab this model, primaries: D(t)/D(0) t10 0.90  t16 0.86  t20 0.83
+  slab this model, survivors: D(t)/D(0) t10 0.73  t16 0.62  t20 0.56
+  free space 1977, cGy/yr: this model 11.8 (water), NASA plot 19.6
+  Artemis-I, 16 Nov - 11 Dec 2022: Oulu 6308.5 counts/min (26 days), W 52.01
+  BioSentinel  measured 276 HZETRN 287 | primaries at median 8.9: 219 (measured/model 1.26), at mean 11.3: 215 (1.29)
+  Orion HSU2   measured 320 HZETRN 330 | primaries at median 25: 196 (measured/model 1.63), at mean 36: 185 (1.73)
+  Orion HSU1   measured 328 HZETRN 340 | primaries at median 35.1: 186 (measured/model 1.77), at mean 44: 178 (1.84)
+  Orion HPU    measured 336 HZETRN 345 | primaries at median 40.5: 181 (measured/model 1.86), at mean 49.5: 174 (1.93)
+  RAD estimate, slab HZETRN, W 42.0 (1977 Oulu mean), ratio 1.22 at 16 g/cm2: 264 uGy/day = 41 % of the gap to RAD (332 +/- 23, model 216)
+  RAD estimate, slab HZETRN, W 0.0 (deep solar minimum, for sensitivity), ratio 1.32 at 16 g/cm2: 286 uGy/day = 60 % of the gap to RAD (332 +/- 23, model 216)
+  RAD estimate, Artemis measured, mean 16 g/cm2, ratio 1.37: 296 uGy/day = 69 % of the gap to RAD (332 +/- 23, model 216)
+  RAD estimate, Artemis HZETRN, mean 16 g/cm2, ratio 1.42: 308 uGy/day = 79 % of the gap to RAD (332 +/- 23, model 216)
+  RAD estimate, Artemis measured, median 9 g/cm2, ratio 1.26: 289 uGy/day = 63 % of the gap to RAD (332 +/- 23, model 216)
+  RAD estimate, Artemis HZETRN, median 9 g/cm2, ratio 1.31: 300 uGy/day = 73 % of the gap to RAD (332 +/- 23, model 216)

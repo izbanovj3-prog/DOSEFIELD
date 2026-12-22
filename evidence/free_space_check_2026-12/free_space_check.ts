@@ -6,6 +6,7 @@
  *   [B] dose with the spectrum rescaled to those measurements
  *   [C] dose in SILICON against Geant4 (same DLR spectrum), CRaTER and RAD
  *   [D] silicon -> water conversion
+ *   [E] HZETRN against Geant4 and Artemis-I flight data: is the build-up of [C] disputed?
  */
 import { readFileSync } from 'node:fs';
 import { ALUMINUM, WATER, type Material } from '../../src/physics/materials.js';
@@ -169,3 +170,48 @@ console.log(`  model stopping-power ratio water/Si: ${own.toFixed(3)} (no delta-
 console.log(`  model / RAD: in silicon ${(s16 / RAD_SI).toFixed(2)}, in water ${(w16 / RAD_CRUISE.doseRate_mGy_day).toFixed(2)}`);
 for (const f of [1.3, 1.33, 1.38]) console.log(`  RAD dose in water with factor ${f}: ${(RAD_SI * f).toFixed(3)} -> model/RAD ${(w16 / (RAD_SI * f)).toFixed(2)}`);
 console.log(`  share of the ${gap.toFixed(3)} mGy/day gap that the factor could remove, upper bound: ${((100 * (gap - gapOwn)) / gap).toFixed(0)} %`);
+
+console.log('\n[E] HZETRN, Geant4, Artemis-I');
+// NTRS 20100033275 (COSPAR 2010), slide 9: 1977 GCR on an Al slab, cGy/yr, READ OFF THE PLOT by eye (about +/- 3 %).
+const SLAB: Record<string, Record<number, number>> = {
+  HZETRN: { 0: 19.6, 10: 20.9, 16: 20.5, 20: 20.1 },
+  Geant4: { 0: 19.5, 10: 20.3 },
+  UPROP: { 0: 18.4, 16: 13.0, 20: 11.9 },
+};
+const W77 = wFromOuluCountsPerMinute(6416.4); // Oulu mean of 1977, CosRayModifiedISO 1.2.12
+for (const [code, d] of Object.entries(SLAB)) {
+  console.log(`  slab ${code}: D(t)/D(0) ` + Object.keys(d).filter((t) => t !== '0').map((t) => `t${t} ${(d[+t]! / d[0]!).toFixed(2)}`).join('  '));
+}
+const rel = (t: number, survivors = false, W = W77) => dose(t, W, WATER, { survivors }).D / dose(0, W, WATER).D;
+for (const s of [false, true]) console.log(`  slab this model, ${s ? 'survivors' : 'primaries'}: D(t)/D(0) ` + [10, 16, 20].map((t) => `t${t} ${rel(t, s).toFixed(2)}`).join('  '));
+console.log(`  free space 1977, cGy/yr: this model ${(dose(0, W77, WATER).D * 36.525).toFixed(1)} (water), NASA plot ${SLAB.HZETRN![0]}`);
+
+const rows = readFileSync(new URL('./oulu_artemis1.csv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((l) => Number(l.split(',')[3]));
+const N = rows.reduce((a, b) => a + b, 0) / rows.length, WA = wFromOuluCountsPerMinute(N);
+console.log(`  Artemis-I, 16 Nov - 11 Dec 2022: Oulu ${N.toFixed(1)} counts/min (${rows.length} days), W ${WA.toFixed(2)}`);
+// npj Microgravity 2025, doi:10.1038/s41526-025-00459-y, Tables 1 and 3: g/cm2 median, mean; silicon mGy/day measured, HZETRN2020
+const ART: [string, number, number, number, number][] = [
+  ['BioSentinel', 8.9, 11.3, 0.276, 0.287],
+  ['Orion HSU2', 25.0, 36.0, 0.32, 0.33],
+  ['Orion HSU1', 35.1, 44.0, 0.328, 0.34],
+  ['Orion HPU', 40.5, 49.5, 0.336, 0.345],
+];
+for (const [name, med, mean, meas, hz] of ART) {
+  const [a, b] = [dose(med, WA, SILICON).D, dose(mean, WA, SILICON).D];
+  console.log(`  ${name.padEnd(12)} measured ${ug(meas)} HZETRN ${ug(hz)} | primaries at median ${med}: ${ug(a)} (measured/model ${(meas / a).toFixed(2)}), at mean ${mean}: ${ug(b)} (${(meas / b).toFixed(2)})`);
+}
+// Build-up over primaries at RAD's thickness, linear between the two thinnest sites. RAD (Guo et al. 2015): average ~16,
+// half of the solid angle at 8-10 -> median taken as 9. Mean is compared with mean, median with median.
+const p16 = dose(16, W0, SILICON).D;
+const share = (D: number) => `${ug(D)} uGy/day = ${((100 * (D - p16)) / (RAD_SI - p16)).toFixed(0)} % of the gap to RAD (${ug(RAD_SI)} +/- 23, model ${ug(p16)})`;
+for (const [what, W] of [['1977 Oulu mean', W77], ['deep solar minimum, for sensitivity', 0]] as [string, number][]) {
+  const f = SLAB.HZETRN![16]! / SLAB.HZETRN![0]! / rel(16, false, W);
+  console.log(`  RAD estimate, slab HZETRN, W ${W.toFixed(1)} (${what}), ratio ${f.toFixed(2)} at 16 g/cm2: ${share(f * p16)}`);
+}
+for (const [axis, col, t] of [['mean', 2, 16], ['median', 1, 9]] as ['mean' | 'median', 1 | 2, number][]) {
+  for (const [what, v] of [['measured', 3], ['HZETRN', 4]] as [string, 3 | 4][]) {
+    const r = (i: number) => ART[i]![v] / dose(ART[i]![col], WA, SILICON).D;
+    const f = r(0) + ((t - ART[0]![col]) / (ART[1]![col] - ART[0]![col])) * (r(1) - r(0));
+    console.log(`  RAD estimate, Artemis ${what}, ${axis} ${t} g/cm2, ratio ${f.toFixed(2)}: ${share(f * dose(t, W0, SILICON).D)}`);
+  }
+}
