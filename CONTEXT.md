@@ -36,7 +36,8 @@ Web Worker для расчёта, рукописный Canvas 2D без библ
 1. **Заголовочные числа заморожены** (`0130722`, тег `paper1-v1.0.1`): PSTAR ≤ 1,554 % (≥ 10 МэВ),
    ≤ 4,026 % (все); RAD при W = 47,50, Al 16 г/см²: D 0,264, H 1,318, ⟨Q⟩ 4,995; отношения
    0,58 / 0,75 / 1,31; неопределённость ±20,5 %; фрагментация ⟨Q⟩ 4,598; полиэтилен 11,6 → 33,3 %.
-   После каждого шага: `npx tsx scripts/reproduce_paper1.ts` и
+   После каждого шага, который меняет код, данные или зависимости:
+   `npx tsx scripts/reproduce_paper1.ts` и
    `python3 evidence/audit_2026-11/compare_json.py paper1_results.json evidence/paper1_results_0130722.json`
    — различия только в `provenance`, иначе откат и остановка.
 2. **Никакой подгонки** к MSL/RAD. Новые расчёты — только дополнительные анализы.
@@ -52,8 +53,9 @@ Web Worker для расчёта, рукописный Canvas 2D без библ
 8. Каждый коммит заканчивается `Co-Authored-By: Claude <noreply@anthropic.com>`;
    `AI_USAGE_LOG.md` дополняется разделом об этой сессии.
 9. Без секретов, без новых внешних сервисов; новые npm-зависимости только с согласия автора.
-10. Ветка `daryn/evidence-and-redesign` от `main`. Push, PR, Pages, теги, Zenodo — только после
-    явного «да». Тег `paper1-v1.0.1` и запись Zenodo не трогать.
+10. Рабочая ветка — ветка текущей сессии (`claude/*`) от `main`; в неё можно пушить без отдельного
+    «да». Push в другие ветки, PR, слияние, Pages, теги, Zenodo — только после явного «да».
+    Тег `paper1-v1.0.1` и запись Zenodo не трогать.
 
 ## Структура (существующая и новая)
 
@@ -77,12 +79,12 @@ test/daryn/  test/ui/           тесты по контракту (новое)
 ## Команды
 
 ```bash
-npm ci && npm run typecheck && npm test           # 221 тест на main (226 после слияния self-checks)
+npm ci && npm run typecheck && npm test           # число тестов — в README.md
 npm run validate:phase1 … validate:phase5
 npm run verify:deployed
 npx tsx scripts/reproduce_paper1.ts               # → paper1_results.json (git-ignored)
 npm run build && npm run preview                  # сайт на http://localhost:4173/DOSEFIELD/
-# новые (после реализации): prereg:check, hypotheses [-- --quick], figures:stand,
+# анализы и рисунки: prereg:check, hypotheses [-- --quick], figures:stand,
 # validate:benchmark -- --id=<id>, runs:list
 ```
 
