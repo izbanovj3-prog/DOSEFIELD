@@ -77,12 +77,12 @@ test/daryn/  test/ui/           тесты по контракту (новое)
 ## Команды
 
 ```bash
-npm ci && npm run typecheck && npm test           # 221 тест на main (226 после слияния self-checks)
+npm ci && npm run typecheck && npm test           # число тестов — в README.md
 npm run validate:phase1 … validate:phase5
 npm run verify:deployed
 npx tsx scripts/reproduce_paper1.ts               # → paper1_results.json (git-ignored)
 npm run build && npm run preview                  # сайт на http://localhost:4173/DOSEFIELD/
-# новые (после реализации): prereg:check, hypotheses [-- --quick], figures:stand,
+# анализы и рисунки: prereg:check, hypotheses [-- --quick], figures:stand,
 # validate:benchmark -- --id=<id>, runs:list
 ```
 
