@@ -4,6 +4,10 @@
 not a check by an independent person. Passing checks show that the texts agree with the code and the frozen numbers. They do not
 validate the model.
 
+> **Note added later the same day.** `A1_FINAL_CLOSURE_REPORT.md` continues this report. Two corrections to the text below: section 6 says that
+> `JUDGE_PREP.md` compares H with NASA's 600 mSv limit, which is wrong (the README, the site and `rknp/` did); and Hassler & Norbury 2017, marked "N" in
+> section 4, has now been read in full and does concern the Martian surface.
+
 **Verdict on A1: READY FOR HUMAN REVIEW.** All corrections that needed no author decision are made. Merging must wait for the author
 (section 11).
 
