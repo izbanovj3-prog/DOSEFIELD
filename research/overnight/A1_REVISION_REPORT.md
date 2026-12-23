@@ -1,5 +1,10 @@
 # A1 revision report
 
+> **Added later on 23 December 2026.** Section D missed two silicon-to-water factors from the literature: 1.24 (George et al. 2024) and
+> 1.21 (Matthiä & Berger 2024). They give 41 % and 37 %. So the remainder is 37–60 % over the factors found, not 48–60 % with 38 % as a
+> limit. The Daryn draft, Fig. 8 and the stand banner, listed below as open, have since been corrected. The current state is in
+> `A1_FINAL_RESOLUTION_REPORT.md`. The text below is unchanged.
+
 Text corrections after the independent review of A1 (`review/independent-a1-audit`, `58c51e6`). Branch
 `research/overnight-audit-improvements`, starting from `954351d`. Local commits only: not pushed, merged or deployed.
 
