@@ -1,0 +1,35 @@
+---
+type: status
+status: current
+topic: project-status
+source_type: repository
+last_reviewed: 2026-12-23
+tags: [dosefield/dashboard]
+---
+
+# Project Status
+
+**Snapshot, 23 December 2026, UTC.** It gets old quickly. Refresh with `git status -sb`, `git log -1` and the pull request page.
+
+| | |
+|---|---|
+| Main working branch | `research/overnight-audit-improvements`, `80076c3`, clean |
+| Pushed? | no: 24 commits exist only locally; the remote is at `954351d` |
+| `main` | `24f3d62` (PR 11 merged) |
+| Open pull requests | PR 12 (free-space check, `3c8d752`) and PR 10 (Daryn draft, `a7e6d1c`) |
+| This vault | branch `docs/obsidian-vault`, started from `80076c3`, local only |
+| Local review branch | `review/independent-a1-audit`, `58c51e6` |
+
+| Part | Status |
+|---|---|
+| Physics and code | frozen at `0130722`, published as `paper1-v1.0.1` |
+| Checks | all pass at `80076c3`: [[Test Evidence]] |
+| Public texts, A1 | READY FOR MERGE AFTER AUTHOR DECISIONS |
+| A2–A5 | on the same branch, not independently reviewed |
+| Public site and README | old wording until the author allows a push and a deploy |
+| П3 | waiting for data from the author |
+| Daryn paper | draft with empty author fields |
+
+Order suggested in the [overnight report](../../overnight/OVERNIGHT_REPORT.md): PR 12, then this branch, then PR 10, which has real conflicts in the draft. Merging is the author's decision.
+
+Next: [[Finalization Checklist]].

@@ -1,0 +1,47 @@
+---
+type: registry
+status: current
+topic: claims
+source_type: repository
+last_reviewed: 2026-12-23
+tags: [dosefield/validation, dosefield/claims]
+---
+
+# Claims Register
+
+Look here before writing a claim in a text, on the stand or on the site.
+
+## Supported, with these conditions
+
+| Claim | Condition that must stay | Evidence |
+|---|---|---|
+| Stopping power agrees with PSTAR within 1.55 % | protons, ≥ 10 MeV, five materials | [[NIST PSTAR]] |
+| The model gives 0.58 of RAD's D and 0.75 of its H | W = 47.50, 16 g/cm² Al, primaries, factor 1.38 | [[Reference Comparisons]] |
+| Input errors and geometry do not close the D gap | as modelled; П2 | [03_mc_deficit](../../../evidence/daryn/03_mc_deficit/RESULTS.md) |
+| Aluminium is the weakest of the five shields in the model | central values, a model result without secondaries | [02_ranking_robustness](../../../evidence/daryn/02_ranking_robustness/RESULTS.md) |
+| No parameter was fitted to RAD or PSTAR | r₀ and b are still parameters | [METHODS.md](../../../METHODS.md) §10.3 |
+| The published numbers reproduce | freeze `0130722` | [05_repeatability](../../../evidence/daryn/05_repeatability/RESULTS.md) |
+
+## Uncertain: say it with the qualifier
+
+| Claim | Label | Qualifier |
+|---|---|---|
+| Polyethylene is 33.3 % better than aluminium | model result | 20 g/cm², W = 0, fragmentation mode; sensitivity 26–33 %. Primaries mode: 11.6 % |
+| Hydrogen is 44.2 % better | model result | 40 g/cm², W = 0, primaries only |
+| Order H₂ < CH₄ < PE < water < Al | central values only | full order in 82.7–85.5 % of draws; П1 falsified |
+| Secondaries fill the gap | `UNVERIFIED` as a calculation | inference by exclusion, supported post hoc |
+| The remainder is 55 % | conditional | factor 1.38; 37–60 % for others |
+| r₀ = 1.35 fm, b = 0.83 | `UNVERIFIED` | origin not confirmed |
+| RAD's ⟨Q⟩ uses ICRP-60 | `UNVERIFIED` | project assumption |
+
+## Do not write
+
+| Wrong | Why | Instead |
+|---|---|---|
+| "validated against MSL/RAD" | one comparison with a large gap | "compared with" |
+| "exceeds NASA's 600 mSv limit" | dose equivalent against effective dose | "600 mSv is a mark for scale" |
+| "polyethylene is better than water" | the model does not separate them at the 95 % level | "not resolved" |
+| "factors of two are normal" about the cruise | that paper is about the surface of Mars | leave it out |
+| "the model proves that secondaries …" | their dose was not calculated | "by exclusion" |
+
+The published SSRN preprint still says "Validated Against". It is not edited; see [proposed corrections](../../overnight/SSRN_PROPOSED_CORRECTIONS.md) and [[Author Decisions Required]] item 5.
