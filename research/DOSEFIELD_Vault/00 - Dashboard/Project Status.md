@@ -13,17 +13,17 @@ tags: [dosefield/dashboard]
 
 | | |
 |---|---|
-| Main working branch | `research/overnight-audit-improvements`, `80076c3`, clean |
-| Pushed? | no: 24 commits exist only locally; the remote is at `954351d` |
+| Main working branch | `research/overnight-audit-improvements`, contains the vault since `c22e707` |
+| Pushed? | its commits up to `c22e707` are on GitHub in `docs/obsidian-vault`; the remote copy of the working branch itself is still at `954351d` |
 | `main` | `24f3d62` (PR 11 merged) |
 | Open pull requests | PR 12 (free-space check, `3c8d752`) and PR 10 (Daryn draft, `a7e6d1c`) |
-| This vault | branch `docs/obsidian-vault`, started from `80076c3`, local only |
+| This vault | on the working branch and on `docs/obsidian-vault` (pushed, `c22e707`); **not on `main`** |
 | Local review branch | `review/independent-a1-audit`, `58c51e6` |
 
 | Part | Status |
 |---|---|
 | Physics and code | frozen at `0130722`, published as `paper1-v1.0.1` |
-| Checks | all pass at `80076c3`: [[Test Evidence]] |
+| Checks | all pass at `80076c3`; CI on GitHub passed at `c22e707`: [[Test Evidence]] |
 | Public texts, A1 | READY FOR MERGE AFTER AUTHOR DECISIONS |
 | A2–A5 | on the same branch, not independently reviewed |
 | Public site and README | old wording until the author allows a push and a deploy |
