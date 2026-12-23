@@ -1,6 +1,7 @@
 # A3 — П3 (Liulin-MO) readiness review
 
-**Status: not run. The measurement and the monitor record are missing, and only the author may enter them.**
+**Status: READY FOR REAL DATA — EXPERIMENT NOT YET EXECUTED.** The measurement and the monitor record are missing, and only the author
+may enter them. What was finished on 23 December 2026 is in the last section.
 No Liulin-MO number appears in this repository, and none was looked up in this session. I did not open the
 paper. I may have met its content in training, so I state no value and give no hint about the outcome.
 
@@ -69,6 +70,8 @@ a failure of the pattern. This was derived from RAD and the model only. It does 
 
 ## Proposed addendum text (awaiting author approval; not placed in `prereg/`)
 
+The version to copy, with the reason, the date and what was already known, is [A3_ADDENDUM_1_DRAFT.md](A3_ADDENDUM_1_DRAFT.md). Its content:
+
 > **Аддендум 1 к prereg/08.** Записан до чтения значений дозы. Прогноз и границы не меняются.
 > 1. «Центральное значение» толщины — среднее распределения, если источник его даёт; иначе медиана; иначе
 >    середина диапазона. Крайние значения — только для чувствительности.
@@ -81,8 +84,8 @@ a failure of the pattern. This was derived from RAD and the model only. It does 
 > 5. Дни SEP исключаются из W, только если источник исключил их и из дозы; иначе W берётся по всему окну.
 > 6. ⟨Q⟩ сравнивается, только если источник указывает определение Q(L) по ICRP 60; иначе проверяется только D.
 
-If points 2, 3 or 6 are accepted, `evaluateBenchmark` and `computeP3` need a matching change, made and
-committed before the data. Points 1, 4 and 5 are instructions for the person entering the record.
+The code for points 2 and 6 exists and is off. A line «Правила кода: …» in an addendum committed before the results switches it on.
+Point 3 is a printed note and never changes the verdict. Points 1, 4 and 5 are instructions for the person entering the record.
 
 ## Data the author must provide
 
@@ -96,6 +99,7 @@ committed before the data. Points 1, 4 and 5 are instructions for the person ent
 | `shielding.arealDensity_gcm2`, `material`, `description` | central value, `aluminum`, quoted wording with the page |
 | `sepDays` | only days the source names |
 | `source` | citation, DOI from the article page, page, table or figure, `table` or `digitized` with its error |
+| `qDefinition` | for Q and H: which Q(L) the source names, with the page; «не указано» if it names none |
 | `status` | `draft`, then `checked-by-author` after a second reading against the PDF |
 
 **File 2: `data/monitors/OULU_<start>_<end>.csv`** — the unedited 5-minute Oulu record covering the window,
@@ -105,12 +109,47 @@ with data on at least 90 % of its days, downloaded as described in `data/monitor
 
 ## Order of work
 
-1. Decide on the addendum; commit it to `prereg/`. Make code changes if points 2, 3 or 6 are accepted.
-2. Enter file 1 as `draft`, re-check, set `checked-by-author`; add file 2; **commit the data**.
+1. Decide on the addendum **before opening the dose values**; commit it to `prereg/`.
+2. Enter file 1 as `draft`, add file 2, run the blind check, re-check against the PDF, set `checked-by-author`, **commit the data**.
 3. Run, on a clean tree, and commit the result whatever it is:
 
 ```bash
+npm run validate:preflight -- --id=tgo_liulin_2016
 npm run validate:benchmark -- --id=tgo_liulin_2016 --t-range=<min>:<max>
 npm run prereg:check
 npm run hypotheses
 ```
+
+## Completion pass, 23 December 2026
+
+`prereg/08` was not touched, no addendum was committed, and no Liulin-MO value was looked up or entered.
+
+| Part of the pipeline | State |
+|---|---|
+| Record format and schema | `data/benchmarks/TEMPLATE.ts`; new optional field `qDefinition` |
+| Blind check of the inputs | new: `npm run validate:preflight -- --id=<id>` (`src/validation/benchmarks/preflight.ts`) |
+| Comparison and verdict | unchanged rules; new note when a bound lies within 1σ of the measurement |
+| Rules for points 2 and 6 | written, tested, **off** until an addendum names them |
+| Control example with a known answer | the RAD values give 0.576 / 1.308 / 0.753 through the same code; a check of the code, not П3 |
+| End-to-end tests | `test/daryn/p3Pipeline.test.ts`, 24 tests, synthetic data in temporary repositories only |
+
+**What the blind check covers:** schema; units and orders of magnitude (µGy, per hour, Sv for Gy); medium; thickness and material; UTC window; SEP
+days outside the window; Q(L) definition; σ; H/D against ⟨Q⟩; Oulu file: coverage, cadence, repeated timestamps, longest gap, W inside 0…130;
+preregistration, addendum and clean tree. Instrument energy channels are not part of П3: `prereg/08` compares published doses, not spectra.
+
+### Where the result could leak into the choices, and what stops it
+
+| Leak | Guard |
+|---|---|
+| The draft is checked again only when the ratio looks bad | for a draft `validate:benchmark` now prints no ratio (it did before); the blind check never calls the model |
+| W or the thickness is tuned | W only from the Oulu file; a W by hand or SEP days by flag give no official verdict without an addendum |
+| A rule is chosen after the data | the order check rejects an addendum committed after the results |
+| The result file is edited | the verdict is recomputed from the recorded inputs |
+| **Not guarded by code** | whether the author had already seen the values. Only the author can state it, in the addendum |
+
+### Success and failure
+
+- **Confirmed:** D ratio in [0.50; 0.70] and ⟨Q⟩ ratio > 1 (or D only, if the source gives neither ⟨Q⟩ nor H; this is stated).
+- **Refuted:** D ratio outside the interval, or ⟨Q⟩ ratio ≤ 1.
+- **No data:** D not in water or tissue, no Al-equivalent thickness, no Oulu file covering ≥ 90 % of the days, or a dirty tree.
+- Either verdict is published as it stands, like the refuted П1.

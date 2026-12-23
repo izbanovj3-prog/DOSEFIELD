@@ -28,7 +28,7 @@ import { preregCommitOf, ru, validateAnalysisResult } from './experimentLog.js';
 import { checkPreregistrations } from './preregistration.js';
 import { minPreserved, p1HoldsFrom, RANKING_PREREG, runRankingRobustness } from './rankingRobustness.js';
 import { p2HoldsFrom, runMcDeficit } from './mcDeficit.js';
-import { evaluateBenchmark, P3_D_RATIO_RANGE, p3Summary, type Benchmark, type EvaluateOptions } from './benchmarks/index.js';
+import { evaluateBenchmark, P3_D_RATIO_RANGE, p3AddendumRules, p3Summary, type Benchmark, type EvaluateOptions } from './benchmarks/index.js';
 import type { DayRange } from './monitorW.js';
 
 export type Verdict = 'confirmed' | 'falsified' | 'no-data';
@@ -313,6 +313,7 @@ function computeP3(ctx: HypothesisContext): HypothesisOutcome {
   if (typeof s.p3Holds !== 'boolean') return noData(`в ${RESULTS.P3} нет summary.p3Holds`);
   if (typeof s.qChecked !== 'boolean') return noData(`в ${RESULTS.P3} нет summary.qChecked`);
   const rD = num(s.ratioD);
+  if (s.dChecked === false) return p3ByQOnly(ctx, o.json, s);
   if (rD === null || !(rD > 0)) return noData(`${RESULTS.P3}: нет или неверно summary.ratioD — вердикт не пересчитать`);
   for (const k of ['ratioQ', 'ratioH'] as const) {
     if (s[k] !== undefined && !((num(s[k]) ?? 0) > 0)) return noData(`${RESULTS.P3}: неверно summary.${k} — вердикт не пересчитать`);
@@ -368,6 +369,24 @@ function computeP3(ctx: HypothesisContext): HypothesisOutcome {
   return { verdict: holds ? 'confirmed' : 'falsified', value: parts.join('; '), details };
 }
 
+/**
+ * A result without a D ratio: only the rule q-only-refutes, switched on by an addendum committed
+ * before the results, can produce it, and only as a refutation (⟨Q⟩ ratio ≤ 1).
+ */
+function p3ByQOnly(ctx: HypothesisContext, json: Json, s: Record<string, unknown>): HypothesisOutcome {
+  const rQ = num(s.ratioQ);
+  if (!p3AddendumRules(ctx.repoRoot).has('q-only-refutes')) return noData(`${RESULTS.P3}: нет отношения D, а правило q-only-refutes не включено аддендумом к prereg/08 до результатов`);
+  if (s.ratioD !== undefined || rQ === null || !(rQ > 0 && rQ <= 1) || s.p3Holds !== false || s.qChecked !== true) return noData(`inconsistent: ${RESULTS.P3}: dChecked = false, но это не опровержение по ⟨Q⟩`);
+  if (s.wSource !== 'monitor' || s.sepDaysSource === 'cli') return noData(`${RESULTS.P3}: вердикт только по ⟨Q⟩ возможен лишь при W по записи монитора и днях SEP из источника`);
+  const re = recomputeP3(ctx, json);
+  if ('reason' in re) return noData(re.reason);
+  return {
+    verdict: 'falsified',
+    value: `⟨Q⟩_модель/⟨Q⟩_изм = ${ru(rQ, 2)} ≤ 1; D не проверялась (правило q-only-refutes из аддендума)`,
+    details: pickFlat(s, ['benchmarkId', 'W', 't_gcm2', 'ratioQ', 'dChecked', 'qChecked', 'p3Holds', 'wSource', 'wManual', 'sepDaysSource']),
+  };
+}
+
 /** An addendum to `baseId` exists, passes the check and was committed before the results. */
 function addendumAllows(ctx: HypothesisContext, baseId: string): boolean {
   return checkPreregistrations(ctx.repoRoot).addenda.some((a) => a.baseId === baseId && a.ok && !a.posthoc);
@@ -387,6 +406,11 @@ function recomputeP3(ctx: HypothesisContext, json: Json): { ok: true } | { reaso
     return { reason: `${RESULTS.P3}: в manifest.inputs нет записей измерения (records) — результат не пересчитать` };
   }
   const opts: EvaluateOptions = { repoRoot: ctx.repoRoot, perDecade: typeof inputs.perDecade === 'number' ? inputs.perDecade : 100 };
+  try {
+    opts.rules = p3AddendumRules(ctx.repoRoot);
+  } catch (e) {
+    return { reason: (e as Error).message };
+  }
   if (inputs.W !== undefined && inputs.W !== null) {
     opts.W = Number(inputs.W);
     opts.wSource = typeof inputs.wSource === 'string' ? inputs.wSource : '';

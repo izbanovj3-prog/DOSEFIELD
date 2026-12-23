@@ -14,14 +14,15 @@
  * Without data/benchmarks/<id>.ts: prints «нет данных: … не найден», exit 0.
  * With it: schema check (exit 1 on errors), model under the prereg/08 rules, ratios. The result is
  * written to evidence/daryn/08_second_measurement/results.json (or --out) only when the comparison
- * is complete and every record is 'checked-by-author'; --dry never writes. The summary (p3Summary)
+ * is complete and every record is 'checked-by-author'; for a draft no ratio is printed (use
+ * scripts/benchmark_preflight.ts); --dry never writes. The summary (p3Summary)
  * has quick = false and every key the П3 verdict (src/validation/hypotheses.ts) checks; a run on a
  * tree with uncommitted changes is written but flagged, and is not accepted as the official П3.
  * Unknown flags, stray arguments, `--dry=<not true/false>`: exit 2.
  */
 import { relative } from 'node:path';
 import { finishRun, preregCommitOf, REPO_ROOT, startRun, writeEvidence } from '../src/validation/experimentLog.js';
-import { benchmarkPath, evaluateBenchmark, loadBenchmark, P3_D_RATIO_RANGE, p3Summary, validateBenchmarkRecord, type EvaluateOptions } from '../src/validation/benchmarks/index.js';
+import { benchmarkPath, evaluateBenchmark, loadBenchmark, P3_D_RATIO_RANGE, p3AddendumRules, p3Summary, validateBenchmarkRecord, type EvaluateOptions } from '../src/validation/benchmarks/index.js';
 import type { DayRange } from '../src/validation/monitorW.js';
 import { flagBool, flagString, parseFlagsOrExit } from '../src/validation/cliArgs.js';
 
@@ -92,10 +93,18 @@ if (wArg !== undefined) {
   opts.wSource = wSrc;
 }
 
+opts.rules = p3AddendumRules();
 const ev = evaluateBenchmark(data, opts);
 const records = Array.isArray(data) ? data : [data];
 console.log(`Измерение ${ev.benchmarkId}: ${records[0]!.mission}, ${records[0]!.detector}, ${records[0]!.period.startUtc} … ${records[0]!.period.endUtc}`);
 console.log(`  статус записи: ${ev.checkedByAuthor ? 'checked-by-author' : 'draft (не сверено автором)'}`);
+if (opts.rules.size) console.log(`  правила из аддендума: ${[...opts.rules].join(', ')}`);
+if (!ev.checkedByAuthor) {
+  // Blindness: a second look at the PDF must not depend on whether the ratio looks good.
+  console.log('Черновик, не вердикт: отношения к модели не показываются, пока запись не сверена с PDF (status: "checked-by-author").');
+  console.log(`Проверить запись без отношений: npm run validate:preflight -- --id=${id}`);
+  process.exit(0);
+}
 if (ev.W !== undefined) console.log(`  W = ${ru(ev.W, 2)} (${ev.wManual ? 'ВРУЧНУЮ: ' : 'по монитору: '}${ev.wSource})`);
 if (ev.t_gcm2 !== undefined) console.log(`  защита: ${ru(ev.t_gcm2, 2)} г/см² Al`);
 if (ev.model) console.log(`  модель («первичные»): D = ${ru(ev.model.D, 3)} мГр/сут, H = ${ru(ev.model.H, 3)} мЗв/сут, ⟨Q⟩ = ${ru(ev.model.Q, 3)}`);
@@ -114,16 +123,11 @@ if (flagBool(FLAGS, 'dry')) {
   console.log('--dry: результат не записан.');
   process.exit(0);
 }
-if (!ev.checkedByAuthor) {
-  console.log('Запись в статусе draft — результат не записан (нужен status: "checked-by-author").');
-  process.exit(0);
-}
-
 // summary.quick = false and the keys computeP3 (src/validation/hypotheses.ts) checks and recomputes
 const summary = p3Summary(ev);
 
 // inputs: everything computeP3 needs to re-run evaluateBenchmark (records, W if by hand, SEP days, grid)
-const run = startRun(ANALYSIS_ID, { benchmark: rel, records, ...opts, perDecade: opts.perDecade ?? 100, wSource: ev.wSource ?? null }, { command: `npx tsx scripts/validate_benchmark.ts ${process.argv.slice(2).join(' ')}`.trim() });
+const run = startRun(ANALYSIS_ID, { benchmark: rel, records, ...opts, rules: [...opts.rules], perDecade: opts.perDecade ?? 100, wSource: ev.wSource ?? null }, { command: `npx tsx scripts/validate_benchmark.ts ${process.argv.slice(2).join(' ')}`.trim() });
 const tables = ev.sensitivity ? { sensitivity: ev.sensitivity.map((s) => ({ ...s })) } : undefined;
 const result = finishRun(run, { id: ANALYSIS_ID, preregCommit: preregCommitOf(ANALYSIS_ID), summary, ...(tables ? { tables } : {}) });
 if (result.manifest.dirty) {
