@@ -329,7 +329,7 @@ export const EN: Record<string, string> = {
   'ws.val.pstar.ref': 'NIST PSTAR electronic stopping power, five shipped materials',
   'ws.val.pstar.metric': 'max |S − S_PSTAR| / S_PSTAR, protons ≥ 10 MeV',
   'ws.val.pstar.tol': '≤ {tol} %',
-  'ws.val.rank.ref': 'the model itself: H at 5, 10, 20, 30, 40 g/cm², W = 0',
+  'ws.val.rank.ref': 'the model itself (central values; PE vs water is not resolved within the ±4.3 % stopping-power error, П1): H at 5, 10, 20, 30, 40 g/cm², W = 0',
   'ws.val.rank.metric': 'strict order H₂ < CH₄ < PE < water < Al',
   'ws.val.rank.tol': 'at every tested areal density',
   'ws.val.rad.D': 'absorbed dose D',
