@@ -1,11 +1,24 @@
 # A4 — П4, law of solar modulation of the missing dose
 
-> **PROPOSED TEXT, DRAFT 2 — AWAITING AUTHOR APPROVAL. П4 IS NOT PREREGISTERED.**
+> **PROPOSED TEXT, DRAFT 3 — AWAITING AUTHOR APPROVAL. П4 IS NOT PREREGISTERED AND IS NOT A CONFIRMED HYPOTHESIS.**
 > `prereg/09_modulation.md` does not exist in the repository, although the audit names it. Files in `prereg/`
 > cannot be changed after commit, so the text stays here until the author has read and approved it.
 > Draft 1 was committed (`f9eb373`) before any calculation for П4 on this branch. Draft 2 changes it after a power
 > study on synthetic data only; the changes are listed below. Figures 5–6 of reference [3] were not opened,
-> and I do not know what they show.
+> and I do not know what they show. Draft 3 (23 December 2026) changes which spectra step 0 may use; see the next section.
+
+## What draft 3 changes
+
+The original paper of the GCR model (Matthiä et al. 2013, read through its reprint in the Kiel thesis of A. I. Mrigakshi) says that the model's
+modulation was fitted to **ACE/CRIS carbon spectra of 1997–2012**. Step 0 estimates how wrong the model's response to modulation is. With the same
+carbon spectra it would compare the fit with its own input and give a g that is too small, and a small g makes П4 easier to "confirm". So:
+
+1. Step 0 excludes ACE/CRIS and every other data set used to build the model. Candidates are BESS, PAMELA and AMS-02:
+   Matthiä et al. compare with BESS but do not fit to it. Whether the ISO 15390 model under it was built on early BESS data is `UNVERIFIED`; check before use.
+2. The list of what has already been seen now includes the post-hoc ACE/CRIS comparison of 2012 (`evidence/free_space_check_2026-12`).
+3. The verdict rule, the thresholds and the power study are the same as in draft 2. The study was re-run: its output is identical.
+
+No spectrum was read for П4 and no analysis script was written: the preregistration must be committed first.
 
 ## Why the audit's draft (§5.4) was not used as it stood
 
@@ -67,7 +80,7 @@ if its random error per 27 days is about 3 % or better and it spans most of a so
 
 ## Proposed text of `prereg/09_modulation.md`
 
-<!-- BEGIN prereg/09_modulation.md (proposal, draft 2) -->
+<!-- BEGIN prereg/09_modulation.md (proposal, draft 3) -->
 
 # 09 · П4: закон солнечной модуляции недостающей дозы — предрегистрация
 
@@ -104,7 +117,8 @@ if its random error per 27 days is about 3 % or better and it spans most of a so
 - Годится другой измеренный ряд одного прибора за одной защитой, если автор и ИИ-помощник его не видели. Выбор ряда
   записывается аддендумом до чтения чисел. Кривые расчётных кодов проверкой не считаются.
 - **Уже увидены, только для разведки:** кривые Geant4 на рис. 4 статьи [3], DOSTEL на МКС, наклон RAD на
-  перелёте и на поверхности.
+  перелёте и на поверхности, спектры ACE/CRIS за окно перелёта MSL (сравнение после расчётов,
+  `evidence/free_space_check_2026-12`).
 - **Защита t** — по источнику, г/см² Al; центральное значение и крайние.
 - **Дни солнечных событий** — те, что исключает сам источник. По величине остатка ничего не исключается.
 - Интервал годится, если есть данные дозы и монитора не меньше чем за 70 % его дней.
@@ -116,6 +130,9 @@ if its random error per 27 days is about 3 % or better and it spans most of a so
 Доза P(t, W) пересчитывается по **измеренным спектрам** ГКЛ (протоны, He, более тяжёлые ядра) не меньше чем для
 двух периодов с разной активностью, max(P)/min(P) ≥ 1,3. Отношение доз по измеренным спектрам сравнивается с
 отношением модели: g₀ = |ln(отношение по спектрам) / ln(отношение модели) − 1|, **g = g₀ + 2σ(g₀)**.
+Спектры, по которым строилась сама модель, не годятся: её модуляция подогнана под углерод ACE/CRIS 1997–2012 (Matthiä et al. 2013),
+и сравнение с ними занизит g. Берутся измерения, не использованные при построении модели (например, PAMELA, AMS-02), и это проверяется по её описанию. Если для тяжёлых ядер
+таких измерений за оба периода нет, g определяется по протонам и He, и это ограничение пишется в выводе.
 Спектры вносит и сверяет автор. Число g коммитится до чтения доз. Если g > 0,10 или спектров нет, гипотеза М не
 проверяется, и исход П4 — «не различимо».
 
@@ -161,8 +178,17 @@ if its random error per 27 days is about 3 % or better and it spans most of a so
 
 ## What the author must decide
 
-1. Approve, change or reject the text. Only then place it in `prereg/09_modulation.md` and commit it alone.
+1. Approve, change or reject the text. Only then place it in `prereg/09_modulation.md` and commit it alone, before any spectrum, dose
+   or analysis code. This command copies the text between the two markers:
+
+```bash
+sed -n '/^<!-- BEGIN prereg/,/^<!-- END prereg/p' research/overnight/A4_P4_PREREGISTRATION.md | sed '1,2d;$d' > prereg/09_modulation.md
+```
+
 2. Confirm that they have not seen the Liulin-MO orbit series or figures 5–6 of [3].
 3. Accept the numbers that are my choices, guided by the power study: 27-day bins, 60 bins, 1.7 lever, σ ≤ 3 %, g ≤ 0.10,
    blocks of 6.
 4. After approval, the analysis script must implement exactly this rule. `decide()` in the power study is a prototype of it.
+
+**Status: BLOCKED — AUTHOR DECISION REQUIRED.** After approval it is blocked by data: measured spectra for step 0 and a dose series of at least
+60 intervals of 27 days, both entered by the author.
