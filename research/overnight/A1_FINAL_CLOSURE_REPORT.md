@@ -27,7 +27,7 @@ model parameters (tissue weighting factors, phantom etc.)".
 | Quantity | effective dose | dose equivalent | dose equivalent |
 | Place | organs inside a phantom | a point in water, no body | the detector |
 | Organ weighting | yes | none | none |
-| Quality factor | NASA Q | ICRP-60 Q(L) | ICRP-60 Q(L), as quoted by Guo et al. 2015 |
+| Quality factor | NASA Q | ICRP-60 Q(L) | the project assumes ICRP-60 Q(L); Guo et al. 2015 do not name the definition, and Zeitlin et al. 2013 was not opened |
 | Secondary particles | included in principle | not transported | measured |
 | Unit | mSv | mSv | mSv |
 
@@ -191,7 +191,7 @@ A3 tests prediction П3 against the Liulin-MO instrument on the flight to Mars. 
 **To stay blinded until the addendum is committed**
 
 - The dose, dose-equivalent and ⟨Q⟩ values of Liulin-MO, in the paper, its abstract, reviews and press releases.
-- Figures 5–6 of reference [3], as the mission rules require.
+- Figures 5–6 of reference [3] of the research audit (the paper used for prediction П4), as the mission rules require.
 - Any model-to-measurement ratio for this flight.
 
 The author may read the description of the instrument, shielding and dates first, best with someone else covering the results. The AI may have met the paper in training, so it should not
