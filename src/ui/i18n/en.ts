@@ -95,7 +95,7 @@ export const EN: Record<string, string> = {
   'index.duration.aria': 'Mission duration, days',
   'index.foot.primaries': 'Free space, primaries only (no nuclear fragmentation). GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
   'index.foot.fragmentation':
-    'Free space, with simplified nuclear fragmentation (Bradt–Peters; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.',
+    'Free space, with simplified nuclear fragmentation (Bradt–Peters, constants r₀ and b not confirmed against their original source; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.',
   'index.foot.initial': 'Free space, primaries only. GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
   'index.foot.twoLayer':
     ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).',
@@ -165,7 +165,7 @@ export const EN: Record<string, string> = {
   'index.validation.runningHint': 'Running live physics checks…',
   'index.validation.hint': 'Runs the live physics checks behind this model.',
   'index.context.rad':
-    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher.',
+    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher. That the shortfall is mainly charged secondaries is an inference by exclusion: their dose is not calculated here.',
   'index.validation.stand.html': 'On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)',
   'index.self.summary': 'Automated self-checks',
   'index.self.running': 'running…',
@@ -329,7 +329,7 @@ export const EN: Record<string, string> = {
   'ws.val.pstar.ref': 'NIST PSTAR electronic stopping power, five shipped materials',
   'ws.val.pstar.metric': 'max |S − S_PSTAR| / S_PSTAR, protons ≥ 10 MeV',
   'ws.val.pstar.tol': '≤ {tol} %',
-  'ws.val.rank.ref': 'the model itself (central values; PE vs water is not resolved within the ±4.3 % stopping-power error, П1): H at 5, 10, 20, 30, 40 g/cm², W = 0',
+  'ws.val.rank.ref': 'the model itself (central values, primaries only; PE vs water is not resolved within the ±4.3 % stopping-power error, П1): H at 5, 10, 20, 30, 40 g/cm², W = 0',
   'ws.val.rank.metric': 'strict order H₂ < CH₄ < PE < water < Al',
   'ws.val.rank.tol': 'at every tested areal density',
   'ws.val.rad.D': 'absorbed dose D',
