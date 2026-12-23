@@ -6,10 +6,9 @@
  *   "A ready-to-use galactic cosmic ray model",
  *   Advances in Space Research 51 (2013) 329–338. doi:10.1016/j.asr.2012.09.022
  *
- * This is the DLR modification of the ISO 15390 model: a compact PARAMETRIC fit (per
- * element Z=1..28) intended to be ingested directly, that reproduces Badhwar–O'Neill /
- * measured GCR spectra given a single solar-modulation parameter W (0 = least modulated /
- * solar minimum / highest GCR ... up to ~200 = strong solar maximum).
+ * This is the DLR GCR spectrum of Matthiä et al. (2013), based on the ISO 15390 model: a compact
+ * PARAMETRIC spectrum (per element Z=1..28) given a single solar-modulation parameter W (0 = least
+ * modulated / solar minimum / highest GCR ... up to ~200 = strong solar maximum).
  *
  * Coefficients (AI, CI, gammaI, alphaI) and the flux equation are transcribed verbatim
  * from the reference implementation:

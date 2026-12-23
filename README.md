@@ -126,7 +126,7 @@ python3 scripts/check_numbers_ru.py <файл.docx>          # числа в т�
 запускает только `--quick` и проверки целостности. Официальные результаты получены в чистом дереве
 (`dirty: false` в манифесте).
 
-**Что вносят авторы.** Данные второго измерения (Semkova et al. 2018, Liulin-MO / ExoMars TGO) —
+**Что вносит автор.** Данные второго измерения (Semkova et al. 2018, Liulin-MO / ExoMars TGO) —
 по шаблону `data/benchmarks/TEMPLATE.ts`, с указанием страницы и таблицы; запись нейтронного
 монитора Оулу за окно перелёта — в `data/monitors/` (формат — `data/monitors/README.md`). ИИ эти
 числа не вводил.
@@ -614,9 +614,12 @@ the archived code and the frozen numbers. `v2.3` in the page header is the relea
 ## Author
 
 **Zhanbolat Izbanov**¹
-¹ Republican Physics and Mathematics School (RFMSH), Almaty, Kazakhstan
+¹ National School of Physics and Mathematics (RFMSH), Almaty, Kazakhstan
 
-Built independently (Grade 10) as a NASA Stardance Challenge entry.
+A Grade 11 student project with one author; it was also a NASA Stardance Challenge entry. The author set the direction of
+the research, made the scientific decisions and is responsible for the project. The code, the tests, the search for sources
+and the documentation were made with an AI coding assistant, Claude Code (see
+[Tooling & AI-assistance disclosure](#tooling--ai-assistance-disclosure)).
 
 Suggested citation: Izbanov, Z. (2026). *DOSEFIELD: a transparent 1-D deep-space radiation dose
 and shielding model with source-traceable constants* (version 1.0.1). Zenodo.
@@ -635,12 +638,20 @@ Parts of this repository — code, tests, and documentation drafts — were writ
 an AI coding assistant. [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
 what the author decided and checked (§1–§2) are still to be filled in by the author. Commit counts do not show who did
 what: the assistant also made commits that carry the author's signature and no trailer (log §0.1, §0.2), and earlier work is
-not itemised, so the exact split cannot be established. Responsibility for the scientific claims rests with the
-human author, not with the tool.
+not itemised, so the exact split cannot be established.
 
-This disclosure does not change how the results should be read, because nothing here is trusted
-on the strength of the tool that typed it. Every physical constant carries a citation that
-predates the comparison it is used in; the NIST PSTAR reference tables for the five shielding
+By the author's own statement (23 December 2026), the author set the direction of the research and the physical statement
+of the problem, chose the physical relations and formulas from the literature, found the NIST PSTAR values for the five
+shielding materials and transferred them by hand, interpreted the results, and is responsible for the project. Claude Code
+was used to write and change code, to automate numerical integrations, to run tests, to find and compare sources, and to
+prepare documentation and text drafts. **The author did not derive all the formulas independently and has not independently
+checked every source, formula, implementation and result.**
+The automated tests show that the code reproduces its own numbers and stays within the set tolerances; they do not show
+that the physics is correct. This repository holds no independent expert review.
+
+The results rest on checks that anyone can run again, not on trust in the tool. Physical constants carry
+a citation that predates the comparison they are used in, with exceptions whose origin is not established: r₀ and b
+of the fragmentation cross-section and the density of liquid methane (METHODS §10.1). The NIST PSTAR reference tables for the five shielding
 materials were entered by hand from NIST's own output, and the two high-Z reference tables used
 only to document why lead and titanium are rejected were read back from the same NIST form
 (PSTAR publishes no bulk download either way); and the code behind every number reported on the

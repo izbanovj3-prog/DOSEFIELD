@@ -318,7 +318,8 @@ Not new physics — new code, and the numbers it produces.
 **No parameter in this project was fitted to any validation target.** Three properties make that
 checkable rather than merely asserted:
 
-1. Every constant traces to a source published before the comparison it is used in. The cruise
+1. Every constant traces to a source published before the comparison it is used in, except r₀ and b of the
+   fragmentation cross-section and the density of liquid methane, whose origin is not established (§10.1). The cruise
    solar modulation W = 47.50 is derived from the Oulu neutron-monitor record (mean over the
    Zeitlin et al. 2013 averaging window, 6 Dec 2011 – 14 Jul 2012, excluding the days of the five
    SEP events listed by Guo et al. 2015) via the Matthiä relation, with the SEP-masked full-cruise
@@ -414,8 +415,7 @@ Four observations make it a diagnosis rather than an excuse:
    model must under-predict D. With no fragmentation to break HZE ions into lower-LET pieces, it
    must over-predict ⟨Q⟩ — and it does (1.31×). The two errors act in opposite directions and
    partially cancel in H = ⟨Q⟩·D, which is why the dose-equivalent ratio (0.75×) is closer to
-   unity than the absorbed-dose ratio. A model fitted to the measurement would not reproduce that
-   internal structure; it would simply match.
+   unity than the absorbed-dose ratio.
 2. **Adding the missing physics moves the right quantity.** `npm run validate:phase5` → **PASS**:
    switching on simplified fragmentation moves ⟨Q⟩ **4.995 → 4.598** toward the measured 3.820,
    while absorbed dose *falls* **0.264 → 0.221**. About half of that drop (50.7%) is the protons
