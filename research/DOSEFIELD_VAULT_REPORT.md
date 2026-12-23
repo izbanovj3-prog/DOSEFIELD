@@ -67,7 +67,7 @@ No community plugin is needed. *Bases*, a core plugin, could later show the note
 
 | Check | Result |
 |---|---|
-| Links between notes and to repository files | 102 wikilinks and 87 file links; all targets exist (one more `[[Note]]` is an example in code) |
+| Links between notes and to repository files | 101 wikilinks and 87 file links; all targets exist (one more `[[Note]]` is an example in code) |
 | File paths, commits, DOIs and arXiv numbers quoted in notes | all exist in the repository |
 | Decimal numbers | all 238 occur in the repository at `80076c3`. This shows that none was invented, not that each stands in the right context; the context was read by the AI only |
 | Metadata | same six fields in all 29 files |
