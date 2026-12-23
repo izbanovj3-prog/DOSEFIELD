@@ -24,16 +24,20 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
 3. **How do you know the gap is secondaries?**
    Not directly — the secondary contribution is not computed here, and I say so. By exclusion: neutrons,
    input uncertainty and uneven shielding together close only 45.0% of the 0.194 mGy/day deficit; the
-   remaining 55.0% is compatible with secondary charged particles and target fragments. A separate
+   remaining 55.0% is compatible with secondary charged particles and target fragments. That 55.0% holds for RAD's
+   silicon-to-water factor of 1.38; with the other published factors (1.30, 1.33) the same sum gives 48–51%, with
+   the limiting 1.22 it gives 38%. So the remainder is not uniquely determined. A separate
    post-hoc check in silicon (332 vs 216 µGy/day, `evidence/free_space_check_2026-12/`) scales Artemis-I
-   flight data to RAD's shielding: secondaries explain about 63–79% of the gap, an older slab calculation
-   gives 41–60%, and the rest is unexplained. The two percentages answer different questions: 55.0% is what
-   is left after other causes; 63–79% is a direct estimate of the secondaries. Neither is pre-registered.
+   flight data to RAD's shielding: four variants give 63–79% of the gap, an older slab calculation 41–60%. That is a
+   spread of central values, not an interval: RAD's own error alone moves it to 52–98%. The two percentages answer
+   different questions: 55.0% is what is left after upper bounds for other causes; 63–79% is a direct, post-hoc
+   estimate of the secondaries. Only the threshold "remainder above 50%" was pre-registered, for D = 0.458.
 4. **Why was П1 falsified?**
    П1 predicted that H₂ < CH₄ < PE < water < Al holds in at least 95% of draws when every material has
    its own ±4.3% stopping-power uncertainty. It held in only 82.7–85.5%, because the model separates
-   polyethylene and water by just 1.4–3.3% in H. So "PE beats water" is not supported; "hydrogen-rich
-   beats aluminium" is robust.
+   polyethylene and water by just 1.4–3.3% in H. The share depends on the assumed error (at ±2% it would be about
+   98–99%) and is not the probability that the order is right. So "PE beats water" is not resolved at the 95% level;
+   "hydrogen-rich beats aluminium" is robust to this error.
 5. **Isn't a falsified hypothesis a weakness?**
    No — pre-registration exists so that a prediction can fail: the 95% threshold was committed before the
    run (`651e99b`) and never changed. The falsification narrowed the claim to what the model supports.
@@ -74,9 +78,10 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
     40 g/cm²), polyethylene by 11.6% at 20 g/cm². That survives input uncertainty; "PE beats water" does not
     (П1); and it is a primaries-only model result, not a measurement.
 15. **What did you do and what did the AI do?**
-    `[AUTHOR WRITES THIS — 2–3 sentences]` Frame: physics, assumptions, hypotheses and thresholds were the
-    author's decisions; an AI assistant wrote code and text drafts; no number is taken on trust — tests and
-    the JSON cross-check recompute it. Log: `AI_USAGE_LOG.md`.
+    `[AUTHOR WRITES THIS — 2–3 sentences]` Keep four things apart: what I decided and can explain (name only what is
+    true); what I wrote with an AI assistant; what the assistant wrote and I checked; and that I answer for every
+    scientific claim. The exact split cannot be reconstructed from git: some AI commits carry my signature. Fill in
+    `AI_USAGE_LOG.md` §1–§2 first; they are still empty, so do not cite them as a record of my decisions yet.
 
 ---
 
@@ -84,9 +89,9 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
 
 Because the gap is *the finding*, not a defect I failed to fix. The model transports GCR
 primaries (plus simplified projectile fragmentation) and deliberately omits the secondary
-particles produced inside the spacecraft shell. The measured gap tells you the size of that
-omission: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
-same SEP events excluded as in the dose average). Its structure confirms the explanation — the dose-equivalent
+particles produced inside the spacecraft shell. The measured gap is probably mainly that
+omission, though input errors and the silicon-to-water factor also enter it: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
+same SEP events excluded as in the dose average). Its structure is consistent with the explanation — the dose-equivalent
 gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (4.995 vs 3.82) for the same physical reason (no
 fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. A model fitted to the
 measurement would not have that coherent structure; it would just match.
@@ -167,7 +172,9 @@ them as lost instead of inventing a product. The rest is heavy ions breaking int
 fragments: the charge is conserved, but dose goes as z², and the fragments of iron carry only
 about 0.65 of its z². Neither part adds the secondary dose RAD measures, so D cannot rise here.
 If I kept the protons, D would be 0.243, ⟨Q⟩ 4.278 and the polyethylene advantage 30.4% instead
-of 33.3% — I state that alternative rather than hide it.
+of 33.3% — I state that alternative rather than hide it. 33.3% is the central output of this mode, not a validated
+value: the cross-section formula is 1.2–1.85 times too large for hydrogen, and with the simplifications I could test
+removed the advantage is 26–33%.
 
 **Q: Why ICRP-60 Q(L) instead of ICRP-103?**
 
@@ -207,9 +214,9 @@ replaced by the zero-thickness and PSTAR checks.
 
 A fully transparent, CI-gated measurement of how far primary-particle transport with cited constants gets
 you on deep-space dose: stopping power to ≤1.55% of NIST, dose-equivalent to 0.75× of MSL/RAD
-with the discrepancy structure explained and quantified (the missing piece is secondary
-charged particles and target fragments; measured neutrons are only ~2–3% of the deficit — Köhler 2015), an
+with the discrepancy broken down (the missing piece is probably mainly secondary
+charged particles and target fragments; measured neutrons are ~2–3% of the deficit in size — Köhler 2015), an
 input-uncertainty budget built from published comparisons, and a tested, monotonic
 material ranking of the model (a property of the model, not compared with a measurement) (hydrogen-rich beats aluminium; H₂ beats Al by up to
-44.2% at equal mass; robust to input uncertainty for hydrogen-rich vs Al, not for PE vs water — П1). Plus a reproducibility standard — every number on the site is computed
+44.2% at equal mass, 40 g/cm², primaries only; robust to input uncertainty for hydrogen-rich vs Al, not for PE vs water — П1). Plus a reproducibility standard — every number on the site is computed
 in the browser from the same code the tests gate.
