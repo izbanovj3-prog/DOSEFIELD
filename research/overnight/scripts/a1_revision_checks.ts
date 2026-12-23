@@ -39,7 +39,7 @@ console.log(`  terms, mGy/day: neutrons ${neutrons.toFixed(4)}, inputs ${inputs.
 const mult = 1 - (model * (1 + inputs / model) * (1 + geometry / model) + neutrons - model) / gap0;
 console.log(`  inputs and geometry multiplied instead of added: remainder ${pc(mult)} %`);
 console.log('  f      RAD in water  gap     remainder   % of the gap at this f   % of the published 0.194 gap');
-for (const [f, src] of [[0.481 / RAD_SI, 'first RAD value, Zeitlin 2013'], [0.458 / RAD_SI, 'revised RAD value, Guo 2015'], [1.33, 'CRaTER'], [1.3, 'LND'], [1.22, 'stopping-power ratio of this model, no delta-ray escape']] as [number, string][]) {
+for (const [f, src] of [[0.481 / RAD_SI, 'first RAD value 0.481 (quoted in Guo 2015, note 2) / 0.332; the factor itself is derived here'], [0.458 / RAD_SI, 'Guo 2015, section 2'], [1.33, 'CRaTER, Schwadron 2012, eq. B1'], [1.3, 'LND, Zhang 2020, Introduction'], [1.24, 'HERA on Artemis I, George 2024, Methods; +/- 5 %'], [1.22, 'stopping-power ratio of this model, no delta-ray escape'], [1.21, 'Geant4, 0.3 mm slabs, lunar surface, Matthia & Berger 2024, Table 3 note']] as [number, string][]) {
   const gap = RAD_SI * f - model, rest = gap - explained;
   console.log(`  ${f.toFixed(2)}   ${(RAD_SI * f).toFixed(3)}         ${gap.toFixed(3)}   ${rest.toFixed(3)}       ${pc(rest / gap)}                    ${pc(rest / gap0)}   ${src}`);
 }
@@ -171,3 +171,13 @@ for (const s of [S0, 0.03, 0.02, 0.0155]) console.log(`  same 1000 draws, error 
 const rng = mulberry32(20261223), N = 100000;
 const draws = Array.from({ length: N }, () => ({ z: SHIELD_RANK.map(() => standardNormal(rng)), W: rng() * 130 }));
 for (const s of [S0, 0.03, 0.02, 0.0155]) console.log(`  ${N} new draws,  error +/- ${pc(s, 2)} %: ${TS.map((t) => pc(draws.filter((d) => keeps(d.z.map((z) => 1 + s * z), t, d.W)).length / N)).join(' / ')} %`);
+// Is "hydrogen-rich beats aluminium" safe from the same error? Count the draws where water or polyethylene is not below aluminium.
+const rng2 = mulberry32(20261224), M2 = 2_000_000, AL = SHIELD_RANK.indexOf('aluminum');
+for (const [name, m] of [['water', SHIELD_RANK.indexOf('water')], ['polyethylene', SHIELD_RANK.indexOf('polyethylene')]] as const) {
+  let n = 0;
+  for (let i = 0; i < M2; i++) {
+    const t = TS[i % TS.length]!, W = rng2() * 130;
+    if (lnH(m, t * (1 + S0 * standardNormal(rng2)), W) >= lnH(AL, t * (1 + S0 * standardNormal(rng2)), W)) n++;
+  }
+  console.log(`  ${name} not below aluminium, error +/- 4.29 %: ${n} of ${M2} draws`);
+}
