@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="Liberation Sans,Arial,sans-serif" font-size="13"><rect width="760" height="380" fill="#fff"/><text x="62" y="20" font-size="15" font-weight="bold" fill="#191919">У полного кода есть минимум, у модели его нет</text>
+<line x1="62" x2="570" y1="330.0" y2="330.0" stroke="#e4e4e4"/><text x="54" y="334.0" text-anchor="end" fill="#666">0</text>
+<line x1="62" x2="570" y1="259.0" y2="259.0" stroke="#e4e4e4"/><text x="54" y="263.0" text-anchor="end" fill="#666">250</text>
+<line x1="62" x2="570" y1="188.0" y2="188.0" stroke="#e4e4e4"/><text x="54" y="192.0" text-anchor="end" fill="#666">500</text>
+<line x1="62" x2="570" y1="117.0" y2="117.0" stroke="#e4e4e4"/><text x="54" y="121.0" text-anchor="end" fill="#666">750</text>
+<line x1="62" x2="570" y1="46.0" y2="46.0" stroke="#e4e4e4"/><text x="54" y="50.0" text-anchor="end" fill="#666">1000</text>
+<text x="62.0" y="348" text-anchor="middle" fill="#666">0</text>
+<text x="163.6" y="348" text-anchor="middle" fill="#666">20</text>
+<text x="265.2" y="348" text-anchor="middle" fill="#666">40</text>
+<text x="366.8" y="348" text-anchor="middle" fill="#666">60</text>
+<text x="468.4" y="348" text-anchor="middle" fill="#666">80</text>
+<text x="570.0" y="348" text-anchor="middle" fill="#666">100</text>
+<text x="316.0" y="370" text-anchor="middle" fill="#666">толщина алюминия, г/см²</text><text x="62" y="38" fill="#666">H, мЗв/год</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2.2" stroke-linejoin="round"  points="62.0,68.9 72.2,94.5 87.4,133.1 112.8,166.6 138.2,187.2 163.6,197.5 189.0,203.8 214.4,203.8 265.2,199.8 316.0,192.8 366.8,180.1 468.4,163.6 570.0,156.6"/>
+<circle cx="570.0" cy="156.6" r="4" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="160.6" fill="#191919">Geant4 [3]</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2.2" stroke-linejoin="round"  points="62.0,46.5 72.2,74.7 87.4,104.8 112.8,135.8 138.2,156.8 163.6,172.7 189.0,185.4 214.4,195.9 265.2,212.6 316.0,225.3 366.8,235.4 468.4,250.7 570.0,261.7"/>
+<circle cx="570.0" cy="261.7" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="261.7" fill="#191919">DOSEFIELD,</text>
+<text x="580.0" y="276.7" fill="#191919">только первичные</text>
+<polyline fill="none" stroke="#00b894" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray='6 4' points="72.2,83.5 87.4,123.5 112.8,165.8 138.2,194.0 163.6,214.6 189.0,230.2 214.4,242.5 265.2,260.4 316.0,272.7 366.8,281.6 468.4,293.4 570.0,301.0"/>
+<circle cx="570.0" cy="301.0" r="4" fill="#00b894" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="301.0" fill="#191919">DOSEFIELD,</text>
+<text x="580.0" y="316.0" fill="#191919">фрагментация</text></svg>

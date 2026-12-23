@@ -121,7 +121,7 @@ export const EN: Record<string, string> = {
   'index.sens.foot':
     "Each row: the mission total recomputed after the stated change, relative to the current configuration — read from the same curves the chart plots (no extra model runs, no approximations beyond the chart's own 1 g/cm² grid). Duration is exactly linear by model construction (constant GCR rate, no solar-cycle variation). Solar modulation W has no row because its effect requires a full recompute — drag the W slider to see it live.",
   'index.sens.noteCurve': 'same curve the chart plots',
-  'index.sens.noteRanking': 'validated H-content ranking',
+  'index.sens.noteRanking': 'model ranking by H content',
   'index.sens.twoLayer': 'Layer sensitivities: switch to single-layer view',
   'index.sens.twoLayerNote': 'two-layer doses come from the worker, not the plotted curves — no stale numbers shown',
   'index.sens.duration': 'Mission duration +20%',

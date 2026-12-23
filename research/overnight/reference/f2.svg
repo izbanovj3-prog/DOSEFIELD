@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="Liberation Sans,Arial,sans-serif" font-size="13"><rect width="760" height="380" fill="#fff"/><text x="62" y="20" font-size="15" font-weight="bold" fill="#191919">Geant4 лежит между двумя простыми гипотезами</text>
+<line x1="62" x2="570" y1="330.0" y2="330.0" stroke="#e4e4e4"/><text x="54" y="334.0" text-anchor="end" fill="#666">1,5</text>
+<line x1="62" x2="570" y1="235.3" y2="235.3" stroke="#e4e4e4"/><text x="54" y="239.3" text-anchor="end" fill="#666">2,0</text>
+<line x1="62" x2="570" y1="140.7" y2="140.7" stroke="#e4e4e4"/><text x="54" y="144.7" text-anchor="end" fill="#666">2,5</text>
+<line x1="62" x2="570" y1="46.0" y2="46.0" stroke="#e4e4e4"/><text x="54" y="50.0" text-anchor="end" fill="#666">3,0</text>
+<text x="62.0" y="348" text-anchor="middle" fill="#666">0</text>
+<text x="163.6" y="348" text-anchor="middle" fill="#666">10</text>
+<text x="265.2" y="348" text-anchor="middle" fill="#666">20</text>
+<text x="366.8" y="348" text-anchor="middle" fill="#666">30</text>
+<text x="468.4" y="348" text-anchor="middle" fill="#666">40</text>
+<text x="570.0" y="348" text-anchor="middle" fill="#666">50</text>
+<text x="316.0" y="370" text-anchor="middle" fill="#666">толщина алюминия, г/см²</text><text x="62" y="38" fill="#666">доза при 400 МВ / доза при 1000 МВ (ось начинается с 1,5)</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2.2" stroke-linejoin="round"  points="112.8,62.0 163.6,85.8 224.6,103.8 265.2,112.8 316.0,122.0 366.8,129.7 468.4,142.0 570.0,151.8"/>
+<circle cx="570.0" cy="151.8" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="155.8" fill="#191919">мультипликативная</text>
+<polyline fill="none" stroke="#ee7fac" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray='6 4' points="112.8,84.2 163.6,116.3 224.6,141.3 265.2,154.3 316.0,166.0 366.8,177.7 468.4,193.2 570.0,204.3"/>
+<circle cx="570.0" cy="204.3" r="4" fill="#ee7fac" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="205.3" fill="#191919">промежуточная, m = ½</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2.2" stroke-linejoin="round"  points="112.8,69.5 163.6,104.5 224.6,129.3 265.2,148.8 316.0,166.1 366.8,181.9 468.4,207.6 570.0,227.4"/>
+<circle cx="570.0" cy="227.4" r="4" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="236.4" fill="#191919">Geant4 [3]</text>
+<polyline fill="none" stroke="#f2a600" stroke-width="2.2" stroke-linejoin="round"  points="112.8,115.0 163.6,162.0 224.6,200.6 265.2,222.1 316.0,240.7 366.8,261.6 468.4,288.0 570.0,307.3"/>
+<circle cx="570.0" cy="307.3" r="4" fill="#f2a600" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="311.3" fill="#191919">аддитивная</text></svg>

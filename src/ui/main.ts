@@ -21,7 +21,7 @@ applyStatic();
 const NASA_CAREER_LIMIT_MSV = 600; // NASA-STD-3001 career effective-dose limit
 
 // Ordered ramp, mirrors :root in styles.css — luminance falls monotonically along the
-// validated ranking H2 < CH4 < PE < water < Al, so the colour carries the result.
+// model ranking H2 < CH4 < PE < water < Al, so the colour carries the result.
 /**
  * Canvas colours are read from the stylesheet, not restated here.
  *
@@ -555,7 +555,7 @@ function sensitivityRows(): SensRow[] | null {
       });
     }
     // switch to the best-ranked material at the same areal density
-    const bestKey = 'hydrogen' as const; // validated rank: H₂ < CH₄ < PE < water < Al
+    const bestKey = 'hydrogen' as const; // model rank: H₂ < CH₄ < PE < water < Al
     if (state.material !== bestKey) {
       const Hb = interp(curves[bestKey]!, state.thickness).H;
       rows.push({

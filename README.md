@@ -562,12 +562,17 @@ How to install and run everything is in [Run locally](#run-locally) at the top o
 
 ## Status: all phases complete
 
-The required MVP (Phases 1–4) and the optional Phase 5 are **done and validated against NIST PSTAR
-and NASA MSL/RAD**; the v2.0 product features (multi-layer shielding, mission presets, dose
+The required MVP (Phases 1–4) and the optional Phase 5 are **done and compared with NIST PSTAR
+(agrees within 1.55 % at ≥ 10 MeV) and NASA MSL/RAD (absorbed dose 0.58×, dose-equivalent 0.75× of the
+measurement)**; the v2.0 product features (multi-layer shielding, mission presets, dose
 timeline — above) ship on top without touching the validation gates. Possible future extensions
 (explicitly *not* attempted here): transport of the secondary field made in the shield — mainly
 charged secondaries and target fragments, with neutrons a minor part (the absorbed-dose gap), multi-generation fragmentation cascades, 3-D geometry, and energy-dependent nuclear
 cross-sections — i.e. the territory HZETRN/OLTARIS occupy.
+
+**Version numbers.** `1.0.1` (`package.json`, `CITATION.cff`, tag `paper1-v1.0.1`, Zenodo) is the version of
+the archived code and the frozen numbers. `v2.3` in the page header is the release label of the website
+(`src/ui/version.ts`, `CHANGELOG.md`). They count different things and are not expected to match.
 
 ## Author
 

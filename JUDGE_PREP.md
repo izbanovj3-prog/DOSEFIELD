@@ -24,7 +24,11 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
 3. **How do you know the gap is secondaries?**
    Not directly — the secondary contribution is not computed here, and I say so. By exclusion: neutrons,
    input uncertainty and uneven shielding together close only 45.0% of the 0.194 mGy/day deficit; the
-   remaining 55.0% is compatible with secondary charged particles and target fragments.
+   remaining 55.0% is compatible with secondary charged particles and target fragments. A separate
+   post-hoc check in silicon (332 vs 216 µGy/day, `evidence/free_space_check_2026-12/`) scales Artemis-I
+   flight data to RAD's shielding: secondaries explain about 63–79% of the gap, an older slab calculation
+   gives 41–60%, and the rest is unexplained. The two percentages answer different questions: 55.0% is what
+   is left after other causes; 63–79% is a direct estimate of the secondaries. Neither is pre-registered.
 4. **Why was П1 falsified?**
    П1 predicted that H₂ < CH₄ < PE < water < Al holds in at least 95% of draws when every material has
    its own ±4.3% stopping-power uncertainty. It held in only 82.7–85.5%, because the model separates
@@ -66,8 +70,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
     Monte Carlo gives a 68% half-width of 19.0% and 16.1%, so the nominal band is slightly conservative.
     Neither closes the D gap — that is model-form error, not input error.
 14. **What is the practical conclusion?**
-    Hydrogen content decides GCR shielding: at equal areal density liquid hydrogen beats aluminium by up to
-    44.2%, polyethylene by 11.6% at 20 g/cm². That survives input uncertainty; "PE beats water" does not
+    Hydrogen-rich materials beat aluminium: at equal areal density liquid hydrogen by up to 44.2% (at
+    40 g/cm²), polyethylene by 11.6% at 20 g/cm². That survives input uncertainty; "PE beats water" does not
     (П1); and it is a primaries-only model result, not a measurement.
 15. **What did you do and what did the AI do?**
     `[AUTHOR WRITES THIS — 2–3 sentences]` Frame: physics, assumptions, hypotheses and thresholds were the
@@ -206,6 +210,6 @@ you on deep-space dose: stopping power to ≤1.55% of NIST, dose-equivalent to 0
 with the discrepancy structure explained and quantified (the missing piece is secondary
 charged particles and target fragments; measured neutrons are only ~2–3% of the deficit — Köhler 2015), an
 input-uncertainty budget built from published comparisons, and a tested, monotonic
-material ranking of the model (a property of the model, not compared with a measurement) (hydrogen content decides shielding quality; H₂ beats Al by up to
+material ranking of the model (a property of the model, not compared with a measurement) (hydrogen-rich beats aluminium; H₂ beats Al by up to
 44.2% at equal mass; robust to input uncertainty for hydrogen-rich vs Al, not for PE vs water — П1). Plus a reproducibility standard — every number on the site is computed
 in the browser from the same code the tests gate.

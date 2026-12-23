@@ -348,8 +348,10 @@ iron alone carries **27%** of the dose-equivalent. Solar maximum (W = 130): **0.
 
 Shielding, at equal areal density, dose-equivalent increases strictly along
 **H₂ < CH₄ < polyethylene < water < aluminium** at *every* thickness tested from 5 to 40 g/cm².
-The ranking is by hydrogen content (electrons per gram, ⟨Z/A⟩) and is asserted as a monotonicity
-test, not an eyeballed trend. Polyethylene — the best solid — beats aluminium by **11.6%** at
+The ranking follows hydrogen content (electrons per gram, ⟨Z/A⟩) and is asserted as a monotonicity
+test, not an eyeballed trend. It is a property of the model's central values, not a measurement: with
+independent stopping-power errors per material the full order survives in only 82.7–85.5% of draws,
+because polyethylene and water swap (П1 falsified, `evidence/daryn/02_ranking_robustness/`). Polyethylene — the best solid — beats aluminium by **11.6%** at
 20 g/cm²; hydrogen by up to **44.2%**. Shielding shows strong diminishing returns:
 H(0) = **2.936** → H(40 g/cm²) = **1.170 mSv/day**, only 60% reduction across 40 g/cm², because
 slowing primaries raises their LET and therefore Q.
@@ -415,7 +417,7 @@ Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm
 
 ```
 npm run typecheck   → 0 errors
-npm test            → 190/190 pass (9 files) at the numeric freeze; 226/226 (13 files) after the 2026-11 audit
+npm test            → 190/190 pass (9 files) at the numeric freeze; the current count is in README.md
 npm run build       → clean
 npm run validate:phase1..5 → phases 1, 3, 4, 5 GATE PASS; phase 2 report-only (no gate)
 npm run report      → regenerates byte-identical output (no drift)
@@ -460,9 +462,9 @@ factors of two are not uncommon" (Hassler & Norbury 2017, *LSSR* **14**, 1). No 
 value for the MSL **cruise** configuration was found, so that row is left as *not available* here
 and in the README rather than estimated.
 
-**Placement, in one sentence:** DOSEFIELD is a simplified one-dimensional model, independently
-validated at two levels — micro-physics against NIST PSTAR and integral cruise dose against NASA
-MSL/RAD — built for education and portfolio use, with its region of validity measured and stated
+**Placement, in one sentence:** DOSEFIELD is a simplified one-dimensional model, checked against
+independent data at two levels — micro-physics agrees with NIST PSTAR, and the integral cruise dose is
+compared with NASA MSL/RAD, where absorbed dose is 0.58× of the measurement — built for education and portfolio use, with its region of validity measured and stated
 rather than assumed; it is not a substitute for HZETRN or OLTARIS and should not be used for
 mission planning.
 
@@ -544,7 +546,7 @@ Methods page renders at the end of the page.
 ```
 npm ci
 npm run typecheck
-npm test                    # 226 tests (190 at the numeric freeze), incl. the PSTAR data-driven suite
+npm test                    # 190 tests at the numeric freeze, current count in README.md; incl. the PSTAR data-driven suite
 npm run validate:phase1     # NIST PSTAR stopping power + CSDA range
 npm run validate:phase2     # GCR spectrum → dose → LET → Q(L)
 npm run validate:phase3     # shielding transport + material ranking
