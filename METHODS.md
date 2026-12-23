@@ -112,7 +112,7 @@ values against an independent calculation.
 **Labeled omissions:** shell (−C/Z), Barkas (z³), Bloch (z⁴) corrections. Consequence,
 measured against NIST PSTAR every CI run: ≤ 1.55% error above 10 MeV, ≤ 4.03% down to 1 MeV.
 
-CSDA range (`range.ts`): R(T) = ∫₀ᵀ dE / S(E), integrated numerically; validated against
+CSDA range (`range.ts`): R(T) = ∫₀ᵀ dE / S(E), integrated numerically; checked against
 PSTAR proton ranges in Al to < 0.4% (9.975 vs 10.01 g/cm² at 100 MeV, 412.191 vs 412.4 at 1 GeV).
 
 ## 4. Heavy ions (`src/physics/effectiveCharge.ts`, `ionStopping.ts` — Phase 2)
@@ -273,7 +273,7 @@ being trustworthy.
 | Q(L) three-branch quality function | ICRP Publication 60 (1991), *Annals of the ICRP* 21(1–3) | `src/physics/qualityFactor.ts` |
 | GCR differential flux coefficients (28 species, DLR-modified ISO 15390 fit to Badhwar–O'Neill) | D. Matthiä, T. Berger, A.I. Mrigakshi, G. Reitz, *Adv. Space Res.* **51** (2013) 329, doi:10.1016/j.asr.2012.09.022 — coefficients transcribed from the reference implementation `ssc-maire/CosRayModifiedISO` | `data/gcr/matthia2013.ts` |
 | Effective-charge convention z_eff(Z, β) | W.H. Barkas, *Nuclear Research Emulsions* (1963) | `src/physics/effectiveCharge.ts` |
-| Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950); arXiv:physics/0611105 uses the same pair and cites He & Price, *Z. Phys. A* **348** (1994) 105, not checked here | `src/physics/fragmentation.ts` |
+| Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950); two later papers use the same pair but name different originals: arXiv:physics/0611105 cites He & Price, *Z. Phys. A* **348** (1994) 105, and arXiv:1401.4897 cites Chen et al., *Phys. Rev. C* **49** (1994) 3200; neither original has been checked | `src/physics/fragmentation.ts` |
 | MSL/RAD cruise measurements used as the comparison target | C. Zeitlin et al., *Science* **340** (2013) 1080, doi:10.1126/science.1235989; J. Guo et al., *A&A* **577** (2015) A58, doi:10.1051/0004-6361/201525680 | `data/rad/zeitlin2013.ts` |
 | Cruise neutron component | J. Köhler et al., *Life Sci. Space Res.* **5** (2015) 6, doi:10.1016/j.lssr.2015.03.001 | quoted in §1.2 and §11.3 |
 | GCR-model accuracy versus AMS-02 (±20%, full spectrum) | J.W. Norbury, K. Whitman, K. Lee, T.C. Slaba, F.F. Badavi, *Life Sci. Space Res.* **18** (2018) 64, Table 1 | `src/validation/uncertainty.ts` |
@@ -360,7 +360,7 @@ The ranking follows hydrogen content (electrons per gram, ⟨Z/A⟩) and is asse
 test, not an eyeballed trend. It is a property of the model's central values, not a measurement: with
 independent stopping-power errors per material the full order survives in only 82.7–85.5% of draws,
 because polyethylene and water swap (П1 falsified, `evidence/daryn/02_ranking_robustness/`). That share is conditional on
-the assumed ±4.3% error (about 98–99% at ±2%) and is not the probability that the order is right. Polyethylene — the best solid — beats aluminium by **11.6%** at
+the assumed ±4.3% error (about 98–99% at ±2%), has a sampling error of about ±1.2 points and is not the probability that the order is right. Polyethylene — the best solid — beats aluminium by **11.6%** at
 20 g/cm²; hydrogen by up to **44.2%** (at 40 g/cm², primaries only). Shielding shows strong diminishing returns:
 H(0) = **2.936** → H(40 g/cm²) = **1.170 mSv/day**, only 60% reduction across 40 g/cm², because
 slowing primaries raises their LET and therefore Q.

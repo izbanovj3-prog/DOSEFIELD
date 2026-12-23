@@ -1,7 +1,7 @@
 # DOSEFIELD — Validation & Results Report
 
 *A scientifically-honest 1D deep-space radiation dose & shielding model.*
-**Stopping power is validated against the NIST PSTAR tables (within 1.55% at ≥10 MeV). The dose is only compared
+**Stopping power is benchmarked against the NIST PSTAR tables (within 1.55% at ≥10 MeV). The dose is only compared
 with NASA MSL/RAD, and the comparison is not an independent validation.**
 
 PSTAR is itself a calculated reference that uses the same mean excitation energies, so agreement with it checks the

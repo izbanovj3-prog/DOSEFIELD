@@ -100,7 +100,7 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 | **П3** второе измерение | D-отношение ∈ [0,50; 0,70], ⟨Q⟩-отношение > 1 | нет данных |
 | 04 индексы Соболя | главный вход — поток (S_T > 0,7), ΣS_i = 1,0 ± 0,1 | поток 0,90 / 0,85; ΣS_i 0,725 — эта часть не выполнена |
 | 05 повторяемость | 4 проверки (повтор, seed, N, сетка) | подтверждён |
-| 06 бюджет дефицита | остаток > 50 % дефицита (D_изм = 0,458) | подтверждён: 55,0 % при множителе «кремний → вода» 1,38; при 1,30 было бы 48 %, при 1,22 — 38 % ([раздел F](evidence/free_space_check_2026-12/RESULTS.md)) |
+| 06 бюджет дефицита | остаток > 50 % дефицита (D_изм = 0,458) | подтверждён: 55,0 % при множителе «кремний → вода» 1,38; при других множителях из литературы, 1,21–1,45, было бы 37–60 % ([раздел F](evidence/free_space_check_2026-12/RESULTS.md)) |
 | 07 скорость | кривая сайта < 1 с | **опровергнут**: 1,04 с |
 
 **Команды.**
@@ -239,21 +239,21 @@ model sits relative to published work &nbsp;·&nbsp; plots:
 > **Scope — read this first.** A *tractable deterministic one-dimensional model* — a uniform
 > spherical shell (the same areal density in every direction), with transport along each ray in the
 > continuous-slowing-down approximation — **not** a reimplementation
-> of HZETRN/OLTARIS. Every approximation is labeled in the code and the report; the credibility is
-> the validation number, not the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
+> of HZETRN/OLTARIS. Every approximation is labeled in the code and the report; the credibility rests
+> on the comparison numbers below, not on the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
 > NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise dose-equivalent ratio of **0.75** (primaries only, at the
 > Oulu-neutron-monitor-derived W = 47.50, SEP days excluded; inside the
 > ~2× bar). The one honest gap — absorbed dose under-predicted (0.58×) because the secondary field
-> produced in the spacecraft (mainly secondary charged particles and target fragments; the measured
-> cruise neutron dose rate, 3.8 ± 1.2 µGy/day, is ~2 % of the gap — ~3 % for the 6 ± 2 µGy/day
-> full-spectrum extrapolation, Köhler et al. 2015)
+> produced in the spacecraft (by exclusion mainly secondary charged particles and target fragments, whose dose
+> is not calculated here; the measured cruise neutron dose rate, 3.8 ± 1.2 µGy/day, equals ~2 % of the gap in size,
+> ~3 % for the 6 ± 2 µGy/day full-spectrum extrapolation, Köhler et al. 2015)
 > is not transported — is documented, not hidden. No constant is fitted to the validation data.
 
 ## Status — MVP compared with NIST PSTAR and MSL/RAD + fragmentation · CI-gated · deployed live
 
-### Phase 1 — physics core + NIST PSTAR validation
+### Phase 1 — physics core + NIST PSTAR benchmark
 
-Phase 1 builds the energy-loss engine and proves it against NIST PSTAR **before** any
+Phase 1 builds the energy-loss engine and checks it against NIST PSTAR (a calculated reference, not a measurement) **before** any
 dose code, per the build plan.
 
 - **Bethe–Bloch** electronic mass stopping power `−(1/ρ)dE/dx` with the **Sternheimer
@@ -331,7 +331,9 @@ hydrogen content (⟨Z/A⟩). Hydrogen is ~44% below aluminium at 40 g/cm², pol
 Input uncertainty leaves "hydrogen-rich shields beat aluminium" standing, but not "polyethylene beats water": with
 an independent ±4.3% stopping-power error per material the full order holds in 82.7–85.5% of draws, below the
 pre-registered 95% (П1 falsified, [`evidence/daryn/02_ranking_robustness`](evidence/daryn/02_ranking_robustness/RESULTS.md)).
-That share is conditional on the assumed error (about 98–99% at ±2%); it is not the probability that the order is right.
+That share has a sampling error of about ±1.2 points (1000 draws) and is conditional on the assumed error (about 98–99% at ±2%);
+it is not the probability that the order is right. The same error put water level with or above aluminium in 33 of 2 million
+draws and polyethylene in none (post-hoc, `research/overnight/scripts/a1_revision_checks.ts`).
 The range table reproduces NIST PSTAR proton ranges in Al to <0.4% (9.98 vs 10.01, 412.2 vs
 412.4 g/cm²), and t=0 reduces exactly to the Phase-2 free-space dose. Aluminium shows
 diminishing returns (only ~60% reduction across 40 g/cm²). 
@@ -343,9 +345,10 @@ diminishing returns (only ~60% reduction across 40 g/cm²).
 - *Fragments produced*: what comes out of a collision is an assumption of the Phase 5 mode, not a calculation.
 - *Transport of secondaries* made in the shield itself (protons, target fragments, neutrons): not modelled in any mode.
 - *Dose*: so the interaction probability alone does not give the dose of the secondary field, and the full advantage of
-  polyethylene is not computed here.
+  polyethylene is not computed here. Full transport codes find more reasons for it, which this model lacks: hydrogen slows and
+  absorbs neutrons better, and target fragmentation is smaller (Norman et al., NASA NTRS 20170005580, section I).
 
-### Phase 4 — MSL/RAD cruise-dose validation + auto-generated report
+### Phase 4 — MSL/RAD cruise-dose comparison + auto-generated report
 
 - **RAD comparison** — model dose-equivalent behind ≈16 g/cm² of aluminium at the cruise modulation
   W = 47.50 (Oulu neutron-monitor mean over the Zeitlin et al. 2013 averaging window, 6 Dec 2011 –
@@ -361,7 +364,7 @@ diminishing returns (only ~60% reduction across 40 g/cm²).
 | dose-equivalent | 1.318 | 1.75 mSv/day | **0.75** |
 | mean ⟨Q⟩ | 4.995 | 3.82 | **1.31** |
 
-**Result (spec validation #2):** within the ~2× bar; the measured 1.75 mSv/day lies *above* the
+**Result (one comparison with a measurement, not an independent validation):** within the ~2× bar; the measured 1.75 mSv/day lies *above* the
 model's W/shielding bracket (1.21–1.48 mSv/day for W 47.50–49.88 × 10–20 g/cm²). The disagreement is physically coherent:
 absorbed dose is *under*-predicted (missing spacecraft secondaries) while ⟨Q⟩ is *over*-predicted
 (no fragmentation to break HZE ions into lower-LET fragments) — partly cancelling in H. Both point

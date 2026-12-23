@@ -25,8 +25,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
    Not directly — the secondary contribution is not computed here, and I say so. By exclusion: neutrons,
    input uncertainty and uneven shielding together close only 45.0% of the 0.194 mGy/day deficit; the
    remaining 55.0% is compatible with secondary charged particles and target fragments. That 55.0% holds for RAD's
-   silicon-to-water factor of 1.38; with the other published factors (1.30, 1.33) the same sum gives 48–51%, with
-   the limiting 1.22 it gives 38%. So the remainder is not uniquely determined. A separate
+   silicon-to-water factor of 1.38; with the other factors in the literature (1.21, 1.24, 1.30, 1.33, 1.45) the same sum
+   gives 37–60%, and below about 1.32 it is under half. So the remainder is not uniquely determined. A separate
    post-hoc check in silicon (332 vs 216 µGy/day, `evidence/free_space_check_2026-12/`) scales Artemis-I
    flight data to RAD's shielding: four variants give 63–79% of the gap, an older slab calculation 41–60%. That is a
    spread of central values, not an interval: RAD's own error alone moves it to 52–98%. The two percentages answer
