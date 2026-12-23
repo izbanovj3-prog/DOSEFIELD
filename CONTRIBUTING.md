@@ -8,7 +8,8 @@ every other consideration, so please read it before opening a pull request.
 
 **No parameter may be fitted to a validation target.**
 
-Every physical constant in this repository comes from a cited primary source. Nothing is
+Physical constants in this repository come from cited sources; the few whose origin is not established are marked
+as unverified (METHODS §10.1). Nothing is
 adjusted to improve agreement with NIST PSTAR, MSL/RAD, OLTARIS, or any other reference.
 Loosening a test tolerance to make a failure go away counts as fitting and will be rejected.
 

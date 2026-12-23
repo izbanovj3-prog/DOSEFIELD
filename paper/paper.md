@@ -47,7 +47,8 @@ solar modulation, currently has no small, inspectable tool to interrogate.
 
 `DOSEFIELD` is built for that gap, under one governing constraint: **no parameter is fitted to
 any validation target**. Constants are transcribed from cited sources [@codata2018; @pstar]
-(the original source of two constants of the optional fragmentation mode is not confirmed), the comparison conditions against flight data were set from the mission
+(the original source is not confirmed for two constants of the optional fragmentation mode and for the density of
+liquid methane, which does not enter any dose), the comparison conditions against flight data were set from the mission
 literature before the comparison was run, and disagreements are reported at full size rather
 than absorbed into tuning. This makes the package usable as a reference implementation and as a
 teaching object: each approximation is labelled in the code, in the generated report, and in the
@@ -69,8 +70,9 @@ a reimplementation of a full transport code. That boundary is stated in the READ
 
 # Validation
 
-Correctness is enforced by 190 automated tests (archived version `paper1-v1.0.1`) run in continuous integration, including a
-data-driven comparison against NIST PSTAR proton stopping-power tables [@pstar]: the maximum
+The archived version `paper1-v1.0.1` has 190 automated tests, run in continuous integration. They check the software:
+that the code reproduces its own numbers and stays within the set tolerances. Passing them does not show that the physics
+of the model is correct. They include a data-driven comparison against NIST PSTAR proton stopping-power tables [@pstar]: the maximum
 deviation is 1.55 % above 10 MeV across five low-Z materials, and 4.03 % including the 1–10 MeV
 region where the omitted shell correction dominates. Against the MSL/RAD Mars-cruise
 measurement [@zeitlin2013; @guo2015], evaluated at conditions set independently of the
@@ -91,12 +93,13 @@ disclosed here as a related publication; this paper does not report its results.
 
 Generative AI (Anthropic Claude, accessed via Claude Code and the Claude desktop application,
 2026) was used throughout development for code generation, refactoring, test scaffolding,
-documentation drafting, and copy-editing of this paper. All problem framing, scope decisions,
-physics choices, source selection, and the project's integrity rules — in particular the
-prohibition on fitting any parameter to a validation target and the decision to report the
-absorbed-dose gap rather than close it — were made by the human author. Every AI-assisted output
-was reviewed and validated by the author, and every numerical result in this paper and in the
-repository documentation was verified by executing the code.
+finding and comparing sources, documentation drafting, and copy-editing of this paper. The human
+author set the direction of the research, made the scientific decisions — in particular the
+prohibition on fitting any parameter to a comparison target and the decision to report the
+absorbed-dose gap rather than close it — and is responsible for the project. The author has not
+independently checked every AI-assisted output. The numerical results in this paper were recomputed
+by executing the code; automated tests show reproducibility and internal consistency, not that the
+physics is correct.
 
 # Conflicts of interest and funding
 

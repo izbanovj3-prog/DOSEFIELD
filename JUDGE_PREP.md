@@ -47,10 +47,10 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
    dose with secondaries. Uneven shielding was tested separately (20 runs) and adds at most 0.019 mGy/day.
 7. **What is new compared with OLTARIS/HZETRN?**
    Not the physics — the equations are cited, and OLTARIS with secondaries is more complete. What is new
-   is checkability: every constant traced to a source, nothing fitted, hypotheses committed before the
+   is checkability: constants traced to sources (except r₀, b and the methane density), nothing fitted, hypotheses committed before the
    runs, and the RAD gap split into parts quantitatively; anyone can recompute it from the code and git.
 8. **How do I know nothing was fitted to RAD?**
-   Constants predate the comparison; W = 47.50 comes from the Oulu monitor record and 16 g/cm² from Guo
+   Constants with an established source predate the comparison; W = 47.50 comes from the Oulu monitor record and 16 g/cm² from Guo
    et al. 2015. One function computes every number on the site and in the paper, CI reruns it on every
    push, and a direction test fails if D is ever pulled toward the measurement.
 9. **How can I check the pre-registration came first?**
@@ -93,8 +93,8 @@ particles produced inside the spacecraft shell. The measured gap is probably mai
 omission, though input errors and the silicon-to-water factor also enter it: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
 same SEP events excluded as in the dose average). Its structure is consistent with the explanation — the dose-equivalent
 gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (4.995 vs 3.82) for the same physical reason (no
-fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. A model fitted to the
-measurement would not have that coherent structure; it would just match.
+fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. Do not add
+that a fitted model would look different: that was never tested.
 Do not excuse the gap with the 2016 MSL/RAD modeling workshop. Its preface does say that "differences
 of factors of two are not uncommon" (Hassler & Norbury 2017, LSSR 14:1–2), but it compares transport codes
 with RAD on the *Martian surface*, not on the cruise, and does not say which quantity it means there.
@@ -102,7 +102,8 @@ with RAD on the *Martian surface*, not on the cruise, and does not say which qua
 **Q: How do I know you didn't fit anything to the RAD measurement?**
 
 Three structural defenses, all checkable in the repo history:
-1. Every physical constant traces to a citation that predates the comparison (CODATA,
+1. Every physical constant traces to a citation that predates the comparison, except r₀ and b of the
+   fragmentation cross-section and the density of liquid methane, whose origin is not established (CODATA,
    ICRU/NIST, ICRP-60, Matthiä 2013 coefficients transcribed verbatim from the reference
    implementation). The cruise modulation W = 47.50 is derived from the mean Oulu neutron-monitor
    count rate over the Zeitlin et al. 2013 averaging window, excluding the same five SEP events
