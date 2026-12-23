@@ -74,7 +74,7 @@ not support this yet, because §1–§3 are empty. I did not edit that file (ite
 | Phrase | Where it remains | Why |
 |---|---|---|
 | 55 % | README, `JUDGE_PREP.md`, jury sheet, evidence note, draft, insert, Fig. 8, Fig. 10, tests | Each states 1.38 or D = 0.458, or refers to a passage that does |
-| 55 % without a factor | `evidence/daryn/06…`, `PLAN.md`, `AUDIT.md`, reference copy of the audit | Frozen results and history; not edited |
+| 55 % without a factor | `evidence/daryn/` (06 and the summary), the A1 note, reference copy of the audit | Frozen results and history; not edited |
 | 28 % | Evidence note; `site_walkthrough.md:188` | The first explains why 28 % is wrong; the second is another quantity (hydrogen at 10 g/cm²) |
 | 44.2 % | README, METHODS, report, `rknp/`, draft, banner | With "40 g/cm²" |
 | "Validated Against", "exactly the ordering" | SSRN files; the draft's bibliography | Published; the bibliography must quote the real title |
