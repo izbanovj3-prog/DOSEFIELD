@@ -15,7 +15,7 @@ tags: [dosefield/dashboard]
 |---|---|
 | Main working branch | `research/overnight-audit-improvements`, contains the vault since `c22e707` |
 | Pushed: `docs/obsidian-vault` | yes, at `c22e707`. It holds all 28 commits made after `954351d`: 24 earlier ones and 4 for the vault |
-| Pushed: `research/overnight-audit-improvements` | yes, up to `d0407d3`, on 23 December 2026, with the author's approval. The vault corrections made after the integration test are a later local commit, not pushed |
+| Pushed: `research/overnight-audit-improvements` | yes, with the author's approval each time; the vault corrections after the integration test (`99644d7`) are included. For anything newer, see `git status -sb` |
 | `main` | `24f3d62` (PR 11 merged) |
 | Open pull requests | PR 12 (free-space check, `3c8d752`) and PR 10 (Daryn draft, `a7e6d1c`) |
 | This vault | on the working branch and on `docs/obsidian-vault` (pushed, `c22e707`); **not on `main`** |

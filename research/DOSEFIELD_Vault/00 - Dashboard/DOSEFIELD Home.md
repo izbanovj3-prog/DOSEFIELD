@@ -14,7 +14,7 @@ tags: [dosefield/dashboard]
 > [!important] Not finished
 > The documentation is organised. The project is not complete: author decisions are open, there is no independent validation, and nothing here has been checked by a person yet.
 
-**Snapshot, 23 December 2026.** Branch `research/overnight-audit-improvements`, pushed up to `d0407d3`. Details and how to refresh: [[Project Status]].
+**Snapshot, 23 December 2026.** Branch `research/overnight-audit-improvements`. Details and how to refresh: [[Project Status]].
 
 ## Start here
 
