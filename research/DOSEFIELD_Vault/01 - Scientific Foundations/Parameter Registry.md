@@ -32,16 +32,21 @@ Uncertainty: negligible beside the model's other errors.
 
 ## Shield materials
 
-Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physics.test.ts`, `test/highZRejection.test.ts`. Type: primary (NIST PSTAR composition pages, opened
-2026-06-16; H₂ and CH₄ 2026-06-27). Density-effect parameters: PDG 2023 tables, after Sternheimer et al. 1984, in the same file.
+Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physics.test.ts`, `test/highZRejection.test.ts`. I and the ⟨Z/A⟩ of water and polyethylene: primary (NIST PSTAR composition pages, opened
+2026-06-16; H₂ and CH₄ 2026-06-27). ⟨Z/A⟩ of aluminium, hydrogen and methane is calculated in the code from atomic masses. Density-effect parameters: PDG 2023 tables, after Sternheimer et al. 1984, in the same file.
 
 | Material | I, eV | ⟨Z/A⟩, mol/g | Density, g/cm³ | Limitation |
 |---|---|---|---|---|
 | Aluminium | 166.0 | 0.48181 | 2.6989 | largest PSTAR deviation, 1.55 % at ≥ 10 MeV |
 | Water | 75.0 | 0.55509 | 1.0 | **conflict:** the PDG summary page lists 79.7 eV; 75 matches PSTAR and the C̄ in use |
-| Polyethylene | 57.4 | 0.57034 | 0.94 | |
+| Polyethylene | 57.4 | 0.57034 | 0.94 | NIST density; the code notes that PDG lists 0.89 |
 | Liquid hydrogen | 19.2 | 0.99212 | 0.0708 | gas value of I, δ ≡ 0; PDG liquid value is 21.8 eV |
 | Methane | 41.7 | 0.62332 | 0.4226 | δ ≡ 0 |
+
+**Where the densities come from.** Aluminium, water and polyethylene: NIST, as the file header says. **Liquid hydrogen, 0.0708: PDG**, not NIST. The code line says so, and
+`evidence/high_energy_exposure.md` records 7.080 × 10⁻² from the PDG table for liquid hydrogen; the NIST entry 001 is the gas. **Liquid methane, 0.4226: `UNVERIFIED`**, the code
+names no source and the PDG table has only the gas. The header of `materials.ts` and METHODS §10.1 still credit NIST for all five; they were not changed.
+Only the density of **water** enters the dose, through LET. The others only convert g/cm² to centimetres on the site.
 
 ## Space environment
 
@@ -66,6 +71,11 @@ Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physi
 - **Verification:** checked in `evidence/geometry_audit.md`. The value belongs to the field of view, not to the full sphere.
 - **Uncertainty:** H from 1.48 to 1.23 mSv/day over the range. **Tests:** `test/phase4.test.ts`, `test/shieldingDistribution.test.ts`.
 
+### Energy limits
+- **Value:** arriving energy 10 MeV/n to 10⁵ MeV/n (100 GeV/n); energy after the shield from 1 MeV/n. **Used in:** `src/dose/doseModel.ts`, `shieldedDose.ts`, `fragmentedDose.ts`, `multiLayerDose.ts`.
+- **Source:** lower limit from the stated validity of the GCR model; upper limit and 1 MeV/n are choices. **Type:** secondary; author-entered.
+- **Verification:** checked in the code. **Uncertainty:** see [[Model Assumptions]], row 15. **Tests:** no test names them.
+
 ## Dose and nuclear physics
 
 ### Quality factor Q(L)
@@ -80,6 +90,7 @@ Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physi
   `test/auditGuards.test.ts`.
 
 ### r₀ and b of the cross section
+- **Limitation:** the cross section does not depend on energy; the effect is not quantified.
 - **Value:** r₀ = 1.35 fm, b = 0.83. **Used in:** `src/physics/fragmentation.ts:28-29`, fragmentation mode and the thickness notice.
 - **Source:** the pair was not found in Bradt & Peters 1950. arXiv:physics/0611105 credits He & Price 1994; arXiv:1401.4897 credits Chen et al. 1994. **Type:** secondary.
 - **Verification:** `UNVERIFIED`. The two papers disagree on the origin, and neither original was read. This conflict is left open.
@@ -93,14 +104,14 @@ Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physi
 
 ### MSL/RAD cruise values
 - **Value:** D 0.458 ± 0.032 mGy/day in water; H 1.75 ± 0.30 mSv/day; ⟨Q⟩ 3.82 ± 0.25. **Used in:** `data/rad/zeitlin2013.ts`.
-- **Source:** Guo et al. 2015 (D, H); Zeitlin et al. 2013 (⟨Q⟩). **Type:** D and H primary; ⟨Q⟩ read by the AI through Guo et al. only. **Verification:** see [[NASA RAD]].
+- **Source:** Guo et al. 2015 (D, H); Zeitlin et al. 2013 (⟨Q⟩). **Type:** primary, but H is calculated in the paper as ⟨Q⟩ × D; ⟨Q⟩ read by the AI through Guo et al. only. **Verification:** see [[NASA RAD]].
 - **Uncertainty:** the error of the factor 1.38 is not included. **Tests:** `test/auditGuards.test.ts`, `test/phase4.test.ts`, `test/phase5.test.ts`.
 
 ### Input uncertainty
 - **Value:** flux 20 %, stopping power 4 %, implementation ≤ 1.55 %; total 20.5 %. **Used in:** `src/validation/uncertainty.ts`.
 - **Source:** Norbury et al. 2018, Table 1 (hydrogen, full spectrum); ICRU 49 as quoted by NIST; the PSTAR check. **Type:** primary, secondary, derived.
 - **Verification:** the code records a re-reading of Norbury et al. and of the NIST page on 2026-09-27. ICRU 49 itself was not consulted.
-- **Uncertainty:** it excludes model-form error, and the value for Z ≥ 9 has no measurement behind it. `AUTHOR DECISION REQUIRED`: a species-resolved uncertainty.
+- **Uncertainty:** it excludes model-form error, and no published accuracy figure supports the value for Z ≥ 9. The ACE/CRIS check in [[Reference Comparisons]] gives ratios, not an uncertainty. `AUTHOR DECISION REQUIRED`: a species-resolved uncertainty.
 - **Tests:** `test/uncertainty.test.ts`.
 
 ### Half-interacted depth

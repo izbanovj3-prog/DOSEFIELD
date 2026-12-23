@@ -14,7 +14,7 @@ tags: [dosefield/dashboard]
 > [!important] Not finished
 > The documentation is organised. The project is not complete: author decisions are open, there is no independent validation, and nothing here has been checked by a person yet.
 
-**Snapshot, 23 December 2026.** Branch `research/overnight-audit-improvements`, commit `80076c3`. Details and how to refresh: [[Project Status]].
+**Snapshot, 23 December 2026.** Branch `research/overnight-audit-improvements`, pushed up to `d0407d3`. Details and how to refresh: [[Project Status]].
 
 ## Start here
 
@@ -29,7 +29,7 @@ tags: [dosefield/dashboard]
 | What is wrong or missing in the model? | [[Known Limitations]], [[Open Scientific Questions]] |
 | What must the author decide? | [[Author Decisions Required]]; taken: [[Decision Log]] |
 | Audits and process | [[Audit Index]], [[A1 Final Resolution]], [[GSD Workflow]] |
-| New note? | copy one from `Templates/` |
+| New note? | copy a template: [[Source Template]], [[Scientific Decision Template]], [[Experiment Template]], [[Audit Template]] |
 | Competition and papers | [[Daryn Requirements]], [[Paper Status]] |
 | What is left before submission? | [[Finalization Checklist]] |
 

@@ -19,7 +19,7 @@ tags: [dosefield/decisions, dosefield/author]
 | 3 | What did the supervisor do? | yes | `AUTHOR DECISION REQUIRED` |
 | 4 | What did the author do and what did the AI do (`AI_USAGE_LOG.md` §1–§3)? | yes | `AUTHOR DECISION REQUIRED` |
 | 5 | Revise the SSRN title and text? | no | `AUTHOR DECISION REQUIRED` |
-| 6 | Approve the public texts? Allow a push? | yes | `AUTHOR DECISION REQUIRED` |
+| 6 | Approve the public texts for a merge and a deploy? The branch itself was pushed with the author's approval on 23 December 2026 | yes | `AUTHOR DECISION REQUIRED` |
 | 7 | Do the numbers match the papers? | yes: five factors and the NASA limit | `AUTHOR DECISION REQUIRED` |
 | 8 | Which Daryn draft is the base? | no, but before submission | `AUTHOR DECISION REQUIRED` |
 | 9 | Reword two site sentences | — | decided and done, 23 December 2026 |
@@ -40,3 +40,5 @@ tags: [dosefield/decisions, dosefield/author]
 |---|---|
 | Contest section: "Астрономия" or section 3 "Физика. Инженерные науки" | `CONTEXT.md` against `rknp/passport_skeleton.md` |
 | Test count 806 in the README, 807 in the suite | `README.md`; see [[Test Evidence]] |
+| "No comparison exists for Z ≥ 9" against the ACE/CRIS comparison in the free-space check | `METHODS.md` §13 item 7, `METHODS.ru.md`, `README.md` (GCR uncertainty), `src/validation/uncertainty.ts` header; see [[Reference Comparisons]] |
+| Density of liquid hydrogen credited to NIST; the record supports PDG | `METHODS.md` §10.1, `src/physics/materials.ts` header; see [[Parameter Registry]] |

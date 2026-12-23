@@ -16,9 +16,9 @@ Listed, not being worked on. Starting any of them needs the author's word.
 | Q1 | Where do r₀ = 1.35 fm and b = 0.83 come from? | `UNVERIFIED`; two sources disagree | [closure report](../../overnight/A1_FINAL_CLOSURE_REPORT.md) §2 |
 | Q2 | Does the pattern appear on a second measurement (П3)? | no data | [A3](../../overnight/A3_LIULIN_MO_VALIDATION.md), [prereg/08](../../../prereg/08_second_measurement.md) |
 | Q3 | Which silicon-to-water factor is right? | open, 1.21–1.45 | [[NASA RAD]] |
-| Q4 | How much dose do the secondaries give? | not calculated; needs a transport code | [free-space check](../../../evidence/free_space_check_2026-12/RESULTS.md) |
+| Q4 | How much dose do the secondaries give? | not calculated; needs a transport code. Two post-hoc estimates disagree, 63–79 % and 41–60 % of the silicon gap | [free-space check](../../../evidence/free_space_check_2026-12/RESULTS.md) |
 | Q5 | Which Q definition does RAD report? | `UNVERIFIED` | closure report §1 |
-| Q6 | How uncertain is the flux at Z ≥ 9? | no measurement compared | [[Parameter Registry]] |
+| Q6 | How uncertain is the flux at Z ≥ 9? | ratios exist at 69–496 MeV/n for one solar condition; no uncertainty follows from them | [[Reference Comparisons]] |
 | Q7 | Iron on hydrogen: formula 914 mb, derived 623–859 mb | provisional; Webber et al. 1990 has direct values, only its abstract was read | closure report §2 |
 | Q8 | How does the missing dose follow solar activity (П4)? | draft only, **not preregistered** | [A4](../../overnight/A4_P4_PREREGISTRATION.md) |
 | Q9 | Where does the model stop being usable? | half-depths exist; the error map was not made, no checked reference table | [A2](../../overnight/A2_APPLICABILITY_THRESHOLD.md), [A5](../../overnight/A5_APPLICABILITY_MAP.md) |

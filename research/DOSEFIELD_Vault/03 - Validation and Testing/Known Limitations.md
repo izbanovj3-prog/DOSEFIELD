@@ -20,9 +20,11 @@ Short list by consequence. The full list has 12 items: [METHODS.md](../../../MET
 | H always falls with thickness | a minimum behind aluminium, reported by full transport codes, cannot appear | not quantified here; `UNVERIFIED` until the author checks the source |
 | Even shell in all directions | H uncertain | ratio 0.70–0.90 over the thickness family |
 | Shell, z³ and z⁴ corrections are missing | stopping power off at low energy | ≤ 1.55 % at ≥ 10 MeV, ≤ 4.03 % at 1–1000 MeV |
-| Flux for Z ≥ 9 has no comparison | unknown sign | ≈ 76 % of H at W = 0 |
+| Flux for Z ≥ 9 is only partly checked | Mg too low; Na and P too high; sign unknown above the measured energies | ≈ 76 % of H at W = 0. One post-hoc comparison, 69–496 MeV/n: [[Reference Comparisons]] |
 | Cross sections too large on hydrogen | hydrogen-rich shields look better in fragmentation mode | formula 1.2–1.85 times measurements |
 | Constant GCR, no solar particle events | mission totals are snapshots | not quantified |
+| Cosmic rays do not change with distance from the Sun | flux slightly too low beyond Earth's orbit, if the gradient quoted by Guo et al. 2015 holds | not calculated here; [[NASA RAD]] |
+| Cross sections do not depend on energy | fragmentation mode and thickness notice | not quantified |
 | Layered shields | only the single-layer limit is compared with data | no measurement |
 | Effective dose is not calculated | no statement about health limits | see [[Radiation Quantities and Units]] |
 

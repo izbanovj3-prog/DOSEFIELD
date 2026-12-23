@@ -24,12 +24,15 @@ Skipped: reproducing W from the Oulu record (the record is not in the repository
 | Material data, density effect | `test/materials.test.ts` | verification |
 | Q(L), effective charge, GCR flux | `test/phase2.test.ts` | verification |
 | Shielding, layers, order of materials | `test/phase3.test.ts` | verification of model behaviour |
-| RAD comparison | `test/phase4.test.ts` | comparison, factor-of-2 gate |
+| RAD comparison | `test/phase4.test.ts` | comparison, factor-of-2 gate on D and on H; regression pins |
 | Fragmentation | `test/phase5.test.ts` | verification |
 | Hand values, data fingerprints, guards | `test/auditGuards.test.ts` | verification |
 | Monte Carlo, thickness family, uncertainty | `monteCarlo`, `shieldingDistribution`, `uncertainty` | verification of the analyses |
 | Preregistration order, analyses, figures | `test/daryn/` | integrity of evidence |
 | Site and translations | `test/ui/`, `test/i18n/` | consistency |
+
+**Removed:** the check that RAD's H lies inside the model's range. It failed after W was corrected (commit `899ee1d`, October 2026). So "0 failed" does not mean that this comparison passes:
+[[Reference Comparisons]].
 
 ## Commands
 

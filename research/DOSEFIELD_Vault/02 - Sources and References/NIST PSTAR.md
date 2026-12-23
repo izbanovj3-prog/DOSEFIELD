@@ -11,8 +11,8 @@ tags: [dosefield/sources]
 
 NIST database 124, doi:10.18434/T4NC7P: stopping powers and ranges of protons. ASTAR is the same for helium.
 
-**What it is good for.** PSTAR is itself a **calculated** reference, and it uses the same mean excitation energies as this model. Agreement shows that the formula is implemented
-correctly. This is a benchmark, not a comparison with an experiment.
+**What it is good for.** PSTAR is itself a **calculated** reference, and it uses the same mean excitation energies as this model. The model agrees with it within the limits below. That
+supports the implementation for protons in these five materials. It is a benchmark, not a comparison with an experiment, and it says nothing about heavy ions.
 
 | Check, 5 materials × 10 energies | ≥ 10 MeV | 1–1000 MeV |
 |---|---|---|

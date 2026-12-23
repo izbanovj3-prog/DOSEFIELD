@@ -31,6 +31,9 @@ Look here before writing a claim in a text, on the stand or on the site.
 | Order H₂ < CH₄ < PE < water < Al | central values only | full order in 82.7–85.5 % of draws; П1 falsified |
 | Secondaries fill the gap | `UNVERIFIED` as a calculation | inference by exclusion, supported post hoc |
 | The remainder is 55 % | conditional | factor 1.38; 37–60 % for others |
+| Secondaries explain 63–79 % of the gap | own post-hoc estimate | silicon, Artemis I; say also that an older slab calculation gives 41–60 %. Two calculations, not one interval |
+| The heavy-ion spectrum was compared with ACE/CRIS | post hoc | 69–496 MeV/n, one solar condition; Mg, Na and P differ by more than 20 % |
+| H ratio 0.86 for factor 1.21 | derived observation | not a project result; assumes ⟨Q⟩ does not change |
 | r₀ = 1.35 fm, b = 0.83 | `UNVERIFIED` | origin not confirmed |
 | RAD's ⟨Q⟩ uses ICRP-60 | `UNVERIFIED` | project assumption |
 
@@ -42,6 +45,9 @@ Look here before writing a claim in a text, on the stand or on the site.
 | "exceeds NASA's 600 mSv limit" | dose equivalent against effective dose | "600 mSv is a mark for scale" |
 | "polyethylene is better than water" | the model does not separate them at the 95 % level | "not resolved" |
 | "factors of two are normal" about the cruise | that paper is about the surface of Mars | leave it out |
+| "three independent ratios agree with RAD" | H = ⟨Q⟩ × D, one instrument | "two measured quantities" |
+| "RAD's H lies within the model's range" | it does not, since W was corrected | "1.75 is above 1.21–1.48" |
+| "flux at Z ≥ 9 was never compared", or "is validated" | one limited comparison exists | "partly checked" |
 | "the model proves that secondaries …" | their dose was not calculated | "by exclusion" |
 
 The published SSRN preprint still says "Validated Against". It is not edited; see [proposed corrections](../../overnight/SSRN_PROPOSED_CORRECTIONS.md) and [[Author Decisions Required]] item 5.

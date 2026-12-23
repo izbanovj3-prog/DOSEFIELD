@@ -16,6 +16,7 @@ Decisions **already taken**, with the place where each is recorded. New ones are
 |---|---|---|
 | 2026-08-27 | The rewritten git history stays; the fact is disclosed | `AI_USAGE_LOG.md` §4 |
 | 2026-09-27 | Days of the five solar events are left out of the W average | `data/gcr/matthia2013.ts` |
+| 2026-10-09 | The check "RAD's H lies inside the model's range" was removed **after it failed** with the corrected W; it was not widened | commit `899ee1d`, `test/phase4.test.ts`, `evidence/freeze.md`; see [[Reference Comparisons]] |
 | 2026-10-14 | W = 47.50 replaces W ≈ 30; flux uncertainty 14 % → 20 % (release date) | `CHANGELOG.md`, v1.0.0 |
 | 2026-11 | Fragmentation mode: removed protons count as lost | `METHODS.md` §7, `AUDIT.md` Ф1 |
 | 2026-12-05 | П1, prediction 07 and the missed part of 04 stay as failed; no new analysis | `CONTEXT.md` |

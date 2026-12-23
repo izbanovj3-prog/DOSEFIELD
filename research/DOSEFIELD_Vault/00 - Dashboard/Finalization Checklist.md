@@ -15,7 +15,7 @@ Milestones, not tasks. Tasks belong to GSD or to the plan in use ([[GSD Workflow
 
 - [x] A1 text corrections made ([closure report](../../overnight/A1_FINAL_CLOSURE_REPORT.md))
 - [ ] Author items 1–4 answered: authors, grade, supervisor, AI log
-- [ ] Item 6: public texts read and approved, push allowed
+- [ ] Item 6: public texts read and approved for a merge and a deploy
 - [ ] Item 7: five silicon-to-water factors and the NASA limit checked against the papers by a person
 - [ ] Decision: A2–A5 together with A1, or separately
 

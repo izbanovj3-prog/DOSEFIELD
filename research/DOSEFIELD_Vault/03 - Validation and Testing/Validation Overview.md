@@ -18,7 +18,8 @@ Three words with three meanings. Do not swap them.
 | **Validation** | Does it agree with independent measurements over the range where it is used? | **not achieved** |
 
 What exists instead of validation: one comparison with [[NASA RAD]] (D 0.58, H 0.75, ⟨Q⟩ 1.31) and one post-hoc comparison with Artemis I. The project accepts H within a factor of 2;
-that is a loose check, not proof of accuracy.
+that is a loose check, not proof of accuracy. The same limits apply to D. The three RAD ratios hold two pieces of information, because H = ⟨Q⟩ × D.
+A stricter check, RAD's H inside the model's range, **failed after W was corrected and was removed**. Details: [[Reference Comparisons]].
 
 **Passing tests do not validate the model.** They show that texts, code and frozen numbers agree.
 
