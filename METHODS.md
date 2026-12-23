@@ -534,6 +534,14 @@ mission planning.
     checks what the user sees. They are probes, not a check of the user's own configuration.
     (Before 2026-11 two of the five were arithmetic identities that could not fail; they were
     replaced.)
+12. **The primaries-only picture weakens with thickness, and sooner in hydrogen-rich shields.** No primary is
+    lost to nuclear collisions, but the model's own mean free paths say how many should have collided.
+    Half of the model's dose-equivalent is carried by such nuclei behind about 20.5 g/cm² of aluminium, 8.5
+    of water, 7 of polyethylene, 5 of methane and 2 of hydrogen (W = 47.50;
+    `src/validation/applicability.ts`). This is a share, not an error: fragments and secondaries still
+    give dose. In the model H always falls with thickness; full transport codes report a minimum behind
+    aluminium and a rise beyond it, which the model cannot show. The site prints a notice beyond these
+    depths. No accuracy limit is claimed.
 
 The structured version of this list — every omission with its direction of effect, its magnitude,
 and its source — is the *Limitations, structured* table in the repository README, which the in-app

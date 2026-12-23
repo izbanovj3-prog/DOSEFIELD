@@ -6,6 +6,7 @@ import './styles.css';
 import { renderProvenance, REPO_URL } from './provenance.js';
 import { BUILD_INFO } from './buildInfo.js';
 import { MATERIALS } from '../physics/materials.js'; // read-only: cited density, <Z/A>, I for display
+import { beyondHalfInteracted } from '../validation/applicability.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
@@ -1953,6 +1954,7 @@ function renderStack(): void {
   $('stackNote').toggleAttribute('hidden', !two);
   for (const b of document.querySelectorAll<HTMLElement>('#layer1Group .layer-move, #layer1Group .layer-remove')) b.toggleAttribute('hidden', !two);
   const stack = layers();
+  $('applicabilityNote').toggleAttribute('hidden', !beyondHalfInteracted(stack));
   let lin = 0;
   stack.forEach((l, i) => {
     const n = i + 1;
