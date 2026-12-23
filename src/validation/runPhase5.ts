@@ -81,7 +81,7 @@ console.log('   • The results here are the DIRECTIONS: ⟨Q⟩ softens, the po
 console.log('     depend on the Bradt–Peters constants, whose original source is unconfirmed (METHODS §10.1).');
 console.log('   • Absorbed dose does NOT rise toward 0.46 here: this model omits the secondary CHARGED');
 console.log('     particles and target fragments produced in the shield, which carry much of the RAD dose');
-console.log('     (neutrons are only ~2–3% of the gap, Köhler et al. 2015).');
+console.log('     (the measured neutron dose is ~2–3% of the gap in size, Köhler et al. 2015).');
 console.log("     Capturing those is exactly HZETRN's job — out of scope by design.");
 
 const gate = dCons < 1 && qTowards && grew;
