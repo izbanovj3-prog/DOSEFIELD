@@ -14,7 +14,8 @@ tags: [dosefield/dashboard]
 | | |
 |---|---|
 | Main working branch | `research/overnight-audit-improvements`, contains the vault since `c22e707` |
-| Pushed? | its commits up to `c22e707` are on GitHub in `docs/obsidian-vault`; the remote copy of the working branch itself is still at `954351d` |
+| Pushed: `docs/obsidian-vault` | yes, at `c22e707`. It holds all 28 commits made after `954351d`: 24 earlier ones and 4 for the vault |
+| Pushed: `research/overnight-audit-improvements` | **no**. Its copy on GitHub is still at `954351d`; commits made here after `c22e707` are local only |
 | `main` | `24f3d62` (PR 11 merged) |
 | Open pull requests | PR 12 (free-space check, `3c8d752`) and PR 10 (Daryn draft, `a7e6d1c`) |
 | This vault | on the working branch and on `docs/obsidian-vault` (pushed, `c22e707`); **not on `main`** |
