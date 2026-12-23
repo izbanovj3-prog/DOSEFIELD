@@ -2,7 +2,8 @@
 
 Written 23 December 2026 by the AI assistant (Claude, Claude Code) on branch `research/overnight-audit-improvements`.
 Nothing below has been decided or filled in by the assistant. Each file listed stays provisional until the author answers.
-Updated the same day in the final closure pass: checklist added, items 1, 6, 7 and 8 refreshed, item 9 new.
+Updated the same day in the final closure pass: checklist added, items 1, 6, 7 and 8 refreshed, item 9 new. Completion pass: item 10 new,
+items 6 and 7 refreshed. Short answer form in Russian: [AUTHOR_INPUT_REQUIRED.md](AUTHOR_INPUT_REQUIRED.md).
 
 **Checklist.** "Before merge" means that the merged text could be wrong without the answer.
 
@@ -17,6 +18,7 @@ Updated the same day in the final closure pass: checklist added, items 1, 6, 7 a
 | 7 | Do the numbers match the papers? | tick each source against the paper | yes, the five factors |
 | 8 | Which Daryn draft is the base? | this branch or pull request 10 | no, but before submission |
 | 9 | Reword two English sentences on the site? | **decided: yes, done** | — |
+| 10 | A2–A5: merge with A1? Which rules for П3 and П4? | see item 10 | yes, the first part |
 
 ## 1. One author or two
 
@@ -68,7 +70,9 @@ Updated the same day in the final closure pass: checklist added, items 1, 6, 7 a
 - **What changed:** README, METHODS (both languages), the generated report, website strings, Fig. 8 and Fig. 10, the stand layout, the jury sheets
   and the Daryn draft.
 - **Why the AI cannot decide:** the author must be able to defend every sentence. Pushing, merging and deploying need explicit permission.
-- **Needed:** read the diff; approve it or name what to change; then say whether to push the branch.
+- **Needed:** read the diff; approve it or name what to change; then say whether to push, merge and deploy. The commits of the completion pass are local.
+- **New in the completion pass:** the thickness notice on the site (`src/ui/i18n/en.ts`, `ru.ts`), METHODS §2, §5, §10.1, §13 items 7 and 12, three README lines,
+  the source line of the generated report, `CITATION.cff`.
 - **Provisional:** all files listed in `research/overnight/A1_FINAL_RESOLUTION_REPORT.md`, section 2, and in
   `research/overnight/A1_FINAL_CLOSURE_REPORT.md`, section 4. New in the closure pass: every text that set the dose beside NASA's 600 mSv limit.
 
@@ -95,3 +99,13 @@ Updated the same day in the final closure pass: checklist added, items 1, 6, 7 a
 - **Done:** the site now says "… ~0.70 Sv of dose equivalent from cosmic radiation, above the 600 mSv mark used here for scale" and "17% above the
   600 mSv mark (704 mSv of dose equivalent)". The numbers and their formats are the same. The approval is recorded in
   `test/ui/fixtures/format_calls.approved_rewordings.json`; the original fixture is not edited.
+
+## 10. A2–A5
+
+- **State:** [completion report](research/FINAL_PROJECT_COMPLETION_REPORT.md). The code is on the same branch as A1. No person has reviewed it.
+- **Merge:** do A2–A5 go in together with A1? They change no number. A2 changes the site: one notice.
+- **П3:** accept, change or drop the six rules in `research/overnight/A3_ADDENDUM_1_DRAFT.md` **before** opening the dose values, and say what you have
+  already seen. The AI must not commit an addendum: it states what the author knew.
+- **П4:** approve, change or drop `research/overnight/A4_P4_PREREGISTRATION.md`. Until then П4 is not a hypothesis of the project.
+- **A5:** name two people, not the author, who will read figure 4 of reference [3].
+- **Frozen folder:** the comment in `data/gcr/matthia2013.ts` calls the model a copy of Badhwar–O'Neill, which is wrong. May the comment alone be corrected?

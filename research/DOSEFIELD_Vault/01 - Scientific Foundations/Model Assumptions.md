@@ -23,7 +23,7 @@ Each line is a **choice**, not a measured fact. Effects and sizes: [[Known Limit
 | 8 | Shield δ ≡ 0 for H₂ and CH₄; gas value of I for liquid H₂ | labelled approximation | liquid constants change H by +0.4 to +0.9 % |
 | 9 | Fragmentation mode: flat yield 2/(Z_p − 1), one collision, fragments scored at the parent's exit energy | project choice | sensitivity 26–33 % instead of 33.3 % |
 | 10 | Fragmentation mode: protons are removed and leave no products | **author decision, November 2026** | see [[Decision Log]] |
-| 11 | Flux uncertainty of 20 % holds for all Z ≥ 3 | published for H and He, partly Li–O | `UNVERIFIED` as an uncertainty for Z ≥ 9 (≈ 76 % of H at W = 0); a post-hoc ACE/CRIS check at 69–496 MeV/n is in [[Reference Comparisons]] |
+| 11 | Flux uncertainty of 20 % holds for all Z ≥ 3 | published for H and He, partly Li–O | `UNVERIFIED` as an uncertainty for Z ≥ 9 (≈ 76 % of H at W = 0); the post-hoc ACE/CRIS check at 69–496 MeV/n is not fully independent and gives no uncertainty: [[Reference Comparisons]] |
 | 12 | Constant GCR rate during a mission, no solar particle events | simplification | stated |
 | 13 | ICRP-60 Q(L) | convention chosen to match RAD's reporting | the match itself is `UNVERIFIED` |
 | 14 | RAD field-of-view weights 0.3/0.5/0.2 used for the full sphere (three-bin check only) | stretched from Guo et al. 2015 | open: `AUDIT.md`, question 13 |

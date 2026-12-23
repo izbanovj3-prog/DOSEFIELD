@@ -36,8 +36,8 @@ tags: [dosefield/dashboard]
 ## The three things to know
 
 1. The model gives 0.58 of RAD's absorbed dose and 0.75 of its dose equivalent. The main cause is probably the missing secondary particles; their dose is not calculated.
-2. П1 is falsified (the order of materials is not robust), П2 is confirmed, П3 has no data.
-3. Eight author decisions are open; six of them block a merge, item 7 only in part.
+2. П1 is falsified (the order of materials is not robust), П2 is confirmed, П3 is ready but has no data.
+3. Nine author decisions are open; seven of them block a merge, items 7 and 10 only in part. Short form: [AUTHOR_INPUT_REQUIRED.md](../../../AUTHOR_INPUT_REQUIRED.md).
 
 ## Labels
 

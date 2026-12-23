@@ -44,8 +44,8 @@ Used in `src/physics/materials.ts`. Tests: `test/materials.test.ts`, `test/physi
 | Methane | 41.7 | 0.62332 | 0.4226 | δ ≡ 0 |
 
 **Where the densities come from.** Aluminium, water and polyethylene: NIST, as the file header says. **Liquid hydrogen, 0.0708: PDG**, not NIST. The code line says so, and
-`evidence/high_energy_exposure.md` records 7.080 × 10⁻² from the PDG table for liquid hydrogen; the NIST entry 001 is the gas. **Liquid methane, 0.4226: `UNVERIFIED`**, the code
-names no source and the PDG table has only the gas. The header of `materials.ts` and METHODS §10.1 still credit NIST for all five; they were not changed.
+`evidence/high_energy_exposure.md` records 7.080 × 10⁻² from the PDG table for liquid hydrogen; the NIST entry 001 is the gas. **Liquid methane, 0.4226: `SOURCE UNVERIFIED`.**
+The PDG table of 2004 lists 0.4224 for the liquid; the newer PDG tables have only the gas. METHODS §10.1 and the header of `materials.ts` say this since commit `640e4a9`; no value changed.
 Only the density of **water** enters the dose, through LET. The others only convert g/cm² to centimetres on the site.
 
 ## Space environment
@@ -53,15 +53,17 @@ Only the density of **water** enters the dose, through LET. The others only conv
 ### Matthiä GCR coefficients (28 species: C, γ, α)
 - **Value:** table in the code; R₀ = 0.37 + 0.0003·W^1.45, Δ = 0.02·W + 4.7. Valid for E ≥ 10 MeV/n and 0 ≤ W ≤ 200.
 - **Used in:** `data/gcr/matthia2013.ts`.
-- **Source:** Matthiä et al. 2013, doi:10.1016/j.asr.2012.09.022, copied from the package CosRayModifiedISO. **Type:** secondary (through code).
-- **Verification:** checked against version 1.2.12 of the package. Not checked against the paper's own table.
+- **Source:** Matthiä et al. 2013, doi:10.1016/j.asr.2012.09.022, copied from the package CosRayModifiedISO. **Type:** primary; C, α and γ come from ISO 15390.
+- **Verification:** checked against version 1.2.12 of the package and, on 23 December 2026, by the AI against Table 1 of the paper (reprint in the Kiel thesis): 28 of 28 species identical.
+- **Outdated comment:** the header of `data/gcr/matthia2013.ts` still says that the model reproduces Badhwar–O'Neill and that the paper was not compared. The data folder is frozen, so the comment was not
+  edited; METHODS §5 and §10.1 are correct. `AUTHOR DECISION REQUIRED`: may this comment be changed?
 - **Uncertainty:** 20 % assumed for the flux. **Tests:** `test/auditGuards.test.ts` (fingerprint), `test/phase2.test.ts`.
 
 ### W, solar modulation of the MSL cruise
 - **Value:** 47.50 (code 47.4953), dimensionless. Checks: 49.88 full cruise; without the event mask 49.50 and 51.47.
 - **Used in:** `W_CRUISE_2012` in `data/gcr/matthia2013.ts`.
 - **Source:** Oulu neutron monitor mean 6357.04 counts/min, 6 Dec 2011 – 14 Jul 2012 without 17 event days; W = −0.093·N + 638.7. **Type:** derived.
-- **Verification:** `UNVERIFIED` in two respects: the relation is known only through CosRayModifiedISO, and the raw Oulu record is not in the repository, so 47.50 cannot be reproduced from
+- **Verification:** the relation is Eq. 7 of Matthiä et al. 2013, compared by the AI on 23 December 2026. Still `UNVERIFIED`: the raw Oulu record is not in the repository, so 47.50 cannot be reproduced from
   data here. The author confirmed the dates from the paper (2026-09-27).
 - **Uncertainty:** monthly means during the cruise give W ≈ 35–72. **Tests:** `test/phase4.test.ts`; `test/daryn/monitorW.test.ts` (one test skipped until the record is added).
 
@@ -111,12 +113,12 @@ Only the density of **water** enters the dose, through LET. The others only conv
 - **Value:** flux 20 %, stopping power 4 %, implementation ≤ 1.55 %; total 20.5 %. **Used in:** `src/validation/uncertainty.ts`.
 - **Source:** Norbury et al. 2018, Table 1 (hydrogen, full spectrum); ICRU 49 as quoted by NIST; the PSTAR check. **Type:** primary, secondary, derived.
 - **Verification:** the code records a re-reading of Norbury et al. and of the NIST page on 2026-09-27. ICRU 49 itself was not consulted.
-- **Uncertainty:** it excludes model-form error, and no published accuracy figure supports the value for Z ≥ 9. The ACE/CRIS check in [[Reference Comparisons]] gives ratios, not an uncertainty. `AUTHOR DECISION REQUIRED`: a species-resolved uncertainty.
+- **Uncertainty:** it excludes model-form error. For Z ≥ 9 the authors of the model report mean deviations of 7 % (Si, Fe) and 11 % (Fe), which is not an uncertainty for all species; 20 % stays an assumption. The ACE/CRIS check in [[Reference Comparisons]] gives ratios, not an uncertainty. `AUTHOR DECISION REQUIRED`: a species-resolved uncertainty.
 - **Tests:** `test/uncertainty.test.ts`.
 
 ### Half-interacted depth
 - **Value:** Al 20.5, water 8.5, polyethylene 7, methane 5, hydrogen 2 g/cm² at W = 47.50. **Used in:** `src/validation/applicability.ts`.
-- **Source:** this project. **Type:** derived; the one-half mark is a convention. **Verification:** recomputed by `test/applicability.test.ts`.
+- **Source:** this project. **Type:** derived; the one-half mark is a convention. **Verification:** recomputed by `test/applicability.test.ts`; a thickness that is negative or not a number is now an error (commit `21033f3`).
 - **Limitation:** a share of the dose, **not** an error; it depends on the unverified r₀ and b. Part of A2, not independently reviewed.
 
 Full provenance ledger: [METHODS.md](../../../METHODS.md) §10. Related: [[Source Registry]], [[Test Evidence]].

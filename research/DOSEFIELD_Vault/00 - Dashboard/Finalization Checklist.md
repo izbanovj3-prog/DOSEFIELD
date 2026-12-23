@@ -17,7 +17,8 @@ Milestones, not tasks. Tasks belong to GSD or to the plan in use ([[GSD Workflow
 - [ ] Author items 1–4 answered: authors, grade, supervisor, AI log
 - [ ] Item 6: public texts read and approved for a merge and a deploy
 - [ ] Item 7: five silicon-to-water factors and the NASA limit checked against the papers by a person
-- [ ] Decision: A2–A5 together with A1, or separately
+- [x] A2–A5 finished as far as possible without data or author decisions ([completion report](../../FINAL_PROJECT_COMPLETION_REPORT.md))
+- [ ] Item 10: A2–A5 together with A1, or separately
 
 ## Before the Daryn submission
 
@@ -31,7 +32,9 @@ Milestones, not tasks. Tasks belong to GSD or to the plan in use ([[GSD Workflow
 
 ## Science that is still missing
 
-- [ ] П3: six points settled, addendum committed, then data entered by the author
+- [ ] П3: six points settled ([draft](../../overnight/A3_ADDENDUM_1_DRAFT.md)), addendum committed, then data entered by the author
+- [ ] П4: draft approved, changed or dropped
+- [ ] A5: figure read by two people, then the map
 - [ ] Origin of r₀ and b found, or the label kept
 - [ ] Independent review by a person
 

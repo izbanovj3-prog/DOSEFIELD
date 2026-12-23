@@ -14,8 +14,8 @@ tags: [dosefield/validation]
 | [[NIST PSTAR]] | calculated tables, same mean excitation energies | ≤ 1.55 % (≥ 10 MeV), ≤ 4.03 % (1–1000 MeV) | the proton stopping power agrees with PSTAR within these limits | the dose; heavy ions; an experiment |
 | [[NASA RAD]], cruise | measurement | D 0.58, H 0.75, ⟨Q⟩ 1.31 | the size of what is missing | independent validation |
 | Artemis I (post hoc) | measurement, silicon | measured / model 1.29 to 1.93, growing with shielding | direction: secondaries are missing | an exact share |
-| Geant4 with the same GCR model (post hoc) | calculation, silicon | 1.61 and 1.97 times this model | same | a direct factor for RAD: that shield was probably thicker |
-| AMS-02, ACE/CRIS (post hoc) | spectrum measurements | protons 0.81–0.98 of the model, helium 0.94–1.07; heavier nuclei: see below | in this check the spectrum does not explain the D gap | energies outside the instruments; other solar conditions |
+| Geant4 with the same GCR model (post hoc) | calculation, silicon; an error of the common spectrum would not show | 1.61 and 1.97 times this model | same | a direct factor for RAD: that shield was probably thicker |
+| AMS-02, ACE/CRIS (post hoc) | spectrum measurements; ACE/CRIS is **not fully independent**, see below | protons 0.81–0.98 of the model, helium 0.94–1.07; heavier nuclei: see below | in this check the spectrum does not explain the D gap | energies outside the instruments; other solar conditions |
 
 **Why RAD is not an independent validation.** It is one measurement at one shield and one period. The result was known when H0 was written, H is close to 1 partly because low D and
 high ⟨Q⟩ cancel, and the comparison needs a silicon-to-water factor that is not settled.
@@ -38,8 +38,8 @@ The project's result stays 0.75, for factor 1.38.
 
 ## Heavy ions against ACE/CRIS
 
-The free-space check compared 19 of the 20 species with Z ≥ 9 (F to Fe, and Ni) with ACE/CRIS, at 69–496 MeV/n depending on the species, over 205 days of the cruise window without solar events, W = 47.50.
-Cobalt was skipped by the script (fewer than 200 counts). B, C, N and O were compared too; Li and Be were not.
+The free-space check compared 19 of the 20 species with Z ≥ 9 (F to Fe, and Ni) with ACE/CRIS, at 69–496 MeV/n depending on the species, in the cruise window without solar event days
+(205 days; CRIS has data for 194 of them), W = 47.50. Cobalt was skipped by the script (fewer than 200 counts). B, C, N and O were compared too; Li and Be were not.
 
 | Measured / model | Seven energy bands | Weighted by counts |
 |---|---|---|
@@ -50,7 +50,11 @@ Cobalt was skipped by the script (fewer than 200 counts). B, C, N and O were com
 | P | 0.62–0.77, model too high | 0.69 |
 | the other 14 | 0.71–1.22 | 0.80–1.10 |
 
-- **Not a validation of the heavy-ion spectrum.** It is post hoc, covers one solar condition, and most of the flux of these nuclei lies above the range of the instrument.
+- **Not fully independent.** The modulation of the model was fitted to ACE/CRIS **carbon** spectra of 1997–2012 (Matthiä et al. 2013), so the same instrument is on both sides.
+  The 2012 window lies inside or next to those years. The species above carbon were not fitted, they follow the abundances of ISO 15390.
+- **What the authors of the model report:** mean deviation 7 % for silicon and iron against ACE/CRIS, 11 % for iron against HEAO-3-C2, at the energies of those instruments. These are deviations from
+  data, not an uncertainty for all species and energies.
+- **Not a validation of the heavy-ion spectrum. It is post hoc, covers one solar condition, and most of the flux of these nuclei lies above the range of the instrument.
 - For the dose, the check keeps each ratio constant at all energies. That is an extrapolation. Rescaled this way (with AMS-02 for H and He), D behind 16 g/cm² falls from 0.264 to 0.250 and H from 1.32 to 1.29.
 - The check gives no uncertainty for Z ≥ 9. The 20 % used for the flux is still an assumption, and Mg, Na and P differ by more than that.
 

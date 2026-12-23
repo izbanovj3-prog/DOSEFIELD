@@ -9,12 +9,11 @@ tags: [dosefield/validation]
 
 # Test Evidence
 
-**Snapshot, 23 December 2026, commit `80076c3`:** 807 tests in 48 files: 805 passed, 2 skipped, 0 failed. For the current state run the commands, do not trust this line.
+**Snapshot, 23 December 2026, completion pass:** 845 tests in 50 files: 843 passed, 2 skipped, 0 failed. For the current state run the commands, do not trust this line.
 
 Skipped: reproducing W from the Oulu record (the record is not in the repository) and the slow rebuild of Fig. 5.
 
-> [!warning] Conflict found
-> `README.md` says 806 tests in three places. The suite has had 807 since the commit `f3562af`. The README was not changed in this task.
+The README gives the same total. An earlier conflict (806 against 807) was closed on 23 December 2026.
 
 ## What is covered
 
@@ -29,6 +28,9 @@ Skipped: reproducing W from the Oulu record (the record is not in the repository
 | Hand values, data fingerprints, guards | `test/auditGuards.test.ts` | verification |
 | Monte Carlo, thickness family, uncertainty | `monteCarlo`, `shieldingDistribution`, `uncertainty` | verification of the analyses |
 | Preregistration order, analyses, figures | `test/daryn/` | integrity of evidence |
+| П3 pipeline: RAD as a control example, the rest synthetic | `test/daryn/p3Pipeline.test.ts` | verification of the code; **not** a test of П3 |
+| Thickness notice | `test/applicability.test.ts` | verification |
+| Error map and digitisation tool, synthetic references | `test/applicabilityMap.test.ts`, `test/digitize.test.ts` | verification of the code; no map exists |
 | Site and translations | `test/ui/`, `test/i18n/` | consistency |
 
 **Removed:** the check that RAD's H lies inside the model's range. It failed after W was corrected (commit `899ee1d`, October 2026). So "0 failed" does not mean that this comparison passes:

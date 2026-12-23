@@ -20,6 +20,15 @@ can be created retroactively and the mapping stays auditable. The only tags that
 - METHODS, README and the paper drafts now call untransported secondaries the main cause of the RAD
   absorbed-dose gap, not the whole of it, and cite the post-hoc Artemis-I check. SSRN PDF and the
   Russian draft docx rebuilt.
+- Sources corrected (A1): the GCR spectrum is the DLR model of Matthiä et al. 2013, a modification of ISO 15390, not
+  Badhwar–O'Neill; the density of liquid hydrogen is from PDG; that of liquid methane is marked `SOURCE UNVERIFIED`. The
+  Z ≥ 9 comparison with ACE/CRIS is described with its limits (post hoc, not fully independent).
+- Site: a notice when the shield is thicker than the depth where half of the dose equivalent comes from nuclei that would
+  have collided (A2). A thickness that is negative or not a number now raises an error instead of hiding the notice.
+- П3 (A3): `npm run validate:preflight`, a blind check of the inputs; a draft record no longer prints model/measurement
+  ratios; two optional rules, off until an addendum names them. П3 still has no data.
+- A4: proposal of a preregistration for П4, not adopted. A5: map script and digitisation tool; no map, no reference data.
+- Tests 780 → 845. No computed number changed; the frozen numbers reproduce.
 
 ## [audit] — branch `audit/physics-review`, merged in PR #3 (2026-11-28)
 - Physics, documentation and test audit (`AUDIT.md`); no computed number changed.

@@ -9,7 +9,7 @@ tags: [dosefield/decisions, dosefield/author]
 
 # Author Decisions Required
 
-**Index only.** The questions, reasons and affected files are in [AUTHOR_DECISIONS_REQUIRED.md](../../../AUTHOR_DECISIONS_REQUIRED.md). Answer there; then update this table and
+**Index only.** The questions, reasons and affected files are in [AUTHOR_DECISIONS_REQUIRED.md](../../../AUTHOR_DECISIONS_REQUIRED.md). Short answer form in Russian: [AUTHOR_INPUT_REQUIRED.md](../../../AUTHOR_INPUT_REQUIRED.md). Answer there; then update this table and
 [[Decision Log]]. Claude must not answer, assume or fill in any of these.
 
 | Item | Question | Before merge? | State |
@@ -23,14 +23,15 @@ tags: [dosefield/decisions, dosefield/author]
 | 7 | Do the numbers match the papers? | yes: five factors and the NASA limit | `AUTHOR DECISION REQUIRED` |
 | 8 | Which Daryn draft is the base? | no, but before submission | `AUTHOR DECISION REQUIRED` |
 | 9 | Reword two site sentences | — | decided and done, 23 December 2026 |
+| 10 | A2–A5: merge with A1? Rules for П3 and П4? Who reads the figure for A5? | the first part | `AUTHOR DECISION REQUIRED` |
 
 ## Open decisions recorded elsewhere
 
 | Question | Where |
 |---|---|
-| Do A2–A5 go in together with A1? | [closure report](../../overnight/A1_FINAL_CLOSURE_REPORT.md) §8 |
-| Six open points of П3, before the data are read | [A3](../../overnight/A3_LIULIN_MO_VALIDATION.md) |
+| Six open points of П3, before the data are read | [addendum draft](../../overnight/A3_ADDENDUM_1_DRAFT.md) |
 | Approve, change or drop the П4 draft | [A4](../../overnight/A4_P4_PREREGISTRATION.md) |
+| May the outdated comment in the frozen file `data/gcr/matthia2013.ts` be corrected? | [[Parameter Registry]] |
 | Species-resolved flux uncertainty? | `src/validation/uncertainty.ts`, header |
 | Fragments born along the depth; one tissue stopping power for all engines; liquid constants for H₂ and CH₄. **Each changes numbers** | [AUDIT.md](../../../AUDIT.md), questions 2–4 |
 
@@ -39,6 +40,5 @@ tags: [dosefield/decisions, dosefield/author]
 | Conflict | Files |
 |---|---|
 | Contest section: "Астрономия" or section 3 "Физика. Инженерные науки" | `CONTEXT.md` against `rknp/passport_skeleton.md` |
-| Test count 806 in the README, 807 in the suite | `README.md`; see [[Test Evidence]] |
-| "No comparison exists for Z ≥ 9" against the ACE/CRIS comparison in the free-space check | `METHODS.md` §13 item 7, `METHODS.ru.md`, `README.md` (GCR uncertainty), `src/validation/uncertainty.ts` header; see [[Reference Comparisons]] |
-| Density of liquid hydrogen credited to NIST; the record supports PDG | `METHODS.md` §10.1, `src/physics/materials.ts` header; see [[Parameter Registry]] |
+
+**Closed on 23 December 2026** (commit `640e4a9` and the completion pass): the test count in the README; "no comparison exists for Z ≥ 9"; the source of the hydrogen density.
