@@ -100,7 +100,7 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 | **П3** второе измерение | D-отношение ∈ [0,50; 0,70], ⟨Q⟩-отношение > 1 | нет данных |
 | 04 индексы Соболя | главный вход — поток (S_T > 0,7), ΣS_i = 1,0 ± 0,1 | поток 0,90 / 0,85; ΣS_i 0,725 — эта часть не выполнена |
 | 05 повторяемость | 4 проверки (повтор, seed, N, сетка) | подтверждён |
-| 06 бюджет дефицита | остаток > 50 % дефицита | подтверждён: 55,0 % |
+| 06 бюджет дефицита | остаток > 50 % дефицита (D_изм = 0,458) | подтверждён: 55,0 % при множителе «кремний → вода» 1,38; при 1,30 было бы 48 %, при 1,22 — 38 % ([раздел F](evidence/free_space_check_2026-12/RESULTS.md)) |
 | 07 скорость | кривая сайта < 1 с | **опровергнут**: 1,04 с |
 
 **Команды.**
@@ -325,14 +325,25 @@ R_shield(E_in) ≤ t  → stops in shield;   else  E_out = R_shield⁻¹(R_shiel
 H(t) = κ · Σ_Z ∫ 4π·J_Z(E_in) · S_water(Z,E_out) · Q(LET(E_out)) dE_in
 ```
 
-**Result (spec validation #3):** dose-equivalent ranks the five shields **exactly by hydrogen
-content** (⟨Z/A⟩) at every areal density — **hydrogen < methane < polyethylene < water < aluminium** —
-with hydrogen cutting dose ~44% below aluminium at 40 g/cm² (polyethylene, the best *solid*, by ~12% at 20).
+**Result (a model property, not a measurement):** in the model's central values dose-equivalent rises along
+**hydrogen < methane < polyethylene < water < aluminium** at every areal density from 5 to 40 g/cm², the order of
+hydrogen content (⟨Z/A⟩). Hydrogen is ~44% below aluminium at 40 g/cm², polyethylene, the best *solid*, ~12% at 20.
+Input uncertainty leaves "hydrogen-rich shields beat aluminium" standing, but not "polyethylene beats water": with
+an independent ±4.3% stopping-power error per material the full order holds in 82.7–85.5% of draws, below the
+pre-registered 95% (П1 falsified, [`evidence/daryn/02_ranking_robustness`](evidence/daryn/02_ranking_robustness/RESULTS.md)).
+That share is conditional on the assumed error (about 98–99% at ±2%); it is not the probability that the order is right.
 The range table reproduces NIST PSTAR proton ranges in Al to <0.4% (9.98 vs 10.01, 412.2 vs
 412.4 g/cm²), and t=0 reduces exactly to the Phase-2 free-space dose. Aluminium shows
-diminishing returns (only ~60% reduction across 40 g/cm²). **Honest caveat:** this primary-only
-model *under-states* polyethylene's true advantage, which also stems from its lower nuclear
-fragmentation — Phase 5.
+diminishing returns (only ~60% reduction across 40 g/cm²). 
+
+**Honest caveat: nuclear collisions are left out of this mode.** Four things have to be kept apart:
+
+- *Interaction probability* (calculated): per g/cm², heavy ions collide sooner in polyethylene than in aluminium. Over
+  20 g/cm² an iron nucleus interacts with a probability of 95% against 60%.
+- *Fragments produced*: what comes out of a collision is an assumption of the Phase 5 mode, not a calculation.
+- *Transport of secondaries* made in the shield itself (protons, target fragments, neutrons): not modelled in any mode.
+- *Dose*: so the interaction probability alone does not give the dose of the secondary field, and the full advantage of
+  polyethylene is not computed here.
 
 ### Phase 4 — MSL/RAD cruise-dose validation + auto-generated report
 
@@ -381,10 +392,10 @@ shaded band and a ± readout):
 
 The model computes **0.264 mGy/day** of absorbed dose behind the RAD configuration (W = 47.50)
 against the measured **0.458 ± 0.032 mGy/day** (ratio 0.58), and **1.318 vs 1.75 ± 0.30 mSv/day**
-of dose-equivalent (ratio 0.75). The gap is understood, and its structure is consistent with a
-model in which no constant was fitted to the validation data:
+of dose-equivalent (ratio 0.75). The gap is measured but not fully explained; its structure is consistent with a
+model in which no constant was fitted to the comparison data:
 
-- **The missing dose is the secondary charged-particle field, not neutrons alone.** RAD's
+- **The missing dose is probably mainly the secondary charged-particle field, not neutrons.** RAD's
   silicon detector counts the charged particles the spacecraft shell produces — secondary protons, target
   fragments — while this model transports primaries (plus simplified projectile fragmentation). The neutron
   component was measured directly during the same cruise: **3.8 ± 1.2 µGy/day** from the measured
@@ -393,8 +404,10 @@ model in which no constant was fitted to the validation data:
   the measured absorbed dose, and ≈2 % / ≈3 % of the 0.194 mGy/day deficit — and, being neutral, it is largely not
   part of the silicon-detector dose RAD reports as D in the first place. The gap is therefore
   attributed mainly to secondary *charged* particles and target fragments produced in the shielding. A post-hoc
-  check against Artemis-I flight data puts 63–79 % of the gap in silicon down to them (an older slab
-  calculation: 41–60 %); the rest is unexplained ([evidence note](evidence/free_space_check_2026-12/RESULTS.md)).
+  check that scales Artemis-I flight data to RAD's shielding gives 63, 69, 73 and 79 % of the gap in silicon for four
+  choices of method (an older slab calculation: 41–60 %). These are a spread of central values, not a confidence
+  interval: RAD's own ±23 µGy/day error moves them to 52–98 %, and the interpolation error is not included. So the
+  share of the secondaries is not well determined ([evidence note](evidence/free_space_check_2026-12/RESULTS.md)).
 - **The two errors are coherent and partially cancel.** Absorbed dose is *under*-predicted
   (missing secondary production) while ⟨Q⟩ is *over*-predicted at 4.995 vs 3.82 (no fragmentation
   softening of the HZE LET spectrum); their product H = ⟨Q⟩·D lands closer to the measurement
@@ -459,13 +472,23 @@ identified and quantified above, rather than absorbed into fitted parameters.
 A simplified projectile-fragmentation model (Bradt–Peters charge-changing cross-sections,
 single-collision fragment buildup) — [`src/physics/fragmentation.ts`](src/physics/fragmentation.ts),
 [`src/dose/fragmentedDose.ts`](src/dose/fragmentedDose.ts), [`src/validation/runPhase5.ts`](src/validation/runPhase5.ts).
-HZE primaries attenuate (`λ = A_t/(N_A·σ)`) and break into lower-LET fragments. Two robust,
-parameter-free results that move the model **toward** RAD:
+HZE primaries attenuate (`λ = A_t/(N_A·σ)`) and break into fragments with an assumed, flat charge spectrum. Two
+results, with no parameter fitted to RAD:
 
-- **⟨Q⟩ softens** 4.995 → 4.598 (measured 3.82) behind 16 g/cm² Al at W = 47.50.
+- **⟨Q⟩ softens** 4.995 → 4.598, toward the measured 3.82, behind 16 g/cm² Al at W = 47.50.
 - **Polyethylene's advantage grows** 11.6% → **33.3%** at 20 g/cm² — iron's charge-changing mean
-  free path is 6.8 g/cm² in poly vs 21.8 in Al (poly destroys ~90% of Fe behind 16 g/cm² vs ~52%),
-  so fragmentation is *why* hydrogen-rich shielding wins.
+  free path is 6.8 g/cm² in poly vs 21.8 in Al (calculated: ~90% of Fe interacts within 16 g/cm² vs ~52%).
+  Polyethylene already wins without fragmentation; in this model fragmentation widens the gap. Whether it is the main
+  reason in reality is not shown here, because the secondaries made in the shield are not modelled.
+
+**How firm is 33.3%?** It is the central output of this mode, not a physically validated estimate. The cross-section
+formula is 1.2–1.85 times too large for hydrogen targets, measured with N, O, Ne, Mg and Si ions
+([arXiv:1102.2848](https://arxiv.org/abs/1102.2848), [arXiv:0812.0236](https://arxiv.org/abs/0812.0236)), and
+fragments are scored as if born at the exit face. Correcting these, and keeping the protons, one at a time or
+together gives **26–33%** (post-hoc check,
+[`a1_revision_checks.ts`](research/overnight/scripts/a1_revision_checks.ts)). This is a sensitivity range, not an
+uncertainty interval or a bound: repeated collisions of fragments, which would probably raise it, and secondaries from
+the shield are still missing.
 
 **How the fragmentation mode treats protons:** protons are also removed by nuclear interactions
 (λ = 77.9 g/cm² in Al), but their products — secondary protons, neutrons, target fragments — are
@@ -595,8 +618,11 @@ format than the one above.
 ## Tooling & AI-assistance disclosure
 
 Parts of this repository — code, tests, and documentation drafts — were written with the help of
-an AI coding assistant. What that covered, and what the author decided and verified independently,
-is recorded in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
+an AI coding assistant. [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
+what the author decided and checked (§1–§2) are still to be filled in by the author. Commit counts do not show who did
+what: the assistant also made commits that carry the author's signature and no trailer (log §0.1, §0.2), and earlier work is
+not itemised, so the exact split cannot be established. Responsibility for the scientific claims rests with the
+human author, not with the tool.
 
 This disclosure does not change how the results should be read, because nothing here is trusted
 on the strength of the tool that typed it. Every physical constant carries a citation that
