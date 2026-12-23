@@ -1319,6 +1319,18 @@ function fig08Data() {
   };
 }
 type Fig08 = ReturnType<typeof fig08Data>;
+/**
+ * The measured D is RAD's silicon dose times a silicon-to-water factor, so every share of the deficit
+ * depends on that factor. Published factors: 1.38 (RAD, Guo et al. 2015, section 2, used here), 1.33 (CRaTER,
+ * Schwadron et al. 2012, eq. B1), 1.30 (LND, Zhang et al. 2020), 1.24 (HERA, George et al. 2024, Methods),
+ * 1.21 (Geant4, Matthiä & Berger 2024, Table 3); 1.45 = 0.481 / 0.332, the first published RAD dose over the
+ * silicon dose. The terms 2–4 do not change, only the measured D and with it the deficit.
+ */
+const SI_WATER = { used: 1.38, lo: 1.21, hi: 1.45 };
+const residualShareAt = (d: Fig08, factor: number): number => {
+  const gap = (d.measured * factor) / SI_WATER.used - d.steps[0]!.cumulative;
+  return 1 - d.deficit * (1 - d.residualShare) / gap;
+};
 /** print set: the number under each column of Рис. 8 and the list entry it refers to */
 const STEP_NO: Record<string, string> = { model: '1', neutrons: '2', inputs: '3', geometry: '4', residual: '5' };
 const STEP_RU: Record<string, string> = {
@@ -1382,6 +1394,11 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
   for (const yy of [ya, yb]) line(ctx, bx - 40, yy, bx + 40, yy, PALETTE.ink, 6);
   line(ctx, bx + 40, yb, xc - bw / 2 - 20, yb, PALETTE.dim, 4, [14, 12]);
   text(ctx, `дефицит ${ru(d.deficit, 3)} = 100 %`, bx - bw / 2, yb - 60, { size: SZ.small, weight: 700, color: PALETTE.ink });
+  // the condition of every percentage, in the free area under the steps (columns 2–5)
+  const nx = b.x + cw + (cw - bw) / 2;
+  const nw = 4 * cw - (cw - bw);
+  const ny = para(ctx, `Все доли — при множителе «кремний → вода» ${ru(SI_WATER.used, 2)} (RAD).`, nx, p.Y(d.steps[0]!.cumulative) + 190, nw, 125, { size: SZ.small, weight: 700, color: PALETTE.ink });
+  para(ctx, `При других множителях из литературы, ${ru(SI_WATER.lo, 2)}–${ru(SI_WATER.hi, 2)}, остаток — ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} дефицита.`, nx, ny + 20, nw, 125, { size: SZ.small, color: PALETTE.text });
   if (PRINT) {
     const names = [...d.steps.map((st) => `${STEP_NO[st.step]} — ${STEP_RU[st.step] ?? st.step}`), '6 — измерено MSL/RAD (±\u00a01σ)'];
     const colW = (W - 2 * M - 120) / 2;
@@ -1730,7 +1747,7 @@ function fig10Data() {
     {
       id: '06',
       claim: 'Бюджет дефицита: остаток дефицита D после нейтронов, входов и геометрии > 50 %',
-      result: `${pct(100 * sNum('06_deficit_budget', 'residualShareOfDeficit'), 1)}; при D_{изм} − 1σ: ${pct(100 * sNum('06_deficit_budget', 'variantMeasuredMinus1Sigma_residualShareOfDeficit'), 1)}`,
+      result: `${pct(100 * sNum('06_deficit_budget', 'residualShareOfDeficit'), 1)}; при D_{изм} − 1σ: ${pct(100 * sNum('06_deficit_budget', 'variantMeasuredMinus1Sigma_residualShareOfDeficit'), 1)}. Множитель «кремний → вода» ${ru(SI_WATER.used, 2)}`,
       verdict: (res06 ? 'confirmed' : 'falsified') as Verdict,
       verdictRu: res06 ? 'подтверждён' : 'опровергнут',
       prereg: pc('06_deficit_budget'),
@@ -1943,8 +1960,10 @@ export const FIGURES = [
     n: 8,
     name: 'deficit_waterfall',
     title: 'Рис. 8. Бюджет дефицита поглощённой дозы',
+    unstored: (d: Fig08) =>
+      `доля остатка при других множителях «кремний → вода» (${[1.21, 1.24, 1.3, 1.33, 1.45].map((f) => `${ru(f, 2)}: ${pct(100 * residualShareAt(d, f), 1)}`).join(', ')}) — пересчёт ступеней 06 при D = ${ru(d.measured, 3)} × множитель / ${ru(SI_WATER.used, 2)}; источники множителей — \`evidence/free_space_check_2026-12/RESULTS.md\`, раздел F`,
     caption: (d: Fig08) =>
-      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут; остаток ${pct(100 * d.residualShare, 1)} они не объясняют — по методу исключения он совместим с вкладом непереносимых вторичных частиц (сам вклад не рассчитан). Доля относится к опубликованной D в воде, то есть к множителю «кремний → вода» 1,38; при другом множителе она другая (проверка дозы в свободном пространстве, раздел F). Если взять измеренную D минус 1σ (${ru(d.variantMinus1.target, 3)}), остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
+      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут; остаток ${pct(100 * d.residualShare, 1)} они не объясняют — по методу исключения он совместим с вкладом непереносимых вторичных частиц (сам вклад не рассчитан). Все доли относятся к опубликованной D в воде, то есть к множителю «кремний → вода» ${ru(SI_WATER.used, 2)}; при множителях из литературы от ${ru(SI_WATER.lo, 2)} до ${ru(SI_WATER.hi, 2)} остаток составляет ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} своего дефицита. Если взять измеренную D минус 1σ (${ru(d.variantMinus1.target, 3)}), остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
     sources: [
       SRC.r('06_deficit_budget', 'tables.waterfall; summary.deficit, residualShareOfDeficit, variantMeasuredMinus1Sigma_*, variantNeutronMeasured_*, neutronMeasured, measuredSigma'),
       SRC.r('03_mc_deficit', 'p95D_mc_correlated, maxD_family_primaries, uniform16D_primaries (сверка ступеней)'),

@@ -22,4 +22,4 @@ PDF векторный, размер страницы равен размеру 
 | Рис. 7 | `fig07_thickness_family.png`, `fig07_thickness_family.pdf` | 29,5 | 34,5 | 3484 × 4071 |
 | Рис. 8 | `fig08_deficit_waterfall.png`, `fig08_deficit_waterfall.pdf` | 29,5 | 34,0 | 3484 × 4017 |
 | Рис. 9 | `fig09_shielding_curves.png`, `fig09_shielding_curves.pdf` | 29,0 | 66,6 | 3425 × 7870 |
-| Рис. 10 | `fig10_hypotheses.png`, `fig10_hypotheses.pdf` | 29,0 | 85,1 | 3425 × 10047 |
+| Рис. 10 | `fig10_hypotheses.png`, `fig10_hypotheses.pdf` | 29,0 | 86,2 | 3425 × 10179 |

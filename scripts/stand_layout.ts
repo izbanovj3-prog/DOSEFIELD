@@ -36,8 +36,8 @@ export const LAYOUT = {
   gap: 15,
   columns: [
     { key: 'A', head: 'A. Что считается', w: 380, figures: [1, 3], text: 'Одна формула Бете (как она реализована) и строка «протон 100 МэВ в воде → S, отклонение от NIST PSTAR» (demo_stand_plan.md §3).' },
-    { key: 'B', head: 'B. Сравнение с измерением', w: 295, figures: [4, 8], text: '«Что эта модель не делает»: что пропущено; сколько это стоит (0,58× по D); почему структура расхождения подтверждает диагноз (demo_stand_plan.md §6).' },
-    { key: 'C', head: 'C. Что получилось', w: 290, figures: [9], text: 'Вывод про водород одной фразой и таблица тумблера «первичные ↔ фрагментация» (demo_stand_plan.md §5). П1 опровергнута — сказать это прямо. Ниже — блок «Кто что сделал»: оба автора, руководитель, ИИ-ассистент (как в таблице «Вклад авторов» работы).' },
+    { key: 'B', head: 'B. Сравнение с измерением', w: 295, figures: [4, 8], text: '«Что эта модель не делает»: что пропущено; сколько это стоит (0,58× по D); почему структура расхождения согласуется с диагнозом, но не доказывает его (demo_stand_plan.md §6).' },
+    { key: 'C', head: 'C. Что получилось', w: 290, figures: [9], text: 'Вывод про водород одной фразой и таблица тумблера «первичные ↔ фрагментация» (demo_stand_plan.md §5). П1 опровергнута — сказать это прямо. Ниже — блок «Кто что сделал»: автор или авторы, руководитель, ИИ-ассистент (состав решает автор; так же, как в таблице «Вклад авторов» работы).' },
     { key: 'D', head: 'D. Гипотезы и вердикты', w: 290, figures: [10], text: 'П3: «не проверена — нет данных», план — evidence/daryn/P3_status.md.' },
   ],
 } as const;
@@ -54,9 +54,9 @@ export function bannerNumbers(): { value: string; caption: string; key: string }
   };
   return [
     { value: `${ru(n(p1.nistSummary.maxSolidPct, 'nistSummary.maxSolidPct'), 2)} %`, caption: 'наибольшее отклонение от NIST PSTAR при E ≥ 10 МэВ', key: 'nistSummary.maxSolidPct' },
-    { value: `${ru(n(p1.rad.ratioH, 'rad.ratioH'), 2)}×`, caption: 'эквивалентная доза H: модель / MSL/RAD', key: 'rad.ratioH' },
+    { value: `${ru(n(p1.rad.ratioH, 'rad.ratioH'), 2)}×`, caption: 'эквивалентная доза H: модель / MSL/RAD, одно сравнение', key: 'rad.ratioH' },
     { value: `${ru(n(p1.rad.ratioD, 'rad.ratioD'), 2)}×`, caption: 'поглощённая доза D: модель / MSL/RAD — граница модели', key: 'rad.ratioD' },
-    { value: `${ru(n(p1.trend.maxBestBenefitPct, 'trend.maxBestBenefitPct'), 1)} %`, caption: 'наибольший выигрыш H₂ перед Al при равной массе защиты', key: 'trend.maxBestBenefitPct' },
+    { value: `${ru(n(p1.trend.maxBestBenefitPct, 'trend.maxBestBenefitPct'), 1)} %`, caption: 'выигрыш H₂ перед Al по H при 40 г/см²: расчёт модели, только первичные частицы, W = 0', key: 'trend.maxBestBenefitPct' },
   ];
 }
 
