@@ -85,14 +85,14 @@ generated report, and in §13 below.
 | c_D | 1.602176634 × 10⁻¹⁰ Gy per MeV/g | dose unit conversion |
 
 Material data (`src/physics/materials.ts`): ⟨Z/A⟩, density, mean excitation energy I, and
-Sternheimer density-effect parameters (a, m, x₀, x₁, C̄, δ₀) per material, from PDG (2023) /
-ICRU-49; water uses I = 75 eV (the PSTAR/ICRU-49 value). Liquid hydrogen is modeled with δ ≡ 0
+Sternheimer density-effect parameters (a, m, x₀, x₁, C̄, δ₀) per material; the source of each
+is listed in §10.1; water uses I = 75 eV (the PSTAR/ICRU-49 value). Liquid hydrogen is modeled with δ ≡ 0
 and the gas-phase I = 19.2 eV (labeled approximation: with the gas-phase plasma energy the onset is
 βγ ≳ 80, inside the top of the integration range, βγ ≲ 108 at 100 GeV/n; using the PDG
 liquid-H₂ constants instead changes H₂ dose-equivalent by +0.4% to +0.9%,
-`evidence/liquid_constants_sensitivity.md`). ⟨Z/A⟩ and the elemental
-composition are entered from two different NIST pages and cross-check each other to ≤ 0.006%
-(`test/materials.test.ts`).
+`evidence/liquid_constants_sensitivity.md`). ⟨Z/A⟩ agrees with the elemental composition to
+≤ 0.006% (`test/materials.test.ts`); this is a real cross-check only for water and polyethylene,
+because for aluminium, hydrogen and methane ⟨Z/A⟩ is itself calculated from atomic masses.
 
 ## 3. Stopping power (`src/physics/stoppingPower.ts` — Phase 1)
 
@@ -138,13 +138,19 @@ Per-nucleon kinematics use u·c². **Labeled:** z_eff² scaling omits the same z
 
 DLR-modified ISO-15390 parametric fit, Z = 1…28, single modulation parameter W
 (0 = solar minimum / worst GCR … 130 = strong maximum). Per species (C_i, γ_i, α_i from the
-paper, transcribed verbatim from the reference implementation `ssc-maire/CosRayModifiedISO`):
+paper, transcribed verbatim from the reference implementation `ssc-maire/CosRayModifiedISO` and
+compared with Table 1 of the paper on 2026-12-23: all 28 species identical):
 
     R₀(W) = 0.37 + 0.0003·W^1.45        Δ(W) = 0.02·W + 4.7
     Φ(R) = C_i · β^α_i / R^γ_i · ( R/(R+R₀) )^Δ
 
 converted rigidity→energy with the (A/Z)·1/β Jacobian and unit factors (the code returns
 particles/(cm²·s·sr·(MeV/n))). Validity: E ≥ 10 MeV/n, 0 ≤ W ≤ 200.
+
+According to the paper, C_i, α_i and γ_i are the parameters of ISO 15390. The two constants of Δ
+and the monthly values of W were found by minimising the deviation from ACE/CRIS **carbon** fluxes
+(68.3–194.4 MeV/n, 1997–2012); the Oulu relation used here (its Eq. 7) is a linear fit to those W.
+So a later comparison with ACE/CRIS is not fully independent of the model.
 
 ## 6. Dose pipeline (`src/dose/doseModel.ts` — Phase 2)
 
@@ -278,11 +284,14 @@ being trustworthy.
 | Bethe stopping-power formula and the Sternheimer density-effect parameterisation | PDG, *Passage of particles through matter*; parameters ultimately R.M. Sternheimer, M.J. Berger, S.M. Seltzer, *At. Data Nucl. Data Tables* **30**, 261 (1984) | `src/physics/stoppingPower.ts`, `densityEffect` block of each material |
 | K = 4π·N_A·r_e²·m_e·c² = 0.307075 MeV·mol⁻¹·cm² | PDG | `src/physics/constants.ts` |
 | m_e c², m_p c², u·c², N_A | CODATA 2018 | `src/physics/constants.ts` |
-| ⟨Z/A⟩, density, mean excitation energy I for all five shipped materials | NIST PSTAR composition pages (accessed 2026-06-16; H₂ and CH₄ 2026-06-27) | `src/physics/materials.ts` |
+| Mean excitation energy I for all five shipped materials; density of aluminium, water and polyethylene | NIST PSTAR composition pages (accessed 2026-06-16; H₂ and CH₄ 2026-06-27) | `src/physics/materials.ts` |
+| Density of liquid hydrogen, 0.0708 g/cm³ | PDG, *Atomic and Nuclear Properties of Materials*, liquid hydrogen: 0.07080 g/cm³. NIST PSTAR entry 001 is the gas, 8.3748 × 10⁻⁵ g/cm³ | `src/physics/materials.ts` |
+| Density of liquid methane, 0.4226 g/cm³ | SOURCE UNVERIFIED: the origin was not recorded. PDG 2004 lists 0.4224 for the liquid at its boiling point; the NIST entry is the gas. The value does not enter any dose, it only converts g/cm² to centimetres | `src/physics/materials.ts` |
+| ⟨Z/A⟩ of the five shipped materials | aluminium, hydrogen, methane: calculated in the code from atomic masses; water 0.55509 and polyethylene 0.57034: equal to the PDG table | `src/physics/materials.ts` |
 | Same quantities for the two high-Z **reference** materials (Pb, Ti — not shields) | NIST PSTAR `compos.pl` (accessed 2026-08-31); Sternheimer density-effect sets from the PDG 2023 muon energy-loss tables | `src/physics/materials.ts` |
 | Reference stopping powers and CSDA ranges used as the validation target | NIST PSTAR proton tables. The five **shipped** materials were **entered by hand** from NIST's own output. The two high-Z **reference** tables (Pb, Ti) were retrieved on 2026-08-31 by submitting the same NIST material form and reading the returned table. PSTAR publishes no plain-GET URL either way — `ap_table.pl` answers only a POST from that form — so neither route is a bulk download, and every row is traceable to a named material number. | `data/pstar/*.ts` |
 | Q(L) three-branch quality function | ICRP Publication 60 (1991), *Annals of the ICRP* 21(1–3) | `src/physics/qualityFactor.ts` |
-| GCR differential flux coefficients (28 species, DLR-modified ISO 15390 fit to Badhwar–O'Neill) | D. Matthiä, T. Berger, A.I. Mrigakshi, G. Reitz, *Adv. Space Res.* **51** (2013) 329, doi:10.1016/j.asr.2012.09.022 — coefficients transcribed from the reference implementation `ssc-maire/CosRayModifiedISO` | `data/gcr/matthia2013.ts` |
+| GCR differential flux coefficients (28 species, DLR modification of the ISO 15390 model) | D. Matthiä, T. Berger, A.I. Mrigakshi, G. Reitz, *Adv. Space Res.* **51** (2013) 329, doi:10.1016/j.asr.2012.09.022 — coefficients transcribed from the reference implementation `ssc-maire/CosRayModifiedISO`; compared with Table 1 and Eq. 7 of the paper on 2026-12-23, identical | `data/gcr/matthia2013.ts` |
 | Effective-charge convention z_eff(Z, β) | W.H. Barkas, *Nuclear Research Emulsions* (1963) | `src/physics/effectiveCharge.ts` |
 | Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950); two later papers use the same pair but name different originals: arXiv:physics/0611105 cites He & Price, *Z. Phys. A* **348** (1994) 105, and arXiv:1401.4897 cites Chen et al., *Phys. Rev. C* **49** (1994) 3200; neither original has been checked | `src/physics/fragmentation.ts` |
 | MSL/RAD cruise measurements used as the comparison target | C. Zeitlin et al., *Science* **340** (2013) 1080, doi:10.1126/science.1235989; J. Guo et al., *A&A* **577** (2015) A58, doi:10.1051/0004-6361/201525680 | `data/rad/zeitlin2013.ts` |
@@ -542,8 +551,15 @@ mission planning.
 7. **Z ≥ 3 GCR spectra are only partly constrained.** The AMS-02 comparison that sets the ±20%
    flux uncertainty (Norbury et al. 2018) covers H and He. Whitman et al. (2019, LSSR 22:76, Table 2)
    extend it to Li–O: DLR full-spectrum |Rd| is 8.2% (C), 6.5% (O), 4.2% (N), but 32% (Li), 29% (Be),
-   16% (B). No comparison exists for Z ≥ 9, which carry ≈76% of the free-space dose-equivalent
-   (W = 0). Applying 20% to all Z ≥ 3 remains a stated assumption.
+   16% (B). For Z ≥ 9, which carry ≈76% of the free-space dose-equivalent (W = 0), only limited
+   comparisons exist. Matthiä et al. (2013) themselves report mean absolute deviations of 7% for Si and Fe
+   from ACE/CRIS (average 1997–2012) and 11% for Fe from HEAO-3-C2 (0.8–3.5 GeV/n, 1979–80). A post-hoc check in this
+   repository (`evidence/free_space_check_2026-12/`) covers 19 species from F to Ni, without Co, at
+   69–496 MeV/n and W = 47.50, on the 194 days with data in the MSL cruise window. Measured over model,
+   weighted by counts, is 0.80–1.10 for 16 of the 19 species (Fe 1.00, Si 0.96), but 1.35 for Mg, 0.69 for P and 0.67 for Na.
+   This is not a validation of the heavy-ion spectrum: 70–91% of each species' model flux lies above the
+   measured bands, there is one solar condition, and the modulation of the model was itself fitted to ACE/CRIS carbon (§5).
+   None of this gives an uncertainty for Z ≥ 9, so applying 20% to all Z ≥ 3 remains a stated assumption.
 8. **Geometry is straight-ahead transport through one uniform areal density in every direction (a spherical shell)**, while RAD sat behind an anisotropic
    distribution with most of the solid angle under 10 g/cm². This is carried as the 10–20 g/cm²
    bracket, not as a correction.

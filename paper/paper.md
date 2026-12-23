@@ -46,8 +46,8 @@ know *why* hydrogen-rich shields win, or *how much* of a dose estimate rests on 
 solar modulation, currently has no small, inspectable tool to interrogate.
 
 `DOSEFIELD` is built for that gap, under one governing constraint: **no parameter is fitted to
-any validation target**. Every constant is transcribed from a cited primary source
-[@codata2018; @pstar], the comparison conditions against flight data were set from the mission
+any validation target**. Constants are transcribed from cited sources [@codata2018; @pstar]
+(the original source of two constants of the optional fragmentation mode is not confirmed), the comparison conditions against flight data were set from the mission
 literature before the comparison was run, and disagreements are reported at full size rather
 than absorbed into tuning. This makes the package usable as a reference implementation and as a
 teaching object: each approximation is labelled in the code, in the generated report, and in the

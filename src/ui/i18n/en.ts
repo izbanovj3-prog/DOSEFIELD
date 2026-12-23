@@ -57,7 +57,7 @@ export const EN: Record<string, string> = {
     'Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span> of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified Bradt–Peters fragmentation, no transport of secondary particles made in the shield — <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.',
   'index.brief.summary': 'What this instrument computes',
   'index.brief.html':
-    '<span translate="no">DOSEFIELD</span> turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60 quality factors, a cited GCR model. Every constant is sourced and cited, nothing is tuned to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.',
+    '<span translate="no">DOSEFIELD</span> turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60 quality factors, a cited GCR model. Constants come from cited sources, nothing is tuned to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.',
   'index.presets.aria': 'Mission presets',
   'index.presets.title': 'Mission preset',
   'index.copyLink': 'Copy link',

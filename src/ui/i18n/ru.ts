@@ -70,7 +70,7 @@ export const RU: Record<string, string> = {
     'Детерминированная 1-D модель, прямолинейное приближение; защита одинакова во всех направлениях · тормозная способность в пределах <span class="hero-num" id="heroNist">—</span> от NIST PSTAR (≥10&nbsp;МэВ) · интегральная доза на перелёте — в пределах ~2× от MSL/RAD · первичные ядра + упрощённая фрагментация Брадта–Питерса, вторичные частицы, рождённые в защите, не переносятся — <a class="scope-link" href="./methods.html#limitations">полные методы и ограничения</a>; не замена HZETRN / OLTARIS.',
   'index.brief.summary': 'Что вычисляет этот прибор',
   'index.brief.html':
-    '<span translate="no">DOSEFIELD</span> переводит спектры ионов галактических космических лучей в поглощённую и эквивалентную дозу за защитой космического корабля. Модель построена на опубликованной физике со ссылками на источники: тормозная способность по Бете–Блоху, коэффициенты качества ICRP-60, опубликованная модель ГКЛ. У каждой константы указан источник, ничего не подогнано под ответ, а результат сравнивается с измерением NASA MSL/RAD на перелёте к Марсу.',
+    '<span translate="no">DOSEFIELD</span> переводит спектры ионов галактических космических лучей в поглощённую и эквивалентную дозу за защитой космического корабля. Модель построена на опубликованной физике со ссылками на источники: тормозная способность по Бете–Блоху, коэффициенты качества ICRP-60, опубликованная модель ГКЛ. Константы взяты из указанных источников, ничего не подогнано под ответ, а результат сравнивается с измерением NASA MSL/RAD на перелёте к Марсу.',
   'index.presets.aria': 'Сценарии миссии',
   'index.presets.title': 'Сценарий миссии',
   'index.copyLink': 'Скопировать ссылку',
@@ -472,7 +472,7 @@ export const RU_TU: ReadonlyArray<readonly [string | RegExp, string]> = [
   ['(skin / eye lens / BFO convention); absorbed mGy shown as a proxy for gray-', '(кожа / хрусталик / кроветворные органы); поглощённая доза в мГр заменяет'],
   ['equivalent (RBE not modeled). Refer to HZETRN/OLTARIS for organ-level planning.', 'грей-эквивалент (ОБЭ не моделируется). Для органов нужны HZETRN/OLTARIS.'],
   [/^MODEL$/m, 'МОДЕЛЬ'],
-  ["GCR spectrum:     Matthia et al. 2013 (Badhwar-O'Neill fit)", "Спектр ГКЛ:       Matthia et al. 2013 (аппроксимация Badhwar-O'Neill)"],
+  ["GCR spectrum:     Matthia et al. 2013 (DLR-modified ISO 15390)", "Спектр ГКЛ:       Matthia et al. 2013 (ISO 15390 в модификации DLR)"],
   ['Stopping power:   Bethe-Bloch + Sternheimer density effect (CSDA)', 'Торможение:       Бете–Блох + поправка Штернхеймера на плотность (CSDA)'],
   ['Fragmentation:    Bradt-Peters charge-changing (simplified, single-collision)', 'Фрагментация:     Брадт–Питерс, смена заряда (упрощённо, одно столкновение)'],
   ['Validation:       NIST PSTAR max err ', 'Проверка:         NIST PSTAR, макс. отклонение '],

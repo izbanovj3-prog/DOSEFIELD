@@ -35,7 +35,7 @@ corrections — reported, not tuned away.
 
 ## 2. Free-space GCR dose (solar minimum, primaries only)
 
-GCR spectrum: Matthiä et al. (2013) parametric fit to Badhwar–O'Neill, solar minimum (W=0).
+GCR spectrum: Matthiä et al. (2013), DLR modification of the ISO 15390 model, solar minimum (W=0).
 
 | quantity | model |
 |---|---|
@@ -156,7 +156,7 @@ polyethylene already has; it is not shown to be the main reason in reality.
 
 - **NIST PSTAR** — proton stopping power & range, physics.nist.gov/PhysRefData/Star (accessed 2026-06-16).
 - **Sternheimer density-effect** — PDG (2023); Sternheimer, Berger, Seltzer, *At. Data Nucl. Data Tables* 30, 261 (1984).
-- **GCR spectrum** — Matthiä et al., *Adv. Space Res.* 51 (2013) 329 (DLR/ISO-15390 fit to Badhwar–O'Neill).
+- **GCR spectrum** — Matthiä et al., *Adv. Space Res.* 51 (2013) 329 (DLR modification of ISO 15390).
 - **Quality factor** — ICRP Publication 60 (1991).
 - **Effective charge** — Barkas, *Nuclear Research Emulsions* (1963).
 - **MSL/RAD** — Zeitlin et al., *Science* 340 (2013) 1080; Guo et al., *A&A* 577 (2015) A58.

@@ -2340,7 +2340,7 @@ function buildReportText(): string {
   L.push('equivalent (RBE not modeled). Refer to HZETRN/OLTARIS for organ-level planning.');
   L.push(rule);
   L.push('MODEL');
-  L.push('GCR spectrum:     Matthia et al. 2013 (Badhwar-O\'Neill fit)');
+  L.push('GCR spectrum:     Matthia et al. 2013 (DLR-modified ISO 15390)');
   L.push('Stopping power:   Bethe-Bloch + Sternheimer density effect (CSDA)');
   L.push('Fragmentation:    Bradt-Peters charge-changing (simplified, single-collision)');
   if (lastVal) {

@@ -130,7 +130,10 @@ The uncertainty band on the site propagates the full-spectrum value, 20% (hydrog
 comparison) — it IS the input error budget, not a hidden flaw. Propagated in quadrature with the
 ICRU-49 stopping-power accuracy, the dose-equivalent carries ±20.5%. The honest caveat I state
 myself: AMS constrained H and He (and Li–O in Whitman et al. 2019); I *assume* the Z ≥ 9 spectra,
-which carry most of the dose-equivalent, have comparable error. The measured 1.75 mSv/day lies
+which carry most of the dose-equivalent, have comparable error. The checks that exist are limited:
+the authors of the model report 7% for Si and Fe (ACE/CRIS) and 11% for Fe (HEAO-3-C2); my own post-hoc
+check at 69–496 MeV/n agrees within 20% for 16 of 19 species, but Mg, Na and P are off by 31–35%, and most of
+their flux lies above the instrument's range. The measured 1.75 mSv/day lies
 *above* my W/shielding bracket (1.21–1.48 mSv/day), and above a three-bin shielding-distribution
 check (at most 1.54 mSv/day) — the remaining gap is the untransported
 secondary field, not an input error, and no constant was fitted to close it.

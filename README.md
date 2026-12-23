@@ -67,8 +67,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
   (Bethe stopping power with the Sternheimer density effect; heavy ions by effective-charge
   scaling). What is left deposits dose in a thin water target, and ICRP-60 Q(L) turns that into
   dose equivalent. The model is 1-D by design, not a 3-D field calculation.
-- **No constant is tuned to the validation data.** Every constant comes from a cited source
-  (CODATA, PDG, Matthiä et al. 2013). The solar modulation W = 47.50 is computed from the Oulu
+- **No constant is tuned to the validation data.** The constants behind the default dose come from cited
+  sources (CODATA, PDG, NIST, Matthiä et al. 2013); the original source of two constants of the optional
+  fragmentation mode is not confirmed (METHODS §10.1). The solar modulation W = 47.50 is computed from the Oulu
   neutron-monitor record over the RAD averaging window, with solar-particle-event days excluded,
   and is set independently of the measurement. The 0.58× absorbed-dose gap stays visible instead
   of being fitted away.
@@ -288,7 +289,7 @@ materials — `npm run validate:phase1` prints them.
 ### Phase 2 — GCR spectrum → dose → LET → Q(LET) → dose-equivalent
 
 - **GCR differential spectrum** (Z=1..28, solar modulation W) — Matthiä et al. (2013)
-  parametric fit to Badhwar–O'Neill — [`data/gcr/matthia2013.ts`](data/gcr/matthia2013.ts)
+  model, the DLR modification of ISO 15390 — [`data/gcr/matthia2013.ts`](data/gcr/matthia2013.ts)
 - **Heavy-ion stopping** via Barkas effective charge `z_eff²` scaling of the Phase-1 engine
   — [`src/physics/ionStopping.ts`](src/physics/ionStopping.ts), [`effectiveCharge.ts`](src/physics/effectiveCharge.ts)
 - **ICRP-60 quality factor** `Q(LET)` — [`src/physics/qualityFactor.ts`](src/physics/qualityFactor.ts)
@@ -387,8 +388,12 @@ shaded band and a ± readout):
   14% <1.5 GeV/n, 5.3% 1.5–4, 22% >4, 2.7% 4–20 GeV/n, 20% full spectrum; helium ≤ 2.8%
   everywhere). The full-spectrum value is used because the dose integral spans the whole
   spectrum; it is not the largest entry (22%). The Z ≥ 3 spectra are *assumed* comparable — a
-  stated assumption: Whitman et al. 2019 (LSSR 22, 76) cover only Li–O, and no comparison exists
-  for Z ≥ 9.
+  stated assumption: Whitman et al. 2019 (LSSR 22, 76) cover only Li–O. For Z ≥ 9 only limited
+  comparisons exist: Matthiä et al. 2013 report 7% for Si and Fe (ACE/CRIS) and 11% for Fe
+  (HEAO-3-C2), and a post-hoc check here against ACE/CRIS
+  ([`evidence/free_space_check_2026-12/`](evidence/free_space_check_2026-12/RESULTS.md), 69–496 MeV/n,
+  one solar condition) agrees within 20% for 16 of 19 species, while Mg, Na and P differ by 31–35%.
+  None of this is a validation, and none of it supports the 20% figure for every heavy ion.
 - **Stopping power ±4%** — ICRU Report 49's stated upper bound for compounds (applied to all materials, conservatively) in the high-energy
   region (via the NIST STAR documentation), plus this run's computed ≤1.55% implementation
   deviation vs PSTAR, in quadrature.
