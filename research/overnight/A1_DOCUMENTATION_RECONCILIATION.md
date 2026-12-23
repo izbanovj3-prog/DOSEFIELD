@@ -20,7 +20,7 @@ Recomputed on this branch with `computeShieldedDose`, `computeFragmentedDose` an
 | Fe mean free path | Al / water / PE | 21.8 / 8.4 / 6.8 g/cm² | `src/physics/fragmentation.ts` |
 | Fe interacted at 20 g/cm² | Al / PE | 60.0 % / 94.7 % | 1 − exp(−t/λ) |
 | PE advantage in H | 20 g/cm², W = 0, primaries / fragmentation | 11.6 % / 33.3 % | frozen |
-| PE vs water in H | 5–40 g/cm², W = 0 | 1.4–3.2 % | this check |
+| Water above PE in H | 5–40 g/cm², W = 0 | 1.41–3.27 % (1.4–3.3 %) | this check |
 | Full order survives | independent stopping-power errors | 82.7–85.5 % of draws | `evidence/daryn/02_ranking_robustness` |
 | Secondaries' share of the RAD gap | Artemis I / older slab | 63–79 % / 41–60 % | `evidence/free_space_check_2026-12/RESULTS.md` §E |
 | Unexplained rest after other causes | H1–H4 budget | 55.0 % | `evidence/daryn/06_deficit_budget` |
@@ -43,6 +43,10 @@ Recomputed on this branch with `computeShieldedDose`, `computeFragmentedDose` an
 The 55.0 % and 63–79 % figures do not contradict each other. The first is what remains after upper bounds
 for other causes are added in one fixed order. The second is a direct, post-hoc estimate of the
 secondaries scaled from another flight. Neither is a preregistered confirmation.
+
+**A slip of mine, found in the final review.** In `31e28af` I changed the existing "1.4–3.3 %" (PE vs water) in the jury sheet to
+"1.4–3.2 %". Both are the same gap: water is 3.27 % above PE, PE is 3.16 % below water. The original matched
+`evidence/daryn/SUMMARY.md` and the paper, so it was restored in a later commit.
 
 ## Needs a human decision
 
