@@ -38,13 +38,13 @@ export function commitAvailable(repoRoot: string, rev: string): boolean {
 /**
  * Null when every prereg/*.md of the repository was added by a commit that is present and not a
  * shallow-boundary commit (so "the commit that created the file" is meaningful); otherwise a
- * human-readable reason.
+ * human-readable reason. With `only` (a file name in prereg/) just that file is looked at.
  */
-export function preregHistoryProblem(repoRoot: string): string | null {
+export function preregHistoryProblem(repoRoot: string, only?: string): string | null {
   const boundary = shallowBoundary(repoRoot);
   const dir = join(repoRoot, 'prereg');
   if (!existsSync(dir)) return null;
-  for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.md') && (only === undefined || n === only))) {
     const out = git(['log', '--diff-filter=A', '--format=%H', '--', `prereg/${f}`], repoRoot);
     const sha = out?.split('\n').filter(Boolean).pop();
     if (!sha) return `prereg/${f}: no commit adds it in the available history`;

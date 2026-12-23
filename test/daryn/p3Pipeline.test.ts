@@ -6,7 +6,7 @@
  *     temporary repositories. No value here comes from, or stands for, the Liulin-MO measurement.
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAD_CRUISE } from '../../data/rad/zeitlin2013.js';
@@ -15,7 +15,8 @@ import { evaluateBenchmark, p3AddendumRules, p3Summary, type Benchmark } from '.
 import { checkMonitor, checkOrder, checkRecord, preflight, type PreflightItem } from '../../src/validation/benchmarks/preflight.js';
 import { REPO_ROOT } from '../../src/validation/experimentLog.js';
 import { HYPOTHESES } from '../../src/validation/hypotheses.js';
-import { cleanupTempDirs, TempRepo } from './tempRepo.js';
+import { preregHistoryProblem, REQUIRE_HISTORY } from './gitHistory.js';
+import { cleanupTempDirs, tempDir, TempRepo } from './tempRepo.js';
 
 afterAll(cleanupTempDirs);
 
@@ -136,21 +137,36 @@ describe('blind preflight', () => {
     expect(levels(checkMonitor(PERIOD, [], r.dir), 'fail').join()).toContain('вне области модели');
   });
 
-  it('checks the commit order: no preregistration, uncommitted data, post-hoc addendum', () => {
+  it('checks the commit order: no preregistration, uncommitted data, shallow clone, post-hoc addendum', () => {
     const r = new TempRepo();
     expect(levels(checkOrder(r.dir), 'fail').join()).toContain('08_second_measurement');
     r.commit({ 'prereg/08_second_measurement.md': '# 08\n' }, 'prereg');
     r.write({ 'data/benchmarks/synthetic.ts': 'export default 1;\n' });
     expect(levels(checkOrder(r.dir), 'fail')).toEqual([]);
     expect(levels(checkOrder(r.dir), 'warn').join()).toContain('незакоммиченные');
+    r.commit({}, 'data');
+    const cut = join(tempDir('daryn-shallow-'), 'clone'); // depth 1 hides the commit that created the preregistration
+    r.git(['clone', '-q', '--depth', '1', `file://${r.dir}`, cut]);
+    expect(levels(checkOrder(cut), 'fail').join()).toContain('граница неполной истории');
+    expect(levels(checkOrder(r.dir), 'fail')).toEqual([]);
     r.commit({ 'evidence/daryn/08_second_measurement/results.json': '{}\n' }, 'results');
     r.commit({ 'prereg/08_second_measurement.addendum-1.md': '# late\n' }, 'addendum');
     expect(levels(checkOrder(r.dir), 'fail').join()).toContain('после результата');
   });
 
-  it('the command without a data file says so and exits with 0', () => {
-    const out = execFileSync('npx', ['tsx', 'scripts/benchmark_preflight.ts', '--id=no-such-id'], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 });
-    expect(out).toContain('нет данных');
+  // The command reads the history of THIS repository. CI runs `npm test` on a depth-1 checkout, where the commit that
+  // created prereg/08 is hidden: refusing to confirm the order is then the correct answer, and the only one allowed.
+  it('the command without a data file says so; exit code 0, or 1 if the clone hides the commit of prereg/08', () => {
+    const r = spawnSync('npx', ['tsx', 'scripts/benchmark_preflight.ts', '--id=no-such-id'], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 });
+    const failed = r.stdout.split('\n').filter((l) => l.startsWith('[НЕТ]'));
+    const hidden = preregHistoryProblem(REPO_ROOT, '08_second_measurement.md');
+    expect(r.stdout).toContain('нет данных');
+    if (REQUIRE_HISTORY) expect(hidden).toBeNull();
+    if (hidden === null) expect([r.status, failed]).toEqual([0, []]);
+    else {
+      expect([r.status, failed.length]).toEqual([1, 1]);
+      expect(failed[0]).toMatch(/^\[НЕТ\]\s+prereg\/08_second_measurement\.md: коммит пререга [0-9a-f]{7} — граница неполной истории \(shallow clone\); выполните `git fetch --unshallow`$/);
+    }
   }, 60_000);
 });
 
