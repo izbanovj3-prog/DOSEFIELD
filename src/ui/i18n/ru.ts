@@ -125,7 +125,7 @@ export const RU: Record<string, string> = {
   'index.career.caveat.html':
     'Это не проверка лимита. NASA-STD-3001 задаёт его в эффективной дозе <em>E</em>: дозы на органы внутри тела, взвешенные по тканям, с собственным коэффициентом качества NASA. Шкала показывает эквивалентную дозу <em>H</em> в точке в воде с коэффициентом ICRP-60. Она даёт только представление о масштабе.',
   'index.strip.limitNote':
-    'Только по числу: лимит задан в эффективной дозе, а здесь эквивалентная, поэтому сам лимит здесь не проверяется.',
+    'Сам карьерный лимит NASA задан в эффективной дозе, это другая величина, поэтому здесь он не проверяется.',
   'index.career.noteNumberOnly':
     ' — только по числу, величины разные',
   'report.limitNote':
@@ -377,7 +377,7 @@ export const RU_TU: ReadonlyArray<readonly [string | RegExp, string]> = [
   // ---- показания и подсказки калькулятора -----------------------------------------------------
   [' mSv/day input uncertainty', ' мЗв/сут — неопределённость входных данных'],
   ['% — GCR flux ⊕ stopping power; excludes un-modeled secondaries)', '% — поток ГКЛ ⊕ тормозная способность; без немоделируемых вторичных частиц)'],
-  ['Exceeds NASA career limit by ', 'Число больше карьерного лимита NASA на '],
+  [/^([\d.]+)% above the 600 mSv mark \(([\d.]+) mSv of dose equivalent\)$/, 'На $1% больше отметки 600 мЗв ($2 мЗв эквивалентной дозы)'],
   [' mSv of 600 mSv over ', ' мЗв из 600 мЗв за '],
   ['Areal density +20% (', 'Поверхностная плотность +20% ('],
   ['Material → hydrogen @ ', 'Материал → водород при '],
@@ -435,11 +435,11 @@ export const RU_TU: ReadonlyArray<readonly [string | RegExp, string]> = [
   // строка состояния и заголовок
   ['</span> max error', '</span> макс. отклонение'],
   [/^A (\d+)-month Mars round trip delivers /, 'За $1 мес. — столько длится полёт к Марсу и обратно — экипаж получает '],
-  ['</span> of cosmic radiation — past NASA’s ', '</span> космического излучения — по числу больше карьерного лимита NASA '],
+  ['</span> of dose equivalent from cosmic radiation, above the ', '</span> эквивалентной дозы от космического излучения — больше отметки '],
   ['</span> of cosmic radiation — ', '</span> космического излучения — '],
   ['% of NASA’s ', '% карьерного лимита NASA '],
   // перед «mSv» в заголовке — неразрывный пробел (как в шаблоне main.ts)
-  ['\u00a0mSv career limit, on one round trip.', '\u00a0мЗв, и это за один полёт.'],
+  ['\u00a0mSv mark used here for scale.', '\u00a0мЗв, которая дана для масштаба.'],
   ['\u00a0mSv career limit.', '\u00a0мЗв.'],
   // ---- текстовый отчёт (подписи выровнены по 18 символам, как в английском) -----------------
   ['DOSEFIELD - Mission Radiation Report', 'DOSEFIELD - отчёт о радиационной дозе миссии'],

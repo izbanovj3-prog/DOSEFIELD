@@ -425,7 +425,7 @@ function render(): void {
   fill.style.background = pct > 100 ? 'var(--warn)' : 'var(--accent)';
   const note = $('careerNote');
   if (pct > 100) {
-    note.textContent = tu(`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`) + t('index.career.noteNumberOnly');
+    note.textContent = tu(`${(pct - 100).toFixed(0)}% above the 600 mSv mark (${totalMsv.toFixed(0)} mSv of dose equivalent)`);
     note.style.color = 'var(--warn)';
   } else {
     note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`) + t('index.career.noteNumberOnly');
@@ -1859,8 +1859,8 @@ function renderValSummary(): void {
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
 // primaries · 360 d), computed live from the curve, never a typed number. Truth-over-drama
-// guard: the "past the limit" wording only renders if the number is above 600, and a note after it
-// says that H is not the quantity the limit is set in.
+// guard: the "above the mark" wording only renders if the number is above 600, and a note after it
+// says that H is not the quantity NASA's limit is set in.
 function setHeroSubhead(series: CurveSeries): void {
   const days = 360; // default mission duration (matches the duration slider's default)
   const defH = interp(series.aluminum!, 10).H; // dose-equivalent [mSv/day] at the default 10 g/cm²
@@ -1870,10 +1870,10 @@ function setHeroSubhead(series: CurveSeries): void {
   const el = $('heroSubhead');
   el.innerHTML = tu(
     totalMsv > NASA_CAREER_LIMIT_MSV
-      ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — past NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit, on one round trip.`
+      ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of dose equivalent from cosmic radiation, above the ${NASA_CAREER_LIMIT_MSV} mSv mark used here for scale.`
       : `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — ${Math.round((totalMsv / NASA_CAREER_LIMIT_MSV) * 100)}% of NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit.`,
   );
-  // The sentence above compares H with a limit set in effective dose E; say so in the same breath.
+  // 600 mSv is also the number of a limit set in effective dose E; say that this is not a test of it.
   el.append(' ' + t('index.strip.limitNote'));
 }
 

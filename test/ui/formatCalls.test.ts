@@ -3,7 +3,8 @@
  * ARCHITECTURE.md §7, §9). Every number-formatting expression of the port base
  * (33e3277:src/ui/main.ts, frozen in fixtures/format_calls.pre_port.json) must still be present in
  * the current src/ui/main.ts, and every new one must be listed, with a reason, in
- * fixtures/format_calls.allowed_additions.json.
+ * fixtures/format_calls.allowed_additions.json. The words of a template may change only through
+ * fixtures/format_calls.approved_rewordings.json, and never the numbers in it.
  */
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -25,9 +26,23 @@ interface Addition {
   reason: string;
 }
 
+interface Rewording {
+  from: string;
+  to: string;
+  approved: string;
+  reason: string;
+}
+
 const FIX = join(REPO_ROOT, 'test', 'ui', 'fixtures');
 const prePort = JSON.parse(readFileSync(join(FIX, 'format_calls.pre_port.json'), 'utf8')) as PrePort;
 const allowed = (JSON.parse(readFileSync(join(FIX, 'format_calls.allowed_additions.json'), 'utf8')) as { additions: Addition[] }).additions;
+const rewordings = (JSON.parse(readFileSync(join(FIX, 'format_calls.approved_rewordings.json'), 'utf8')) as { rewordings: Rewording[] }).rewordings;
+/** The pre-port templates with every approved rewording applied; the calls stay as they were. */
+const expected = {
+  calls: prePort.calls,
+  templates: [...multisetMinus(prePort.templates, rewordings.map((r) => r.from)), ...rewordings.map((r) => r.to)],
+};
+const placeholders = (s: string): string[] => s.match(/\$\{[^}]*\}/g) ?? [];
 const current = extractFormatExpressions(readFileSync(join(REPO_ROOT, 'src', 'ui', 'main.ts'), 'utf8'));
 
 const kinds = ['calls', 'templates'] as const;
@@ -88,12 +103,12 @@ describe('format_calls.pre_port.json (fixture from 33e3277:src/ui/main.ts)', () 
 describe('current src/ui/main.ts keeps every pre-port number format', () => {
   for (const k of kinds) {
     it(`every pre-port ${kindOf[k]} expression is still present (multiset)`, () => {
-      const missing = multisetMinus(prePort[k], current[k]);
+      const missing = multisetMinus(expected[k], current[k]);
       expect(missing, `pre-port ${k} missing from src/ui/main.ts`).toEqual([]);
     });
 
     it(`every new ${kindOf[k]} expression is listed in format_calls.allowed_additions.json`, () => {
-      const extra = multisetMinus(current[k], prePort[k]);
+      const extra = multisetMinus(current[k], expected[k]);
       const budget = new Map<string, number>();
       for (const a of allowed.filter((x) => x.kind === kindOf[k])) budget.set(a.expr, (budget.get(a.expr) ?? 0) + (a.count ?? 1));
       const unlisted: string[] = [];
@@ -105,6 +120,16 @@ describe('current src/ui/main.ts keeps every pre-port number format', () => {
       expect(unlisted, `new ${k} in src/ui/main.ts not in allowed_additions.json`).toEqual([]);
     });
   }
+
+  it('an approved rewording changes words only: same expressions, same order', () => {
+    expect(multisetMinus(rewordings.map((r) => r.from), prePort.templates)).toEqual([]);
+    for (const r of rewordings) {
+      expect(placeholders(r.from).length).toBeGreaterThan(0);
+      expect(placeholders(r.to)).toEqual(placeholders(r.from));
+      expect(r.approved).toMatch(/^author, \d{4}-\d{2}-\d{2}$/);
+      expect(r.reason.trim().length).toBeGreaterThan(10);
+    }
+  });
 
   it('every allowed addition has a kind, an expression and a reason', () => {
     for (const a of allowed) {

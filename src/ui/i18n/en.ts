@@ -111,7 +111,7 @@ export const EN: Record<string, string> = {
   'index.career.caveat.html':
     'Not a test of the limit. NASA-STD-3001 sets it in effective dose <em>E</em>: organ doses in a body, weighted by tissue, with NASA’s own quality factor. This bar shows dose equivalent <em>H</em> at a point in water with the ICRP-60 factor. The bar gives a sense of scale only.',
   'index.strip.limitNote':
-    'In number only: the limit is set in effective dose, this is dose equivalent, so the limit itself is not tested here.',
+    'NASA’s own career limit is set in effective dose, a different quantity, so it is not tested here.',
   'index.career.noteNumberOnly':
     ' — in number only, the quantities differ',
   'report.limitNote':
