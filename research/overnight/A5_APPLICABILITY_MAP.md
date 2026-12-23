@@ -1,6 +1,6 @@
 # A5 — Applicability map ε(t, W)
 
-**Status: specification and tested script delivered. The map itself is not made.** It needs a reference table
+**Status: BLOCKED — REAL DATA REQUIRED. Specification, map script and digitisation tool are finished and tested; the map itself is not made.** It needs a reference table
 that a person has read and checked, and there is none. The Geant4 values in the audit (§2.1) were read off a figure
 by an AI. They are not verified, so I did not turn them into an official map or a data file.
 
@@ -33,7 +33,9 @@ is outside its declared band first, H fails later and more abruptly.
 
 ## Specification of the map
 
-**Input:** CSV with the header of `scripts/a5_reference.template.csv`.
+**Input:** CSV with the header of `scripts/a5_reference.template.csv`. A printed table is typed in directly. A figure goes through
+`scripts/a5_digitize.ts`, which makes this CSV from the pixel readings of two people. Step-by-step instruction for them, in Russian:
+[A5_INSTRUCTION_RU.md](A5_INSTRUCTION_RU.md).
 
 | Column | Rule |
 |---|---|
@@ -65,12 +67,25 @@ its declared claim, not a universal accuracy threshold:
 **Warning on blindness.** Figure 4 and figures 5–6 are in the same paper [3]. Someone other than the author, for example the supervisor,
 should extract the page with figure 4, or the П4 test is no longer blind.
 
+## What is missing, exactly
+
+One table of D, H and, if given, ⟨Q⟩ behind aluminium (then polyethylene and water) at 5–60 g/cm² for one stated activity level, from a transport code or
+a measurement that keeps secondaries, for a uniform shell around a small water or tissue target, with Q(L) of ICRP 60. The known candidate is figure 4 of
+reference [3] (Liu et al.), read by two people, neither of them the author. Nobody has read it that way yet, and no value stands in for it.
+A table printed by its authors would be better than a figure: no reading error, and no page next to figures 5–6.
+
+**What the map will not be.** Geant4 curves are another calculation, so ε would measure the disagreement of two models, not an experimental error. The
+curves of [3] also start from the same GCR spectrum as DOSEFIELD, so an error of that spectrum cancels in ε and stays invisible.
+
 ## Reproduce
 
 ```bash
+npx tsx research/overnight/scripts/a5_digitize.ts <readings.json> > <reference.csv>
 npx tsx research/overnight/scripts/a5_applicability_map.ts <reference.csv>
-npx vitest run test/applicabilityMap.test.ts test/applicability.test.ts
+npx vitest run test/digitize.test.ts test/applicabilityMap.test.ts test/applicability.test.ts
 ```
 
-The 11 tests use synthetic references only: refusal of the empty template, of missing checker or date, of silicon, wrong units, zero sigma,
+The 11 tests of the map and the 13 tests of the digitisation tool use synthetic references only. The tool gets a synthetic curve drawn in pixels, read
+twice with errors, and must return it within its stated error; it refuses one reading, the same reader twice, readings more than 5 % apart, a wrong
+axis scale and a missing basis for W. The map tests cover: refusal of the empty template, of missing checker or date, of silicon, wrong units, zero sigma,
 W out of range and duplicates; ε = 0 for a reference equal to the model; band edges; cancellation and wrong-sign notes.
