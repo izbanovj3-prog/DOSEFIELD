@@ -4,6 +4,14 @@ Scope: the seven contradictions in §2.6 of the audit (`reference/DOSEFIELD_audi
 over-strong statements in its §2.5. Baseline: `3c8d752`. No physics, data file, frozen number, test
 threshold or preregistration was changed.
 
+> **Correction, 23 December 2026.** An independent review (`review/independent-a1-audit`, `58c51e6`) found errors in this note. The text
+> below is kept as written; what changed and why is in [`A1_REVISION_REPORT.md`](A1_REVISION_REPORT.md). In short:
+> - "Resolved" was too strong for items 2, 2.5a, 2.5b, 2.5c and "new": several places had been missed.
+> - 0.458 mGy/day is from Guo et al. 2015, not Zeitlin et al. 2013 (whose value is 0.481).
+> - The 55.0 % budget is a plain sum, so "in one fixed order" does not matter; it is conditional on the silicon-to-water factor 1.38.
+> - 63–79 % is a spread of four central values, not an interval.
+> - The commit counts (118 and 98) are correct but do not describe who did the work.
+
 **Status:** items 1, 2, 4, 5, 6 are resolved in the files that may be edited. Items 3 and 7 need a human
 decision. Frozen and submitted materials were not touched; proposed wording for them is in the last section.
 
