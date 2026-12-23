@@ -5,6 +5,10 @@ independent person. Passing checks show that texts, code and frozen numbers agre
 
 **Verdict: READY FOR MERGE AFTER AUTHOR DECISIONS** (section 8).
 
+> **Note added after the report.** The author approved rewording the two English site sentences (decision 9). It is done, in a separate commit, with the
+> numbers unchanged. The statements below about these two sentences, "nine items" and "test logic unchanged" describe the state before that: `test/ui/formatCalls.test.ts`
+> now reads a list of approved rewordings and has one more test, so the suite has 805 passing tests instead of 804.
+
 **Starting state.** Branch `research/overnight-audit-improvements`, HEAD `a0fb10f`, clean tree, 15 commits ahead of `origin`, as the previous
 report said. The independent review `58c51e6` is present and unchanged.
 

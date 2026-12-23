@@ -16,7 +16,7 @@ Updated the same day in the final closure pass: checklist added, items 1, 6, 7 a
 | 6 | Do you approve the public texts? | read the diff; approve or list changes; allow a push | yes |
 | 7 | Do the numbers match the papers? | tick each source against the paper | yes, the five factors |
 | 8 | Which Daryn draft is the base? | this branch or pull request 10 | no, but before submission |
-| 9 | Reword two English sentences on the site? | yes / no | no, a qualifier stands beside each |
+| 9 | Reword two English sentences on the site? | **decided: yes, done** | — |
 
 ## 1. One author or two
 
@@ -89,13 +89,9 @@ Updated the same day in the final closure pass: checklist added, items 1, 6, 7 a
 - **Needed:** which text is the base. Suggested: this branch's numbering and [17], plus the bibliography and the comment of pull request 10.
 - **Provisional:** `paper/DOSEFIELD_Daryn_v_next.md` and `.docx`.
 
-## 9. Two English sentences on the site
+## 9. Two English sentences on the site — decided
 
-- **Inconsistent:** the site still says "past NASA's 600 mSv career limit, on one round trip" and "Exceeds NASA career limit by 17% (704 mSv)". The limit
-  is set in effective dose; the site computes dose equivalent, so "exceeds" is not a valid conclusion.
-- **What was done:** a qualifier now follows each sentence directly ("in number only, the quantities differ"). The Russian sentences are reworded.
-- **Why the AI did not go further:** `ARCHITECTURE.md` §10 and `test/ui/formatCalls.test.ts` require these templates to stay byte for byte. Changing
-  that rule weakens a test, which this task forbids.
-- **Needed:** may the templates be reworded, with the fixture change recorded as an author decision? Suggested text: "about 0.70 Sv of dose equivalent
-  on one round trip" and "704 mSv of dose equivalent; 600 mSv mark for scale".
-- **Provisional:** `src/ui/main.ts` (functions for the career bar and the headline), `test/ui/fixtures/`, `rknp/site_walkthrough.md`.
+- **Author's decision, 23 December 2026:** reword both sentences and update the test's fixture.
+- **Done:** the site now says "… ~0.70 Sv of dose equivalent from cosmic radiation, above the 600 mSv mark used here for scale" and "17% above the
+  600 mSv mark (704 mSv of dose equivalent)". The numbers and their formats are the same. The approval is recorded in
+  `test/ui/fixtures/format_calls.approved_rewordings.json`; the original fixture is not edited.
