@@ -338,6 +338,25 @@ describe('P3 via evaluateBenchmark', () => {
     expect(e.verdictText.startsWith('черновик, не вердикт')).toBe(true);
   });
 
+  it('no usable D but a ⟨Q⟩ ratio ≤ 1 → still no-data, and the refuting ⟨Q⟩ part is stated', () => {
+    const recs = (q: number): Benchmark[] => measurement(0.6, q).map((r) => (r.quantity === 'D' ? { ...r, medium: 'silicon' } : r));
+    const bad = evaluateBenchmark(recs(0.98), manual);
+    expect(bad.verdict).toBe('no-data');
+    expect(bad.reasons.some((r) => r.includes('условие опровержения'))).toBe(true);
+    const good = evaluateBenchmark(recs(1.2), manual);
+    expect(good.verdict).toBe('no-data');
+    expect(good.reasons.some((r) => r.includes('условие опровержения'))).toBe(false);
+  });
+
+  it('a thickness range whose edge flips the verdict is stated; the verdict stays at the central value', () => {
+    const flip = evaluateBenchmark(measurement(0.51, 1.2), { ...manual, tRange: [T, 60] });
+    expect(flip.sensitivity![1]!.ratioD!).toBeLessThan(0.5);
+    expect(flip.verdict).toBe('confirmed');
+    expect(flip.reasons.some((r) => r.includes('вердикт зависит от толщины') && r.includes('60'))).toBe(true);
+    const same = evaluateBenchmark(measurement(0.6, 1.2), { ...manual, tRange: [T - 1, T + 1] });
+    expect(same.reasons.some((r) => r.includes('вердикт зависит от толщины'))).toBe(false);
+  });
+
   for (const w of [150, -1]) {
     it(`W = ${w} outside 0…130 → no-data`, () => {
       const e = evaluateBenchmark(measurement(0.6, 1.2), { ...manual, W: w });

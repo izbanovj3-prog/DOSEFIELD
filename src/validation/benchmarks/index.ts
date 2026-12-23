@@ -294,7 +294,13 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     });
   }
 
-  if (out.ratios.D === undefined) return finish(out); // the D part is required for a verdict
+  if (out.ratios.D === undefined) {
+    // The D part is required for a verdict; a ⟨Q⟩ ratio that meets the refutation condition is not hidden.
+    if (out.ratios.Q !== undefined && !(out.ratios.Q > 1)) {
+      out.reasons.push(`часть про ⟨Q⟩ отдельно: отношение ${out.ratios.Q.toFixed(3).replace('.', ',')} ≤ 1 — в prereg/08 это условие опровержения; как считать вердикт без D, prereg/08 не говорит, решает автор аддендумом`);
+    }
+    return finish(out);
+  }
   out.status = 'ok';
   const [lo, hi] = P3_D_RATIO_RANGE;
   const dIn = out.ratios.D >= lo && out.ratios.D <= hi;
@@ -302,6 +308,10 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
   if (!out.qChecked) out.reasons.push('⟨Q⟩ (или H) источником не дан — проверена только часть про D');
   out.p3Holds = dIn && (!out.qChecked || out.ratios.Q! > 1);
   out.verdict = out.p3Holds ? 'confirmed' : 'falsified';
+  const flips = (out.sensitivity ?? []).filter((s) => (s.ratioD! >= lo && s.ratioD! <= hi && (s.ratioQ === undefined || s.ratioQ > 1)) !== out.p3Holds);
+  if (flips.length) {
+    out.reasons.push(`вердикт зависит от толщины: при t = ${flips.map((s) => String(s.t_gcm2).replace('.', ',')).join(' и ')} г/см² он был бы другим (по prereg/08 вердикт — по центральному значению)`);
+  }
   return finish(out);
 }
 
