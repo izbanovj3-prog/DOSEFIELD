@@ -41,9 +41,20 @@ a thin water target.
 **The reported quantity is dose equivalent H**, not effective dose E: H = ∫ Φ(E)·S_water(E)·Q(L) dE
 with ICRP-60 Q(L) on unrestricted LET in water, scored in a thin water target with no
 self-shielding. No tissue weighting factors appear anywhere in this model, so nothing here may be
-called "effective". Where the app compares against NASA-STD-3001's 600 mSv career limit — which
-*is* stated in effective dose — the two quantities are comparable in magnitude but not the same,
-and the interface says so at the point of comparison.
+called "effective".
+
+**H cannot be tested against NASA's 600 mSv career limit.** NASA-STD-3001 sets that limit in effective
+dose (Volume 1, Rev. C, 2023, §4.8.2, requirement V1 4030). Three things differ, and the model computes none of them:
+
+| | NASA effective dose | H in this project |
+|---|---|---|
+| where the dose is taken | in organs, behind the body's own tissue | at a point in water, no body |
+| weighting between organs | tissue weighting factors, summed | none |
+| quality factor | NASA's own, depends on charge and speed as well as LET; separate for solid cancer and leukaemia | ICRP-60 Q(L), depends on LET only |
+
+RAD's 0.66 ± 0.12 Sv is also a dose equivalent, so the same holds for it. No effective dose is estimated
+here: that needs a body phantom, organ doses and the secondary particles that this model leaves out. The
+app draws a 600 mSv mark for scale and says next to it that it is not a test of the limit.
 
 ### 1.2 What is deliberately not modelled, and why
 
@@ -469,7 +480,8 @@ benchmark for this model:
 
 On their own benchmark those full 3-D codes land at roughly 0.76–0.95× of the measurement.
 Separately, the 2016 MSL/RAD modelling workshop reported that among seven such codes "differences of
-factors of two are not uncommon" (Hassler & Norbury 2017, *LSSR* **14**, 1). No published per-code
+factors of two are not uncommon with some differences an order of magnitude" (Hassler & Norbury 2017,
+*LSSR* **14**, 1), again on the Martian surface. No published per-code
 value for the MSL **cruise** configuration was found, so that row is left as *not available* here
 and in the README rather than estimated.
 

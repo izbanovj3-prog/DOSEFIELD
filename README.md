@@ -27,7 +27,7 @@ measured on its way to Mars (MSL/RAD).
   1.75 mSv/day (0.75×), mean quality factor ⟨Q⟩ 4.995 vs 3.82 (1.31×).
 - Known limitation, shown in the app: secondary particles made in the shield are not transported,
   so absorbed dose is 0.264 vs 0.458 mGy/day (0.58× of the measured value).
-- Five live self-checks, a cumulative-dose chart against the NASA 600 mSv career limit, PNG export,
+- Five live self-checks, a cumulative-dose chart with a 600 mSv mark (for scale only, see the headline), PNG export,
   a plain-text report (**Export report**) and shareable links (**Copy link**).
 - Russian and English on every page (**EN** / **RU** button; Russian by default, numbers
   formatted the same in both). The Methods page has a full Russian translation, kept in step with
@@ -217,13 +217,18 @@ measurement, with no constant fitted to the validation data.**
 &nbsp; CI runs typecheck · 806 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
-> **A Mars round-trip exceeds NASA's 600 mSv career radiation limit.** From the dose rate NASA's
+> **A Mars round trip means a dose equivalent of roughly 0.7 Sv.** From the dose rate NASA's
 > MSL/RAD instrument measured on the one-way cruise to Mars, Zeitlin et al. (*Science* 2013)
-> estimated ≈ **0.66 Sv** of dose-equivalent for a round trip — past the 600 mSv cap. DOSEFIELD
-> reproduces that dose rate to within ~2× (0.75×)
+> estimated **0.66 ± 0.12 Sv** of dose equivalent for the shortest round trip. DOSEFIELD
+> reproduces the measured dose-equivalent rate to within ~2× (0.75×)
 > straight from the Bethe stopping-power formula and a parametric GCR spectrum, so you can watch
-> the dose climb past the limit in the live app as you change shielding material, thickness, and
+> the dose build up in the live app as you change shielding material, thickness, and
 > mission duration.
+>
+> **This is not a comparison with NASA's 600 mSv career limit.** That limit is set in *effective
+> dose*: organ doses inside a body, weighted by tissue, with NASA's own quality factor. The numbers here are *dose
+> equivalent* at a point in water with the ICRP-60 quality factor. The 600 mSv mark in the app shows
+> the scale; it does not show that the limit is exceeded ([`METHODS.md`](METHODS.md) §1.1).
 
 **Proof, not visuals.** The full validation — NIST agreement, the RAD comparison with an honest
 error discussion, and a Limitations section — is the auto-generated report:
@@ -316,7 +321,7 @@ thin target (no self-shielding), `z_eff²` heavy-ion scaling (omits Barkas z³/B
 - **Dose-equivalent vs shield areal density** for Al / polyethylene / water —
   [`src/validation/runPhase3.ts`](src/validation/runPhase3.ts).
 - **Vite dosimeter UI** ([`src/ui/`](src/ui/)) — instrument-grade controls (material, thickness,
-  solar condition, mission duration), live readout vs the NASA 600 mSv career limit, an
+  solar condition, mission duration), live readout with a 600 mSv mark for scale, an
   overlaid dose-vs-thickness chart, and a live validation suite. Heavy integrations run in a
   Web Worker.
 
@@ -465,10 +470,10 @@ benchmark for this model.
 
 Reading the context honestly: on their own surface benchmark the full 3-D transport codes land
 at 0.76–0.95× of the measured tissue dose and 0.80–0.94× of the measured dose-equivalent, and
-the 2016 blind-challenge workshop across seven codes found "differences of factors of two are
-not uncommon" (Hassler & Norbury 2017). A 1-D primary-particle model at 0.58×/0.75× on its own
-(cruise) benchmark is exactly where such a model should sit — with its missing physics
-identified and quantified above, rather than absorbed into fitted parameters.
+the 2016 blind-challenge workshop, also on surface data, reported that "differences of factors of
+two are not uncommon with some differences an order of magnitude" (Hassler & Norbury 2017). Neither result
+says how accurate a cruise calculation should be, so neither excuses the 0.58×/0.75× here. That gap is
+judged on its own: the missing physics is named above, not absorbed into fitted parameters.
 
 ### Phase 5 — simplified nuclear fragmentation (optional, post-MVP)
 
@@ -519,8 +524,9 @@ approximations beyond what's already labeled above.
 - **Mission presets** — Mars Cruise / Lunar Gateway / Artemis Transit: illustrative shield
   stacks for orientation, explicitly labeled in the UI as **not actual spacecraft specs**.
 - **Cumulative-dose timeline** — a second hand-rolled canvas chart plotting dose-equivalent
-  accumulated over the mission duration against the NASA-STD-3001 600 mSv career limit and
-  the NCRP 50 mSv occupational reference, with a limit-crossing-day marker.
+  accumulated over the mission duration, with marks at 600 mSv (the NASA-STD-3001 career limit is
+  set in effective dose, so the mark is for scale only) and at the NCRP 50 mSv occupational
+  reference, and the day on which H reaches 600 mSv.
 
 All three are covered by the existing test suite (multi-layer's single-layer-equivalence
 invariant is asserted in `test/phase3.test.ts`); none of them touch or relax the Phase 1–5

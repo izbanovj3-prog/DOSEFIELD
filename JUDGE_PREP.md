@@ -43,8 +43,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
    run (`651e99b`) and never changed. The falsification narrowed the claim to what the model supports.
 6. **Why not 3-D / Monte Carlo transport like GEANT4 or HZETRN?**
    The question is how much dose primary slowing-down alone explains, and a 1-D model answers it in a
-   form a judge can recompute by hand. Full 3-D codes still differ from RAD by up to 2× (Hassler &
-   Norbury 2017); uneven shielding was tested separately (20 runs) and adds at most 0.019 mGy/day.
+   form a judge can recompute by hand. A full code would answer a different question, and better: the total
+   dose with secondaries. Uneven shielding was tested separately (20 runs) and adds at most 0.019 mGy/day.
 7. **What is new compared with OLTARIS/HZETRN?**
    Not the physics — the equations are cited, and OLTARIS with secondaries is more complete. What is new
    is checkability: every constant traced to a source, nothing fitted, hypotheses committed before the
@@ -95,10 +95,9 @@ same SEP events excluded as in the dose average). Its structure is consistent wi
 gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (4.995 vs 3.82) for the same physical reason (no
 fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. A model fitted to the
 measurement would not have that coherent structure; it would just match.
-For context: at the 2016 NASA MSL/RAD modeling workshop, seven full 3-D transport codes
-(GEANT4, PHITS, HZETRN, FLUKA, MCNP6, …) were compared against RAD surface data, and
-"differences of factors of two are not uncommon" (Hassler & Norbury 2017, LSSR 14:1–2). A 1-D
-primary-particle model at 0.75× on dose-equivalent is within that range.
+Do not excuse the gap with the 2016 MSL/RAD modeling workshop. Its preface does say that "differences
+of factors of two are not uncommon" (Hassler & Norbury 2017, LSSR 14:1–2), but it compares transport codes
+with RAD on the *Martian surface*, not on the cruise, and does not say which quantity it means there.
 
 **Q: How do I know you didn't fit anything to the RAD measurement?**
 
@@ -197,6 +196,14 @@ convention (0.007 / 0.3 / 5 g/cm² water) — the body is one more slab through 
 The panel's footnote states the approximation and points to HZETRN/OLTARIS for real organ
 planning. Notably, the physically wrong shortcut (multiplying by ICRP wT) was proposed and
 rejected — wT builds effective dose from organ doses, not the other way around.
+
+**Q: Does a Mars trip exceed NASA's 600 mSv career limit?**
+
+This work cannot say. The limit is set in *effective dose* (organ doses in a body, tissue weights, NASA's own quality
+factor). RAD's estimate for the round trip, 0.66 ± 0.12 Sv, and the model's H are *dose equivalent* at a point. The
+numbers are of the same size, which shows why shielding matters, but one does not test the other. The model has no body,
+no organ weights and no secondary particles, so it cannot convert H to effective dose. The site draws 600 mSv as a mark
+for scale and says this beside it.
 
 **Q: What would falsify this model?**
 
