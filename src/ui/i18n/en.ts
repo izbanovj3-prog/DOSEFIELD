@@ -107,9 +107,15 @@ export const EN: Record<string, string> = {
   'index.metric.absorbed': 'Absorbed dose',
   'index.metric.quality': 'Mean quality ⟨Q⟩',
   'index.metric.total': 'Mission total',
-  'index.career.head': 'NASA career limit · 600 mSv',
+  'index.career.head': '600 mSv mark · NASA career limit, set in effective dose',
   'index.career.caveat.html':
-    'The NASA-STD-3001 career limit is set in effective dose <em>E</em>; this bar plots dose equivalent <em>H</em> against it. Comparable in magnitude, not the same quantity.',
+    'Not a test of the limit. NASA-STD-3001 sets it in effective dose <em>E</em>: organ doses in a body, weighted by tissue, with NASA’s own quality factor. This bar shows dose equivalent <em>H</em> at a point in water with the ICRP-60 factor. The bar gives a sense of scale only.',
+  'index.strip.limitNote':
+    'In number only: the limit is set in effective dose, this is dose equivalent, so the limit itself is not tested here.',
+  'index.career.noteNumberOnly':
+    ' — in number only, the quantities differ',
+  'report.limitNote':
+    '  (H divided by 600. The limit is set in effective dose E, so this is not a test of it.)',
   'index.organs.summary': 'Organ dose estimates (ICRP-60)',
   'index.organs.pending': 'Computing organ depth-doses…',
   'index.organs.foot':
@@ -141,7 +147,7 @@ export const EN: Record<string, string> = {
   'index.timeline.h2': 'Cumulative Dose Over Mission',
   'index.timeline.stand': 'On the printed stand: no separate figure (site only)',
   'index.timeline.aria':
-    'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked.',
+    'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate. Marked for scale: 600 millisievert, the NASA career limit, which is set in effective dose, a different quantity; and the NCRP 50 millisievert occupational reference.',
   'index.spectrum.h2': 'Dose Rate Contribution by Ion Energy',
   'index.spectrum.note':
     'Incident GCR spectrum (before shielding) · dose-equivalent contribution per decade of ion energy, dH/dlog₁₀T · updates with solar modulation W · its integral over the axis equals the free-space dose rate (verified to <0.01%)',
@@ -194,10 +200,10 @@ export const EN: Record<string, string> = {
   'chart.timeline.x': 'mission day',
   'chart.timeline.y': 'cumulative dose-equivalent  (Sv)',
   'chart.timeline.annual': 'Annual Limit (50 mSv) · NCRP occupational',
-  'chart.timeline.career': 'NASA Career Limit (600 mSv)',
-  'chart.timeline.reached': 'Limit reached on day {day}',
+  'chart.timeline.career': '600 mSv · NASA career limit is in effective dose, not H',
+  'chart.timeline.reached': 'H reaches 600 mSv on day {day}',
   'chart.timeline.reachedShort': 'day {day}',
-  'chart.timeline.exceeds': 'EXCEEDS NASA CAREER LIMIT',
+  'chart.timeline.exceeds': 'H ABOVE 600 mSv',
   'chart.spec.xIncident': 'incident kinetic energy  (MeV/n, log)',
   'chart.spec.xResidual': 'residual kinetic energy behind shield  (MeV/n, log)',
   'chart.spec.y': 'dose contribution  (mSv/day per decade, log)',

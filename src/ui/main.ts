@@ -425,10 +425,10 @@ function render(): void {
   fill.style.background = pct > 100 ? 'var(--warn)' : 'var(--accent)';
   const note = $('careerNote');
   if (pct > 100) {
-    note.textContent = tu(`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`);
+    note.textContent = tu(`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`) + t('index.career.noteNumberOnly');
     note.style.color = 'var(--warn)';
   } else {
-    note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`);
+    note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`) + t('index.career.noteNumberOnly');
     note.style.color = 'var(--dim)';
   }
   const baseFoot = state.mode === 'fragmentation' ? t('index.foot.fragmentation') : t('index.foot.primaries');
@@ -1859,7 +1859,8 @@ function renderValSummary(): void {
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
 // primaries · 360 d), computed live from the curve, never a typed number. Truth-over-drama
-// guard: the "past the limit" claim only renders if the computed total actually exceeds it.
+// guard: the "past the limit" wording only renders if the number is above 600, and a note after it
+// says that H is not the quantity the limit is set in.
 function setHeroSubhead(series: CurveSeries): void {
   const days = 360; // default mission duration (matches the duration slider's default)
   const defH = interp(series.aluminum!, 10).H; // dose-equivalent [mSv/day] at the default 10 g/cm²
@@ -1872,6 +1873,8 @@ function setHeroSubhead(series: CurveSeries): void {
       ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — past NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit, on one round trip.`
       : `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — ${Math.round((totalMsv / NASA_CAREER_LIMIT_MSV) * 100)}% of NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit.`,
   );
+  // The sentence above compares H with a limit set in effective dose E; say so in the same breath.
+  el.append(' ' + t('index.strip.limitNote'));
 }
 
 // Always-on validation strip + the hero's NIST figure — sourced from the SAME
@@ -2318,6 +2321,7 @@ function buildReportText(): string {
   L.push(`Absorbed dose:    ${cur.D.toFixed(3)} mGy/day`);
   L.push(`Mean quality <Q>: ${cur.Q.toFixed(2)}`);
   L.push(`NASA career limit (600 mSv effective): ${((totalMsv / NASA_CAREER_LIMIT_MSV) * 100).toFixed(0)}%`);
+  L.push(t('report.limitNote'));
   L.push(rule);
   L.push('ORGAN ESTIMATES (approximate; NASA depth-dose convention + ICRP-60 Q)');
   if (organs && organsKey === shieldConfigKey()) {

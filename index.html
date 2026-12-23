@@ -354,7 +354,7 @@
                 height="320"
                 role="img"
                 data-i18n-attr="aria-label:index.timeline.aria"
-                aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked."
+                aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate. Marked for scale: 600 millisievert, the NASA career limit, which is set in effective dose, a different quantity; and the NCRP 50 millisievert occupational reference."
               ></canvas>
             </div>
             <p class="stand-ref" data-i18n="index.timeline.stand">On the printed stand: no separate figure (site only)</p>
@@ -549,7 +549,7 @@
 
           <div class="career">
             <div class="career-head">
-              <span data-i18n="index.career.head">NASA career limit · 600&nbsp;mSv</span>
+              <span data-i18n="index.career.head">600&nbsp;mSv mark · NASA career limit, set in effective dose</span>
               <span id="careerPct" class="career-pct">—</span>
             </div>
             <div class="career-bar"><div class="career-fill" id="careerFill"></div></div>
@@ -557,8 +557,9 @@
             <!-- Stated because the two sides of this bar are not the same quantity: the model
                  computes H, while NASA-STD-3001 sets its career limit in effective dose E. -->
             <p class="quantity-note career-caveat" data-i18n-html="index.career.caveat.html">
-              The NASA-STD-3001 career limit is set in effective dose <em>E</em>; this bar plots
-              dose equivalent <em>H</em> against it. Comparable in magnitude, not the same quantity.
+              Not a test of the limit. NASA-STD-3001 sets it in effective dose <em>E</em>: organ doses in a
+              body, weighted by tissue, with NASA’s own quality factor. This bar shows dose equivalent
+              <em>H</em> at a point in water with the ICRP-60 factor. The bar gives a sense of scale only.
             </p>
           </div>
 
