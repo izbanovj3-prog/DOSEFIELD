@@ -278,7 +278,7 @@ export const EN: Record<string, string> = {
   'ws.layer.cap': 'up to 2 layers',
   'ws.stack.linear': 'Total linear thickness',
   'ws.stack.note': 'Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).',
-  'ws.applicability.note': "Behind this much shielding, more than half of the model's dose-equivalent is carried by nuclei that would already have collided with the shield. The model does not transport the secondaries those collisions make, so read H and ⟨Q⟩ here as rough estimates (METHODS §13, item 12).",
+  'ws.applicability.note': "Behind this much shielding, nuclei that would already have collided with the shield carry more than half of the dose-equivalent in the “Primaries only” mode. The “+ Fragmentation” mode replaces them with a simplified yield. Neither mode transports the secondaries, so read H and ⟨Q⟩ here as rough estimates (METHODS §13, item 12).",
   'ws.unit.gcm3': 'g/cm³',
   'ws.unit.cm': 'cm',
   'ws.unit.eV': 'eV',

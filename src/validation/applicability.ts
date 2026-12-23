@@ -41,12 +41,16 @@ export const HALF_INTERACTED_GCM2: Readonly<Record<string, number>> = {
   aluminum: 20.5, water: 8.5, polyethylene: 7, methane: 5, hydrogen: 2,
 };
 
-/** True when a stack (outermost first) is thicker than its half-interacted depth: Σ tᵢ/t½ᵢ > 1. */
+/**
+ * True when a stack (outermost first) is thicker than its half-interacted depth: Σ tᵢ/t½ᵢ > 1.
+ * A bad thickness throws: NaN would otherwise compare as "thin" and hide the notice.
+ */
 export function beyondHalfInteracted(layers: ReadonlyArray<{ material: string; thickness: number }>): boolean {
   let depth = 0;
   for (const l of layers) {
     const half = HALF_INTERACTED_GCM2[l.material];
     if (half === undefined) throw new RangeError(`unknown shield material: ${l.material}`);
+    if (!(Number.isFinite(l.thickness) && l.thickness >= 0)) throw new RangeError(`areal density must be ≥ 0 g/cm², got ${l.thickness}`);
     depth += l.thickness / half;
   }
   return depth > 1;

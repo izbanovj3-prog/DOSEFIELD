@@ -72,4 +72,7 @@ describe('beyondHalfInteracted (when the site shows the notice)', () => {
   it('rejects an unknown material', () => {
     expect(() => beyondHalfInteracted([{ material: 'lead', thickness: 1 }])).toThrow(RangeError);
   });
+  it('rejects a thickness that is not a number ≥ 0 instead of hiding the notice', () => {
+    for (const t of [Number.NaN, -1, Number.POSITIVE_INFINITY]) expect(() => beyondHalfInteracted([al(40), al(t)])).toThrow(RangeError);
+  });
 });

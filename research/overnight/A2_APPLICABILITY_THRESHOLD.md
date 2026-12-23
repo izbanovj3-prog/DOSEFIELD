@@ -41,7 +41,19 @@ texts therefore give none.
 | `src/validation/applicability.ts` | new: `interactedShare`, `HALF_INTERACTED_GCM2` (rounded to 0.5), `beyondHalfInteracted` |
 | Site (`index.html`, `main.ts`, ru/en dictionaries, frozen EN copy) | notice under the shield stack when Σ tᵢ/t½ᵢ > 1 |
 | `METHODS.md`, `METHODS.ru.md` §13 | new item 12, same content and depths as the notice |
-| `test/applicability.test.ts` | 15 tests: limits, linearity, determinism, bad input, every depth recomputed from the model, boundary, two layers |
+| `test/applicability.test.ts` | 16 tests: limits, linearity, determinism, bad input, every depth recomputed from the model, boundary, two layers |
 
 Checked in Chromium, Russian at 1366 px and English at 390 px: hidden at 10 and 20.5 g/cm² Al, shown at 21 and 40, no console
 errors, no sideways scroll. The site was not deployed.
+
+## Completion pass, 23 December 2026
+
+Two defects of this work were found and fixed. No depth or dose changed.
+
+1. **The notice was wrong in the "+ Fragmentation" mode.** It said that collided nuclei carry more than half of the model's
+   dose. That is true only in the "Primaries only" mode; the other mode removes them and adds a simplified yield. The
+   notice, METHODS §13 item 12 and the translation now name the mode.
+2. **A thickness of NaN or below zero counted as thin** and would have hidden the notice. `beyondHalfInteracted` now throws, and a test covers it.
+
+Still open: the author reads and approves the text of the notice (`AUTHOR_DECISIONS_REQUIRED.md`, item 6), and checks the
+statement about a published minimum behind aluminium against Slaba et al. 2017.
