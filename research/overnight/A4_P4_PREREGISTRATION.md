@@ -1,10 +1,11 @@
 # A4 — П4, law of solar modulation of the missing dose
 
-> **PROPOSED TEXT, DRAFT 1 — AWAITING AUTHOR APPROVAL. П4 IS NOT PREREGISTERED.**
+> **PROPOSED TEXT, DRAFT 2 — AWAITING AUTHOR APPROVAL. П4 IS NOT PREREGISTERED.**
 > `prereg/09_modulation.md` does not exist in the repository, although the audit names it. Files in `prereg/`
 > cannot be changed after commit, so the text stays here until the author has read and approved it.
-> This draft was committed before any calculation for П4 on this branch. Figures 5–6 of reference [3]
-> were not opened, and I do not know what they show.
+> Draft 1 was committed (`f9eb373`) before any calculation for П4 on this branch. Draft 2 changes it after a power
+> study on synthetic data only; the changes are listed below. Figures 5–6 of reference [3] were not opened,
+> and I do not know what they show.
 
 ## Why the audit's draft (§5.4) was not used as it stood
 
@@ -30,9 +31,43 @@ So c tests the multiplicative law without any absolute scale. b tests the additi
 n is known. If the model's relative response to modulation is wrong by a factor (1 + g)⁻¹, a purely
 multiplicative truth gives c/D̄_meas ≈ g. The intercept therefore proves nothing unless it exceeds g.
 
+## What the synthetic power study showed, and what changed in draft 2
+
+`npx tsx research/overnight/scripts/a4_power_study.ts` (seeded, about 12 s; output in `scripts/a4_power_study.out.txt`).
+It builds series with a known law at 16 g/cm² Al and counts verdicts. **It contains no measurement and says nothing
+about whether П4 is true.**
+
+| Finding (60 bins, 3 % per bin, unless stated) | Change |
+|---|---|
+| If the model's response is off by −10 % and g is ignored, a purely multiplicative truth is "confirmed" as intermediate in 70 % of series; with g = 0.10, in 1 % | step 0 (g) stays mandatory |
+| If the true response error is −15 % and g is set to 0.10, the false rate is 23 % | g must be an upper bound; limit lowered from 0.15 to 0.10 |
+| 20 or 40 bins almost never decide | at least 60 bins (was 20) |
+| At 5 % per bin the rule confirms in ≤ 3 % of cases, at 3 % in 34–48 %, at 1 % in 99–100 % | median σ ≤ 3 % per bin required |
+| A P ratio of 1.46 gives no confirmation at all; 1.75 gives 13–21 % | lever at least 1.7 (was 1.3) |
+| Draft 1 called a true α = 0.8 "refuted" | П4 now states a minimum effect; roughly 0.28 < α < 0.76 for n = 1, g = 0.10 |
+| False confirmation at the multiplicative boundary: 5 % with blocks of 3, 1 % with blocks of 6 | blocks of 6 |
+| False confirmation at the additive boundary stays 5–6 % for blocks of 3–9 (nominal 2.5 %) | stated as a known limit |
+
+**Collision counts do not support П4 by themselves.** Exponent of each quantity against the primary dose (W = 10 vs 90):
+
+| t, g/cm² | N, collisions | M, nucleons in them | K, their kinetic energy |
+|---|---|---|---|
+| → 0 | 0.90 | 0.80 | 0.33 |
+| 5 | 0.98 | 0.86 | 0.37 |
+| 16 | 1.05 | 0.92 | 0.40 |
+| 30 | 1.09 | 0.96 | 0.42 |
+| 50 | 1.14 | 1.00 | 0.45 |
+
+If the secondary dose followed the number of collisions, Δ would be nearly multiplicative and this test could not see
+the difference. П4 is a claim that the *energy* of the collisions matters. This is also why the audit's exponent m carried the
+whole result.
+
+**Consequence.** With a realistic instrument the most likely outcome is "inconclusive". The series is worth requesting only
+if its random error per 27 days is about 3 % or better and it spans most of a solar cycle.
+
 ## Proposed text of `prereg/09_modulation.md`
 
-<!-- BEGIN prereg/09_modulation.md (proposal, draft 1) -->
+<!-- BEGIN prereg/09_modulation.md (proposal, draft 2) -->
 
 # 09 · П4: закон солнечной модуляции недостающей дозы — предрегистрация
 
@@ -43,7 +78,11 @@ multiplicative truth gives c/D̄_meas ≈ g. The intercept therefore proves noth
 
 Недостающая доза Δ = D_изм − D_перв меняется с солнечной активностью **слабее**, чем доза первичных частиц,
 но **не остаётся постоянной**. Физическая причина: вторичные рождаются в ядерных столкновениях, где весит
-энергия частицы, а Солнце сильнее всего подавляет частицы малых энергий.
+энергия частицы, а Солнце сильнее всего подавляет частицы малых энергий. Одно лишь *число* столкновений в модели
+меняется почти так же, как D_перв, поэтому П4 — утверждение именно о роли энергии.
+
+П4 говорит о **различимом** эффекте: отклонение от обеих крайних гипотез больше собственной ошибки модели
+(g и s ниже). При g = 0,10 и точном масштабе это примерно 0,28 < α < 0,76 для Δ ∝ D_перв^α.
 
 Соперничающие гипотезы: **А** (аддитивная) — Δ постоянна; **М** (мультипликативная) — Δ пропорциональна D_перв.
 
@@ -69,14 +108,15 @@ multiplicative truth gives c/D̄_meas ≈ g. The intercept therefore proves noth
 - **Защита t** — по источнику, г/см² Al; центральное значение и крайние.
 - **Дни солнечных событий** — те, что исключает сам источник. По величине остатка ничего не исключается.
 - Интервал годится, если есть данные дозы и монитора не меньше чем за 70 % его дней.
-- **Допуск ряда к проверке:** не меньше 20 интервалов и max(P_i)/min(P_i) ≥ 1,3. Иначе исход — «не различимо».
+- **Допуск ряда к проверке:** не меньше 60 интервалов, max(P_i)/min(P_i) ≥ 1,7 и медиана σ_i/D_i ≤ 3 %.
+  Иначе исход — «не различимо».
 
 ## Шаг 0, до открытия ряда доз: ошибка отклика модели g
 
 Доза P(t, W) пересчитывается по **измеренным спектрам** ГКЛ (протоны, He, более тяжёлые ядра) не меньше чем для
 двух периодов с разной активностью, max(P)/min(P) ≥ 1,3. Отношение доз по измеренным спектрам сравнивается с
 отношением модели: g₀ = |ln(отношение по спектрам) / ln(отношение модели) − 1|, **g = g₀ + 2σ(g₀)**.
-Спектры вносит и сверяет автор. Число g коммитится до чтения доз. Если g > 0,15 или спектров нет, гипотеза М не
+Спектры вносит и сверяет автор. Число g коммитится до чтения доз. Если g > 0,10 или спектров нет, гипотеза М не
 проверяется, и исход П4 — «не различимо».
 
 **Ошибка масштаба** модели: s = 0,205 (`evidence/uq_mc`, опубликованная оценка), задана заранее.
@@ -86,16 +126,20 @@ multiplicative truth gives c/D̄_meas ≈ g. The intercept therefore proves noth
 1. Взвешенные наименьшие квадраты, веса 1/σ_i² (σ_i — случайная погрешность источника; если её нет — равные веса).
 2. Регрессия делается в обе стороны (D по P и P по D), потому что P_i тоже известно с ошибкой. Вывод засчитывается,
    только если он верен для **обеих** прямых.
-3. Интервалы 95 % — блочный бутстрэп: блоки по 3 интервала, 10 000 повторов, seed 20261223.
+3. Интервалы 95 % — блочный бутстрэп: блоки по 6 интервалов, 10 000 повторов, seed 20261223.
 4. Всё повторяется при крайних t. Вывод засчитывается, только если он верен при центральном и обоих крайних t.
 
 ## Критерии
 
 - **М исключена**, если нижняя граница c̃ > g. **А исключена**, если нижняя граница b > 1 + s.
 - **П4 подтверждена**, если исключены обе.
-- **П4 опровергнута**, если верно одно из двух: (i) А исключена, а верхняя граница c̃ < g (данные согласны с М или
-  с ещё более сильной зависимостью); (ii) М исключена, а верхняя граница b < 1 + s (данные согласны с А).
+- **П4 опровергнута** (различимого эффекта нет), если верно одно из двух: (i) А исключена, а верхняя граница c̃ < g
+  (данные согласны с М); (ii) М исключена, а верхняя граница b < 1 + s (данные согласны с А). Более слабое отклонение
+  от А или М этим не исключается, и так и пишется.
 - **Не различимо** — во всех остальных случаях. Это полноценный результат, он публикуется так же.
+
+**Известные ошибки правила** (синтетические ряды, 60 интервалов, 3 %): ложное подтверждение на границе М — около 1 %,
+на границе А — около 5–6 %; мощность при α = 0,4–0,6 — 34–48 %, при 120 интервалах — 78 %.
 
 ## Вторичное, без вердикта: сравнение со скоростью столкновений
 
@@ -119,4 +163,6 @@ multiplicative truth gives c/D̄_meas ≈ g. The intercept therefore proves noth
 
 1. Approve, change or reject the text. Only then place it in `prereg/09_modulation.md` and commit it alone.
 2. Confirm that they have not seen the Liulin-MO orbit series or figures 5–6 of [3].
-3. Accept the numbers that are my choices and not derived: 27-day bins, 20 bins, 1.3 lever, g ≤ 0.15, blocks of 3.
+3. Accept the numbers that are my choices, guided by the power study: 27-day bins, 60 bins, 1.7 lever, σ ≤ 3 %, g ≤ 0.10,
+   blocks of 6.
+4. After approval, the analysis script must implement exactly this rule. `decide()` in the power study is a prototype of it.
