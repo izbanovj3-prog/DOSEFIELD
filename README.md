@@ -630,31 +630,34 @@ and shielding model with source-traceable constants* (version 1.0.1). Zenodo.
 author/affiliation line to the venue's own submission template — it may require a different
 format than the one above.
 
-<!-- DRAFT — wording to be confirmed/rewritten by the author before this is pushed public.
-     Keep it factual; do not claim anything about the process that the author cannot defend. -->
+<!-- Keep it factual; do not claim anything about the process that the author cannot defend. -->
 ## Tooling & AI-assistance disclosure
 
-Parts of this repository — code, tests, and documentation drafts — were written with the help of
-an AI coding assistant. [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
+The code, tests and documentation drafts in this repository were written with the help of an AI assistant (Anthropic
+Claude, through Claude Code and the Claude desktop application), used throughout development.
+[`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
 what the author decided and checked (§1–§2) are still to be filled in by the author. Commit counts do not show who did
 what: the assistant also made commits that carry the author's signature and no trailer (log §0.1, §0.2), and earlier work is
 not itemised, so the exact split cannot be established.
 
 By the author's own statement (23 December 2026), the author set the direction of the research and the physical statement
 of the problem, chose the physical relations and formulas from the literature, found the NIST PSTAR values for the five
-shielding materials and transferred them by hand, interpreted the results, and is responsible for the project. Claude Code
-was used to write and change code, to automate numerical integrations, to run tests, to find and compare sources, and to
-prepare documentation and text drafts. **The author did not derive all the formulas independently and has not independently
-checked every source, formula, implementation and result.**
+shielding materials and transferred them by hand, interpreted the results, and is responsible for the project. The ban on
+fitting the model to a comparison result, and the decision to report the dose gap instead of removing it, are the author's
+own scientific decisions. Claude Code was used to write and change code, to carry out calculations, including automated
+numerical integration, to run tests and compare the results with reference data, to find sources, extract information from
+them and explain the physical relations, and to prepare documentation and text drafts. For sources other than the PSTAR
+tables it is not recorded which the author found and which the assistant found. **The author did not derive all the formulas
+independently and has not independently checked every source, formula, implementation and result.**
 The automated tests show that the code reproduces its own numbers and stays within the set tolerances; they do not show
 that the physics is correct. This repository holds no independent expert review.
 
 The results rest on checks that anyone can run again, not on trust in the tool. Physical constants carry
 a citation that predates the comparison they are used in, with exceptions whose origin is not established: r₀ and b
 of the fragmentation cross-section and the density of liquid methane (METHODS §10.1). The NIST PSTAR reference tables for the five shielding
-materials were entered by hand from NIST's own output, and the two high-Z reference tables used
-only to document why lead and titanium are rejected were read back from the same NIST form
-(PSTAR publishes no bulk download either way); and the code behind every number reported on the
+materials were entered by hand from NIST's own output, by the author according to the author's statement; the two high-Z
+reference tables used only to document why lead and titanium are rejected were retrieved by the AI assistant from the same
+NIST form (log §0.1; PSTAR publishes no bulk download either way); and the code behind every number reported on the
 site, in the report and in this README runs on each push in the CI suite — typecheck, 845
 tests, a production build, the five physics-validation scripts, and a cross-check of the app's
 code path against a frozen snapshot of the published values (the prose itself is not parsed, so
