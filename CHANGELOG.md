@@ -36,6 +36,7 @@ can be created retroactively and the mapping stays auditable. The only tags that
 - The repository copies of the SSRN paper (Markdown, PDF, abstract) are unchanged in this release. They attribute the gap to secondaries more
   firmly than the evidence allows; README says so.
 - `evidence/free_space_check_2026-12/`: the entered numbers compared again with their sources; two values known only second-hand removed.
+- Site: the spectrum label said "BON" (Badhwar–O'Neill); it now names the DLR model of Matthiä et al. 2013, based on ISO 15390. Label only.
 - Conditions of the RAD comparison: no longer called independent or fixed in advance. The first comparison (17 June 2026) used W ≈ 30 and
   16 g/cm²; W = 47.50 replaced W ≈ 30 on 9 October 2026, which lowered the agreement in dose. The depths 2.5/9/54 g/cm² were chosen by the author before
   the first comparison, by the author's statement of 24 December 2026; git first shows them on 9 October 2026.

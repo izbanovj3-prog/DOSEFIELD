@@ -93,10 +93,10 @@ export const EN: Record<string, string> = {
   'index.mode.fragmentation': '+ Fragmentation',
   'index.duration.label': 'Mission duration',
   'index.duration.aria': 'Mission duration, days',
-  'index.foot.primaries': 'Free space, primaries only (no nuclear fragmentation). GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
+  'index.foot.primaries': 'Free space, primaries only (no nuclear fragmentation). GCR: Matthiä 2013 (modified ISO 15390). Q: ICRP-60. Tissue: water.',
   'index.foot.fragmentation':
     'Free space, with simplified nuclear fragmentation (Bradt–Peters, constants r₀ and b not confirmed against their original source; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.',
-  'index.foot.initial': 'Free space, primaries only. GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
+  'index.foot.initial': 'Free space, primaries only. GCR: Matthiä 2013 (modified ISO 15390). Q: ICRP-60. Tissue: water.',
   'index.foot.twoLayer':
     ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).',
   'index.readout.h2': 'Dose-Equivalent (behind shield)',
