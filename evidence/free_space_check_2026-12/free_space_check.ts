@@ -26,8 +26,8 @@ import {
 } from '../../data/gcr/matthia2013.js';
 
 // Silicon target, used only here. Sternheimer, Berger & Seltzer 1984 values as tabulated by the PDG.
-// VERIFY: entered from memory (pdg.lbl.gov was not reachable). The guards below test them for
-// internal consistency: C = 2 ln(I/hw_p) + 1, delta(x0) = delta0, and the known minimum 1.664.
+// First entered from memory; compared with pdg.lbl.gov (2024 tables) on 24 December 2026, they agree. The guards below
+// test them for internal consistency: C = 2 ln(I/hw_p) + 1, delta(x0) = delta0, and the known minimum 1.664.
 const SILICON: Material = {
   key: 'silicon-evidence-only', name: 'Silicon', matno: '014', ZoverA: 0.49848, density: 2.329, I_eV: 173,
   densityEffect: { a: 0.14921, m: 3.2546, x0: 0.2015, x1: 2.8716, Cbar: 4.4355, conductor: true, delta0: 0.14 },

@@ -18,8 +18,7 @@ can be created retroactively and the mapping stays auditable. The only tags that
   Section E adds HZETRN and Artemis-I flight data and softens the claim made in section C.
   No computed number changed.
 - METHODS, README and the paper drafts now call untransported secondaries the main cause of the RAD
-  absorbed-dose gap, not the whole of it, and cite the post-hoc Artemis-I check. SSRN PDF and the
-  Russian draft docx rebuilt.
+  absorbed-dose gap, not the whole of it, and cite the post-hoc Artemis-I check. The Russian draft docx rebuilt.
 - Sources corrected (A1): the GCR spectrum is the DLR model of Matthiä et al. 2013, a modification of ISO 15390, not
   Badhwar–O'Neill; the density of liquid hydrogen is from PDG; that of liquid methane is marked `SOURCE UNVERIFIED`. The
   Z ≥ 9 comparison with ACE/CRIS is described with its limits (post hoc, not fully independent).
@@ -34,6 +33,9 @@ can be created retroactively and the mapping stays auditable. The only tags that
   untested sentence about how a fitted model would behave is removed. README: the roles of the author and of the AI in more detail; English name of the school.
 - Wording agreed with the author; it replaces the "main cause" wording above. Untransported secondaries may contribute substantially to the RAD
   absorbed-dose gap; neither their share nor the remainder is quantitatively established.
+- The repository copies of the SSRN paper (Markdown, PDF, abstract) are unchanged in this release. They attribute the gap to secondaries more
+  firmly than the evidence allows; README says so.
+- `evidence/free_space_check_2026-12/`: the entered numbers compared again with their sources; two values known only second-hand removed.
 - Conditions of the RAD comparison: no longer called independent or fixed in advance. The first comparison (17 June 2026) used W ≈ 30 and
   16 g/cm²; W = 47.50 replaced W ≈ 30 on 9 October 2026, which lowered the agreement in dose. The depths 2.5/9/54 g/cm² were chosen by the author before
   the first comparison, by the author's statement of 24 December 2026; git first shows them on 9 October 2026.

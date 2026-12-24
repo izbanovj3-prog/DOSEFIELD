@@ -6,12 +6,12 @@
 > **English summary.** Post-hoc check. (1) The model GCR spectrum is not too low in the RAD cruise
 > window: AMS-02 protons are 0.81–0.98 of the model, helium 0.94–1.07. (2) Geant4 with the *same* DLR
 > spectrum (Berger et al. 2020) gives 1.6–2.0 times the primaries-only silicon dose of this model, as
-> RAD does (1.54), which supports untransported secondaries as the main cause of the gap. (3) Compared
+> RAD does (1.54), which is consistent with a substantial contribution from untransported secondaries. (3) Compared
 > in silicon, the model is 0.65 of RAD, not 0.58; the silicon-to-water factor may account for up to 29 %
 > of the gap. (4) HZETRN does not dispute this: it agrees with Geant4 for the same input, and with
 > Artemis-I flight data within 5 %. Scaled to RAD, those data put 63–79 % of the silicon gap down to secondaries (four
 > central values, not an interval; see section F); an older slab calculation gives 41–60 %. The Geant4 case in (2) is probably thicker than 16 g/cm², so its factors are
-> not a direct estimate for RAD.
+> not a direct estimate for RAD. Neither the share of the secondaries nor the remainder is quantitatively established.
 
 ```bash
 npx tsx evidence/free_space_check_2026-12/free_space_check.ts    # → free_space_check.out.txt
@@ -57,7 +57,7 @@ HEAO-3-C2 для Fe при 0,8–3,5 ГэВ/нукл. Сравнение про�
 
 Формула и 28 × 4 коэффициента `data/gcr/matthia2013.ts` сверены с пакетом CosRayModifiedISO 1.2.12: совпадают.
 
-## C. Перенос — главная причина (опубликованный расчёт + сравнение с моделью)
+## C. Перенос — вероятно, существенная часть (опубликованный расчёт + сравнение с моделью)
 
 Berger et al. 2020 (табл. 6) посчитали дозу **в кремнии 0,3 мм** в Geant4 с **тем же спектром DLR**, что
 в этой модели, за защитой модуля Columbus в свободном пространстве. RAD (детектор B) тоже измеряет в
@@ -147,8 +147,8 @@ Berger et al. 2020 (табл. 6) посчитали дозу **в кремнии
 | HZETRN для Artemis, медиана / среднее | 300 / 308 | 73 / 79 % |
 | плита 1977 г., HZETRN 1995 г. | 264 (до 286 при W = 0) | 41 (до 60) % |
 
-**Вывод.** По полётным данным вторичные остаются главной причиной дефицита, но объясняют его не целиком:
-примерно 63–79 %. Старый расчёт для плиты даёт меньше, 41–60 %. Остальное не объяснено; кандидаты —
+**Вывод.** Вторичные могут давать существенную часть дефицита: полётные данные при таком пересчёте дают 63–79 %, старый
+расчёт для плиты — меньше, 41–60 %. Ни их доля, ни остаток количественно не установлены. Остальное не объяснено; кандидаты —
 распределение защиты, спектр, калибровка RAD (± 23 мкГр/сут).
 
 Ограничения:
@@ -195,8 +195,8 @@ Berger et al. 2020 (табл. 6) посчитали дозу **в кремнии
 1. **Толщина защиты Columbus** в статье числом не дана. При 5–40 г/см² отношение Geant4 / модель —
    1,83–2,20 (2015) и 1,43–1,89 (2019). Для сравнения: у другого модуля МКС, US Lab, медиана 52,8 и
    среднее 71,0 г/см² (статья об Artemis I, табл. 1).
-2. **Статья AIAA** (doi:10.2514/1.A34360), из-за которой возник вопрос о HZETRN, **не прочитана**: 0,35 и
-   0,37 мГр/сут известны только по пересказу поисковой системы. Вывод раздела E на них не опирается.
+2. **Статья AIAA** (doi:10.2514/1.A34360), из-за которой возник вопрос о HZETRN, **не прочитана**. Числа из неё здесь не
+   приводятся, вывод раздела E на них не опирается.
 3. **CRaTER.** Почти без защиты: 473 мкГр/сут в декабре 2009 против 387 у модели (1,22). В окне перелёта
    — около 330 (снято с рис. 12б Berger et al. 2020; тем же способом RAD читается как 344 вместо 332)
    против 250. Часть разницы — альбедо Луны, отдельно оно не оценено; авторы CRaTER оценивают абсолютную
@@ -206,11 +206,14 @@ Berger et al. 2020 (табл. 6) посчитали дозу **в кремнии
 
 ## Что стоит проверить автору
 
-Числа из статей в этот анализ внёс ИИ-ассистент по PDF. До использования в работе или на защите их надо
+Числа из статей в этот анализ внёс ИИ-ассистент по PDF. 24 декабря 2026 он же повторно сверил их с первоисточниками,
+пересобрал `observed_spectra.json` из файлов CDAWeb (совпал побайтно) и пересчитал средние Оулу; среднее за 1977 г. взято
+без 459 пропусков, записанных нулями. Проверку автором это не заменяет. До использования в работе или на защите их надо
 сверить с первоисточником: Guo et al. (§2, 332 ± 23 и 1,38), Berger et al. (табл. 6), Schwadron et al.
 (прил. B), Matthiä & Berger (табл. 3), статья об Artemis I (табл. 1 и 3) и слайд 9 COSPAR 2010 (снят на
 глаз). К П3 анализ отношения не имеет: данных Liulin-MO здесь нет.
-Параметры кремния (Sternheimer 1984 / PDG) введены по памяти; скрипт проверяет их согласованность
+Параметры кремния (Sternheimer 1984 / PDG) сначала были введены по памяти; 24 декабря 2026 они сверены с таблицей PDG 2024
+(pdg.lbl.gov) и совпали. Скрипт проверяет их согласованность
 (C̄, δ(x₀), минимум 1,664 МэВ·см²/г) и останавливается при расхождении.
 
 ## Источники

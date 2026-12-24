@@ -78,6 +78,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 ## Paper and code archive
 
 - Paper (SSRN): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101 (DOI 10.2139/ssrn.7202101)
+  - The repository copy (`DOSEFIELD_SSRN_Paper.md`, `.pdf`, `DOSEFIELD_SSRN_abstract.txt`) is an earlier text. It attributes the RAD
+    absorbed-dose gap to secondary particles more firmly than the evidence allows and says that the comparison conditions were not
+    adjusted afterwards; W was in fact corrected from ≈ 30 to 47.50. Where it differs, this README and [`METHODS.md`](METHODS.md) apply.
 - Code archive (Zenodo): https://doi.org/10.5281/zenodo.23433384
 
 ## Пакет доказательств для конкурса «Дарын»
@@ -642,7 +645,8 @@ The code, tests and documentation drafts in this repository were written with th
 Claude, through Claude Code and the Claude desktop application), used throughout development.
 By the author's statement (24 December 2026), no other AI tools were used at any point of the development.
 [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
-what the author decided and checked (§1–§2) are still to be filled in by the author. Commit counts do not show who did
+what was done with AI, what the author decided and checked, and how the author explains it (§1–§3) are not filled in yet: only the
+author can and must fill them in. Commit counts do not show who did
 what: the assistant also made commits that carry the author's signature and no trailer (log §0.1, §0.2), and earlier work is
 not itemised, so the exact split cannot be established.
 

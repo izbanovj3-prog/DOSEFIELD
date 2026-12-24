@@ -42,7 +42,7 @@ No paper was opened for this task.
 
 ## 4. Author decisions still open
 
-Items 1–8 of [AUTHOR_DECISIONS_REQUIRED.md](../AUTHOR_DECISIONS_REQUIRED.md): authors, grade, supervisor, AI log §1–§3, SSRN, approval of public texts and push, values against the
+Items 1–8 of `AUTHOR_DECISIONS_REQUIRED.md` (internal, not published): authors, grade, supervisor, AI log §1–§3, SSRN, approval of public texts and push, values against the
 papers, base Daryn draft. Also: whether A2–A5 go in with A1, the six points of П3, the П4 draft, a species-resolved uncertainty, `AUDIT.md` questions 2–4, the contest section. None was decided here.
 
 ## 5. How to open the vault in Obsidian

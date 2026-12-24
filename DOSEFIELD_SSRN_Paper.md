@@ -1,7 +1,7 @@
 ---
 title: "DOSEFIELD: A Transparent 1-D Deep-Space Radiation Dose and Shielding Model Validated Against NIST PSTAR and MSL/RAD Without Parameter Fitting"
 author: "Zhanbolat Izbanov — RFMSH, Almaty, Kazakhstan"
-date: "29 July 2026; revised 22 December 2026"
+date: "29 July 2026; revised 28 November 2026"
 ---
 
 # Abstract
@@ -22,11 +22,11 @@ dose-equivalent of **1.318 mSv/day** against a measured 1.75 ± 0.30 mSv/day (ra
 **0.75×**), and a mean quality factor ⟨Q⟩ of **5.00** against a measured 3.82 ± 0.25 (ratio
 **1.31×**). The propagated nominal *input* uncertainty (published accuracy figures combined in quadrature as if each were 1σ) on the dose-equivalent is **20.5 %**
 (GCR flux ⊕ stopping-power data ⊕ this run's PSTAR deviation), which does not cover the
-absorbed-dose shortfall: that shortfall is mainly model-form error from un-transported secondary
+absorbed-dose shortfall: that shortfall is model-form error from un-transported secondary
 production, and it is reported rather than corrected. The measured quantity is the
 charged-particle-dominated dose in a silicon detector; contemporaneous in-cruise neutron
 dose (3.8 ± 1.2 µGy/day measured over 12–436 MeV; 6 ± 2 µGy/day extrapolated to 0.1–1000 MeV) is largely not part of it and would account for only ≈3 % of the
-model's absorbed-dose deficit even if they were, so the deficit is attributed mainly to secondary
+model's absorbed-dose deficit even if they were, so the deficit is attributed to secondary
 *charged* particles and target fragments. At equal
 areal density the model ranks five shield materials strictly by hydrogen content
 (H₂ < CH₄ < polyethylene < water < aluminium) at every thickness tested from 5 to 40 g/cm²;
@@ -249,22 +249,10 @@ separately, with other RAD detectors: 3.8 ± 1.2 µGy/day absorbed from the meas
 spectrum, and 6 ± 2 µGy/day absorbed and 30 ± 10 µSv/day dose-equivalent when the spectrum is
 extrapolated over 0.1–1000 MeV [11]. It is largely not part of the silicon-detector dose used
 here, and even if it were, the extrapolated values would be 1.31 % of the absorbed dose
-and 1.71 % of the dose-equivalent (0.83 % of the absorbed dose for the measured 3.8 µGy/day) — and only **≈3 % of the model's 0.194 mGy/day deficit**. The missing dose is therefore attributed mainly to
-secondary *charged* particles and target fragments produced in the shielding, not to
+and 1.71 % of the dose-equivalent (0.83 % of the absorbed dose for the measured 3.8 µGy/day) — and only **≈3 % of the model's 0.194 mGy/day deficit**. The bulk of the missing dose must therefore be carried by
+secondary *charged* particles and target fragments produced in the shielding, not by
 neutrons. (This corrects a loose statement carried in earlier project documentation, which
 described the missing dose as being carried largely by neutrons.)
-
-**Flight data support this attribution, but not for the whole deficit.** This check was made after the
-deficit was known; it is not a pre-registered test. During Artemis I, HZETRN2020, which transports
-secondaries, predicted the deep-space absorbed dose in silicon blind to within 5 % of the measurements
-[14]. Run for the same dates (W = 52.01), the present model gives 0.215 mGy/day of primaries behind a mean
-11.3 g/cm² and 0.174 behind 49.5 g/cm², against measured 0.276 and 0.336: the measured dose rises with
-shielding while the primaries' dose falls. RAD also measures in silicon, where its rate is
-0.332 ± 0.023 mGy/day [10] and the model gives 0.216, a ratio of 0.65; the lower 0.58× in water also contains the
-silicon-to-water conversion. Applying the Artemis-I ratios of measured or HZETRN dose to primaries at RAD's shielding
-gives 0.289–0.308 mGy/day, or 63–79 % of the silicon deficit. An earlier HZETRN slab calculation [15],
-read from a published plot, gives a lower share, 41–60 %. The remainder is unexplained; candidates are the
-shielding distribution, the input spectrum and RAD's calibration.
 
 **⟨Q⟩ is over-predicted by 1.31×.** Without nuclear fragmentation, heavy ions are not broken
 into lower-LET fragments and no low-$Q$ secondaries dilute the field; both effects lower the
@@ -365,7 +353,7 @@ flux-dominated; halving the implementation error would change it by less than 0.
 points.
 
 **What this band is not.** It is an *input* uncertainty. It deliberately excludes (a) the
-model-form error mainly responsible for the 0.58× absorbed-dose ratio — un-transported secondary
+model-form error responsible for the 0.58× absorbed-dose ratio — un-transported secondary
 production is a scope limit, not an input error, and folding it into an error bar would
 disguise it; and (b) the ICRP-60 $Q(L)$ relation, which is a regulatory convention with no
 measurement uncertainty to propagate. The 20.5 % band therefore does **not** cover the
@@ -442,11 +430,11 @@ under-predicted and ⟨Q⟩ is over-predicted, in the directions and roughly the
 the omitted physics demands; the two partially cancel in the dose-equivalent; and enabling
 simplified fragmentation moves ⟨Q⟩ toward the measurement while moving absorbed dose further
 away — which is what a model that produces no secondary particles must do (here a nuclear
-interaction can only remove dose), and what a model fitted to the measurement would not. An independent in-cruise neutron measurement rules out neutrons as the
-main carrier of the missing dose, and Artemis-I flight data indicate that secondary *charged* particles and
-target fragments account for most of it, though not all. That identifies the physics to add first.
+interaction can only remove dose), and what a model fitted to the measurement would not. Using an independent in-cruise neutron measurement, the missing dose is
+shown to be carried by secondary *charged* particles and target fragments rather than by
+neutrons, which localises precisely the physics that would have to be added.
 
-Closing most of the absorbed-dose gap requires full secondary-particle transport — HZETRN/OLTARIS
+Closing the absorbed-dose gap requires full secondary-particle transport — HZETRN/OLTARIS
 territory, deliberately outside this scope. The gap is therefore reported at full size and
 left open. The claim made here is narrow and, it is argued, more useful than a larger one: a
 model whose every approximation is labelled and whose disagreements are published unadjusted
@@ -460,8 +448,7 @@ test suite and the continuous-integration configuration are public under the MIT
 the numeric freeze `0130722` (9 October 2026), archived unchanged as tag `paper1-v1.0.1`
 (Zenodo, doi:10.5281/zenodo.23433384). The full result set is regenerated by
 `npm ci && npm run typecheck && npm test && npm run report`, and every number in this paper by
-`npx tsx scripts/reproduce_paper1.ts`, except the post-hoc Artemis-I comparison in §3.2, which comes from
-`npx tsx evidence/free_space_check_2026-12/free_space_check.ts`; every validation figure derives
+`npx tsx scripts/reproduce_paper1.ts`; every validation figure derives
 from the single shared entry point `computeValidationSummary()`, which also drives the
 interactive tool, so the paper, the generated report and the application cannot diverge.
 
@@ -519,11 +506,3 @@ Weather and Space Climate* **6**, A13 (2016). doi:10.1051/swsc/2016008
 [13] J. W. Norbury, K. Whitman, K. Lee, T. C. Slaba and F. F. Badavi, "Comparison of space
 radiation GCR models to recent AMS data," *Life Sciences in Space Research* **18**, 64–71
 (2018).
-
-[14] T. C. Slaba, S. Rahmanian, S. George, D. Laramore, J. W. Norbury, C. M. Werneth and C. Zeitlin,
-"Validated space radiation exposure predictions from earth to mars during Artemis-I," *npj Microgravity*
-**11**, 6 (2025). doi:10.1038/s41526-025-00459-y
-
-[15] J. H. Adams Jr., Z. W. Lin, A. F. Nasser, S. Randeniya, R. K. Tripathi, J. W. Watts and P. Yepes,
-"Comparison of Space Radiation Calculations from Deterministic and Monte Carlo Transport Codes," COSPAR
-Scientific Assembly, Session F22, Bremen (2010). NTRS 20100033275.
