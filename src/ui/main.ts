@@ -9,6 +9,9 @@ import { MATERIALS } from '../physics/materials.js'; // read-only: cited density
 import { beyondHalfInteracted } from '../validation/applicability.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
+import { initStudio } from './studio.js';
+import { publish } from './model.js';
+import type { Slab } from './model.js';
 import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
 import type { CurvePoint, CurveSeries } from './dose.worker.js';
 import type { SelfCheck } from './selfChecks.js';
@@ -116,6 +119,7 @@ let organTimer: number | undefined;
 let lastVal: ValidationSummary | null = null;
 // incident dose spectrum dH/dT (v2.2) — depends on W only (pre-shield); null until first compute
 let spectrum: SpectrumData | null = null;
+let spectrumW: number | null = null; // the W that `spectrum` was computed for
 let showIons = false; // spectrum charts: overlay individual H/He/C/O/Fe lines
 let specTimer: number | undefined;
 // residual dose spectrum behind the stack (v2.3) — depends on the whole shield config.
@@ -248,6 +252,7 @@ worker.onmessage = (e: MessageEvent) => {
     if (!heroSet && msg.W === W_MIN && msg.mode === 'primaries') {
       setHeroSubhead(msg.series);
       heroSet = true;
+      publishModel(); // the talk's fixed scenario is this curve set
     }
     if (msg.W === state.W && msg.mode === state.mode) {
       curves = msg.series;
@@ -267,7 +272,7 @@ worker.onmessage = (e: MessageEvent) => {
     organsKey = msg.key;
     renderOrgans();
   } else if (msg.type === 'spectrum') {
-    if (msg.W === state.W) { spectrum = msg as SpectrumData; drawSpectrum(); }
+    if (msg.W === state.W) { spectrum = msg as SpectrumData; spectrumW = msg.W; drawSpectrum(); publishModel(); }
   } else if (msg.type === 'shieldedSpectrum') {
     // drop a reply whose configuration is no longer on screen (see shieldedKey)
     if (msg.key === shieldConfigKey()) {
@@ -282,6 +287,7 @@ worker.onmessage = (e: MessageEvent) => {
     lastVal = msg.data;
     renderValidation(msg.data);
     renderStrip(msg.data);
+    publishModel();
   }
 };
 
@@ -467,6 +473,25 @@ function updateCalcState(): void {
   cs.textContent = t(stale ? 'ws.calc.busy' : 'ws.calc.ready');
   setStatus(stale ? 'busy' : 'ready', t(stale ? 'index.status.computing' : 'index.status.ready'));
   $<HTMLButtonElement>('pinBaseline').disabled = stale;
+  publishModel();
+}
+
+/** Hand the views what is on screen now (src/ui/model.ts). Nothing is computed here. */
+function publishModel(): void {
+  publish({
+    layers: layers() as Slab[],
+    W: state.W,
+    mode: state.mode,
+    duration: state.duration,
+    stale: isStale(),
+    cur: curves && (state.singleLayer || mlRecv > 0) ? readout() : null,
+    bandRel,
+    curves,
+    reference: curveCache.get(`${W_MIN}:primaries`) ?? null,
+    spectrum,
+    spectrumW,
+    val: lastVal,
+  });
 }
 
 /**
@@ -652,9 +677,9 @@ const CURVE_LABEL: Record<MaterialKey, string> = {
   aluminum: t('mat.aluminum'), polyethylene: t('mat.polyethylene'), water: t('mat.water'), hydrogen: t('mat.hydrogen'), methane: t('mat.methane'),
 };
 /** Axis titles of every chart: heavier and larger than the tick labels, readable from 1–2 m. */
-const AXIS_LABEL_FONT = '600 12.5px "Inter", system-ui, sans-serif';
+const AXIS_LABEL_FONT = '600 12.5px "Golos Text", system-ui, sans-serif';
 /** Tick labels: tabular mono numerals, so decades and decimals line up. */
-const TICK_FONT = '11.5px "IBM Plex Mono", ui-monospace, monospace';
+const TICK_FONT = '12px "Golos Text", system-ui, sans-serif';
 
 /**
  * fillText that narrows the text only when it is wider than maxW (phones; the Russian labels are
@@ -681,7 +706,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, cssW: number, plotH: number,
   ctx.strokeStyle = PAL.grid;
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(12, plotH + 6); ctx.lineTo(cssW - 12, plotH + 6); ctx.stroke();
-  ctx.font = '12px "Inter", system-ui, sans-serif';
+  ctx.font = '12px "Golos Text", system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = PAL.body;
   ctx.fillText(caption, 12, plotH + 22);
@@ -719,7 +744,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
   const maxAbs = Math.max(20, ...rows.filter((r) => Number.isFinite(r.pct)).map((r) => Math.abs(r.pct)));
   rows.forEach((r, i) => {
     const y = padT + i * rowH;
-    ctx.font = '14px "Inter", system-ui, sans-serif';
+    ctx.font = '14px "Golos Text", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.text;
     ctx.fillText(r.label, 16, y + 14);
@@ -735,7 +760,7 @@ function renderSensitivityCanvas(canvas: HTMLCanvasElement, cssW: number, dpr: n
       ctx.fillStyle = r.pct > 0 ? PAL.warn : PAL.trace.water; // red = raises dose, green = lowers it
       ctx.fillRect(16, y + 24, (Math.abs(r.pct) / maxAbs) * barW, 10);
     }
-    ctx.font = '12px "Inter", system-ui, sans-serif';
+    ctx.font = '12px "Golos Text", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.dim;
     ctx.fillText(r.note, 16, y + 52);
@@ -899,7 +924,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
       ctx.beginPath(); ctx.arc(xOf(baseline.markT), by, 5, 0, Math.PI * 2);
       ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
     }
-    ctx.font = '500 11px "Inter", system-ui, sans-serif';
+    ctx.font = '500 11px "Golos Text", system-ui, sans-serif';
     ctx.fillStyle = PAL.body; ctx.textAlign = 'left';
     ctx.fillText(t('ws.legend.baseline'), pad.l + 6, by - 5);
   }
@@ -956,7 +981,7 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
       const x = cssW - pad.r + 8;
       ctx.fillStyle = LINE[lab.m]; // the label's line swatch matches its curve
       ctx.fillRect(x, lab.y - 1.5, 10, 3);
-      ctx.font = lab.m === state.material ? '600 12.5px "Inter", system-ui, sans-serif' : '12px "Inter", system-ui, sans-serif';
+      ctx.font = lab.m === state.material ? '600 12.5px "Golos Text", system-ui, sans-serif' : '12px "Golos Text", system-ui, sans-serif';
       ctx.fillStyle = lab.m === state.material ? PAL.ink : PAL.body;
       ctx.fillText(CURVE_LABEL[lab.m], x + 14, lab.y + 4);
     }
@@ -1249,7 +1274,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
       ctx.strokeStyle = PAL.warn; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = PAL.warn; ctx.font = '600 12px "Inter", system-ui, sans-serif';
+      ctx.fillStyle = PAL.warn; ctx.font = '600 12px "Golos Text", system-ui, sans-serif';
       // The label goes beside the dashed day line, never across it, and clear of the cumulative line,
       // the reference lines and their labels. Tried in order: full text left of the day line, then
       // right of it, then the short text («307-е сутки») left and right; first on the row just above
@@ -1291,7 +1316,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
         haloText(texts[1]!, left ? x - 6 : x + 6, bottom - 5, Math.max(1, left ? roomLeft : roomRight));
       }
     }
-    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "Inter", system-ui, sans-serif';
+    ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "Golos Text", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
   }
 
@@ -1747,7 +1772,6 @@ function distributeValidation(d: ValidationSummary): void {
   if (box) wrap.appendChild(box);
   const side = document.createElement('div');
   side.className = 'bench-side';
-  side.appendChild(benchmarkPlot(q));
   // acceptance table: ratio, deviation in %, deviation in units of the measurement σ, criterion, state
   const tbl = document.createElement('table');
   tbl.className = 'acc-table';
@@ -1793,52 +1817,7 @@ function distributeValidation(d: ValidationSummary): void {
   renderValSummary();
 }
 
-/**
- * Benchmark overlay: model / measured ratio of D, H and ⟨Q⟩ on a log axis, with the measurement's
- * ±1σ carried into the ratio (model / (measured ∓ σ)), the ratio-1 line and the 0.5–2 acceptance band.
- */
-function benchmarkPlot(q: { key: string; model: number; meas: number; sigma: number; ratio: number }[]): SVGSVGElement {
-  const NS = 'http://www.w3.org/2000/svg';
-  const W = 320;
-  const rowH = 30;
-  const top = 14;
-  const H = top + q.length * rowH + 26;
-  const x0 = 70;
-  const x1 = W - 12;
-  const LO = Math.log10(0.25);
-  const HI = Math.log10(4);
-  const xOf = (r: number): number => x0 + ((Math.log10(Math.min(4, Math.max(0.25, r))) - LO) / (HI - LO)) * (x1 - x0);
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('class', 'bench-plot');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', t('ws.val.plot.aria'));
-  const el = (name: string, attrs: Record<string, string | number>, text?: string): SVGElement => {
-    const e = document.createElementNS(NS, name);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-    if (text !== undefined) e.textContent = text;
-    svg.appendChild(e);
-    return e;
-  };
-  el('rect', { x: xOf(0.5), y: top - 6, width: xOf(2) - xOf(0.5), height: q.length * rowH + 2, class: 'bp-band' });
-  for (const r of [0.25, 0.5, 1, 2, 4]) {
-    el('line', { x1: xOf(r), x2: xOf(r), y1: top - 6, y2: top + q.length * rowH - 4, class: r === 1 ? 'bp-one' : 'bp-grid' });
-    el('text', { x: xOf(r), y: H - 10, class: 'bp-tick', 'text-anchor': 'middle' }, `${r}×`);
-  }
-  q.forEach((x, i) => {
-    const y = top + i * rowH + 9;
-    const lo = x.model / (x.meas + x.sigma);
-    const hi = x.model / Math.max(1e-12, x.meas - x.sigma);
-    el('text', { x: 4, y: y + 4, class: 'bp-label' }, t(`${x.key}.short`));
-    el('line', { x1: xOf(lo), x2: xOf(hi), y1: y, y2: y, class: 'bp-err' });
-    el('line', { x1: xOf(lo), x2: xOf(lo), y1: y - 4, y2: y + 4, class: 'bp-err' });
-    el('line', { x1: xOf(hi), x2: xOf(hi), y1: y - 4, y2: y + 4, class: 'bp-err' });
-    el('circle', { cx: xOf(x.ratio), cy: y, r: 4, class: 'bp-pt' });
-  });
-  return svg;
-}
-
-/** Right-rail digest of the four validation groups. */
+/** Digest of the four validation groups, on the Workspace view. */
 function renderValSummary(): void {
   const host = document.getElementById('valSummary');
   if (!host) return;
@@ -2138,7 +2117,7 @@ function buildQuery(): string {
 
 /** Keep the URL in sync with the config — replaceState for silent updates, pushState on Copy link. */
 function syncURL(push = false): void {
-  const url = `${location.pathname}?${buildQuery()}`;
+  const url = `${location.pathname}?${buildQuery()}${location.hash}`; // the hash is the view on screen (views.ts)
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
 }
@@ -2449,3 +2428,4 @@ requestShieldedSpectrum();
 worker.postMessage({ type: 'validate' }); // populate the validation panel on load
 // the hero quotes the DEFAULT config; a preset/shared-link load never requests it otherwise
 if (curveKey() !== `${W_MIN}:primaries`) worker.postMessage({ type: 'curves', W: W_MIN, mode: 'primaries' });
+initStudio(); // the five views, drawn from the snapshots published above

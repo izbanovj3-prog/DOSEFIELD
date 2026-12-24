@@ -15,8 +15,8 @@
         var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : 'ru';
         if (l !== 'en') d.classList.add('i18n-pending');
         var th = null;
-        try { th = localStorage.getItem('dosefield.theme.v4'); } catch (e) {}
-        try { if (th !== 'light') d.setAttribute('data-theme', 'dark'); } catch (e) {}
+        try { th = localStorage.getItem('dosefield.theme.v5'); } catch (e) {}
+        try { if (th === 'dark') d.setAttribute('data-theme', 'dark'); } catch (e) {}
       })();
     </script>
     <style>html.i18n-pending body{visibility:hidden;animation:i18n-reveal 0s 2s forwards}@keyframes i18n-reveal{to{visibility:visible}}</style>
@@ -26,7 +26,7 @@
       data-i18n-attr="content:methods.meta.description"
       content="Full methods for DOSEFIELD: every equation, every cited constant, a hand-checkable worked example, and the structured limitations table."
     />
-    <meta name="theme-color" content="#0b1016" />
+    <meta name="theme-color" content="#ffffff" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%2312110f'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23ffb02e'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffb02e' stroke-opacity='.55' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ffb02e' stroke-opacity='.22' stroke-width='2'/%3E%3C/svg%3E"
@@ -35,20 +35,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap"
     />
   </head>
-  <body>
+  <body data-page="doc">
     <div id="app">
       <header class="masthead">
         <div class="wordmark">
-          <h1>DOSEFIELD <span class="version"></span></h1>
+          <h1><a class="wm" href="./index.html" translate="no">DOSEFIELD</a> <span class="version"></span></h1>
           <p class="subtitle" data-i18n="methods.subtitle">Methods &amp; limitations — rendered from the repo's METHODS.md and README, not retyped</p>
         </div>
-        <nav class="site-nav">
-          <a href="./index.html" data-i18n="common.nav.dosimeter">← Dosimeter</a>
+        <nav class="site-nav" aria-label="Views" data-i18n-attr="aria-label:nav.aria">
+          <a href="./index.html#workspace" data-i18n="nav.workspace">Workspace</a>
+          <a href="./index.html#shield" data-i18n="nav.shield">Shield</a>
+          <a href="./index.html#analytics" data-i18n="nav.analytics">Analytics</a>
+          <a href="./index.html#validation" data-i18n="nav.validation">Validation</a>
+          <a href="./index.html#talk" data-i18n="nav.talk">Talk</a>
+        </nav>
+        <nav class="nav-docs" aria-label="Documents" data-i18n-attr="aria-label:nav.docs">
+          <a href="./methods.html" data-i18n="nav.methods" aria-current="page">Methods</a>
           <a href="./evidence.html" data-i18n="common.nav.evidence">Evidence</a>
-          <a href="https://github.com/izbanovj3-prog/DOSEFIELD" target="_blank" rel="noopener">GitHub</a>
         </nav>
         <div class="mast-tools">
           <button class="lang-toggle tool-btn" type="button" lang="en">EN</button>

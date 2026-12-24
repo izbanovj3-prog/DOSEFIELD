@@ -32,7 +32,7 @@ measured on its way to Mars (MSL/RAD).
 - Russian and English on every page (**EN** / **RU** button; Russian by default, numbers
   formatted the same in both). The Methods page has a full Russian translation, kept in step with
   `METHODS.md` by tests — see «Язык сайта» below.
-- 845 tests (unit, contract, evidence-integrity and translation) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
+- 854 tests (unit, contract, evidence-integrity and translation) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test                  # 845 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
+npm test                  # 854 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
 npm run typecheck
 npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
 npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
@@ -137,12 +137,16 @@ python3 scripts/check_numbers_ru.py <файл.docx>          # числа в т�
 
 ## Новый дизайн и офлайн-режим
 
-Сайт перенесён на светлую тему в стиле научной статьи (заголовки Source Serif 4, интерфейс
-IBM Plex Sans, цифры IBM Plex Mono; тёмная тема — кнопкой **Тёмная**, по-английски **Dark**), графики пронумерованы
-«График 1–4» (в английской версии — Fig. 1–4), у Графика 1 есть подсказка со значениями всех пяти материалов.
-Под каждым графиком указано, какой рисунок стенда показывает то же самое («на стенде — Рис. 9» и т. д.). Расчёты не менялись: при переносе
-сборка совпала с бета-версией дизайна (потом добавились только цвета линий графиков и ссылка на
-страницу Evidence), а каждая строка, которая вызывает расчёт или форматирует число, прежняя (`evidence/daryn/ui_port_check.md`). Доступность —
+Сайт состоит из пяти экранов: «Расчёт», «Защита», «Анализ», «Проверка» и «Доклад» (по-английски Workspace, Shield,
+Analytics, Validation, Talk). Адрес экрана — часть ссылки после `#`. Тема по умолчанию светлая, заголовки и крупные числа
+набраны Source Serif 4, остальное — Golos Text; тёмная тема — кнопкой **Тёмная**, по-английски **Dark**. Графики
+пронумерованы «График 1–4» (в английской версии — Fig. 1–4), у Графика 1 есть подсказка со значениями всех пяти материалов.
+На экране «Защита» есть объёмный рисунок щита (three.js, загружается при первом открытии экрана). Это иллюстрация, а не
+расчёт: траектории частиц не нарисованы. Без WebGL вместо него показывается разрез в SVG. «Доклад» рассчитан на проектор:
+четыре шага, стрелки на клавиатуре, полный экран.
+Под каждым графиком указано, какой рисунок стенда показывает то же самое («на стенде — Рис. 9» и т. д.). Расчёты при смене дизайна не менялись:
+экраны показывают числа, которые считает тот же воркер, а строки, которые вызывают расчёт или форматируют число, проверяются
+тестом `test/ui/formatCalls.test.ts` (первый перенос дизайна — `evidence/daryn/ui_port_check.md`). Доступность —
 `evidence/daryn/a11y_audit.md`.
 
 ### Как открыть офлайн
@@ -219,7 +223,7 @@ measurement, with no constant fitted to the validation data.**
 ### ▶ Live dosimeter — **https://izbanovj3-prog.github.io/DOSEFIELD/**
 
 [![CI](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml/badge.svg)](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml)
-&nbsp; CI runs typecheck · 845 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
+&nbsp; CI runs typecheck · 854 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
 > **A Mars round trip means a dose equivalent of roughly 0.7 Sv.** From the dose rate NASA's
@@ -669,7 +673,7 @@ materials were entered by hand from NIST's own output, by the author personally,
 statement; the two high-Z
 reference tables used only to document why lead and titanium are rejected were retrieved by the AI assistant from the same
 NIST form (log §0.1; PSTAR publishes no bulk download either way); and the code behind every number reported on the
-site, in the report and in this README runs on each push in the CI suite — typecheck, 845
+site, in the report and in this README runs on each push in the CI suite — typecheck, 854
 tests, a production build, the five physics-validation scripts, and a cross-check of the app's
 code path against a frozen snapshot of the published values (the prose itself is not parsed, so
 a number typed into text is checked by re-running `scripts/reproduce_paper1.ts`).
