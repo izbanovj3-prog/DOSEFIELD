@@ -51,7 +51,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
    runs, and the RAD gap split into parts quantitatively; anyone can recompute it from the code and git.
 8. **How do I know nothing was fitted to RAD?**
    Constants with an established source predate the comparison; W = 47.50 comes from the Oulu monitor record and 16 g/cm² from Guo
-   et al. 2015. One function computes every number on the site and in the paper, CI reruns it on every
+   et al. 2015, not from the measured dose. W was not fixed in advance: the first comparison used W ≈ 30, and the
+   correction to 47.50 came later and lowered the agreement. One function computes every number on the site and in the paper, CI reruns it on every
    push, and a direction test fails if D is ever pulled toward the measurement.
 9. **How can I check the pre-registration came first?**
    In git: each `prereg/NN_*.md` is committed before the code and results (commits in table 6 of the
@@ -72,7 +73,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
 13. **±20.5% or ±19.0% / 16.1% — which uncertainty is right?**
     ±20.5% is the nominal quadrature sum, each published accuracy treated as 1σ; the pre-registered
     Monte Carlo gives a 68% half-width of 19.0% and 16.1%, so the nominal band is slightly conservative.
-    Neither closes the D gap — that is model-form error, not input error.
+    Neither closes the D gap: input error alone does not explain it. The untransported secondaries may contribute
+    substantially, but neither their share nor the remainder is quantitatively established.
 14. **What is the practical conclusion?**
     Hydrogen-rich materials beat aluminium: at equal areal density liquid hydrogen by up to 44.2% (at
     40 g/cm²), polyethylene by 11.6% at 20 g/cm². That survives input uncertainty; "PE beats water" does not
@@ -89,8 +91,8 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
 
 Because the gap is *the finding*, not a defect I failed to fix. The model transports GCR
 primaries (plus simplified projectile fragmentation) and deliberately omits the secondary
-particles produced inside the spacecraft shell. The measured gap is probably mainly that
-omission, though input errors and the silicon-to-water factor also enter it: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
+particles produced inside the spacecraft shell. That omission may contribute substantially to the
+gap, but its share is not established, and input errors and the silicon-to-water factor also enter it: 0.264 vs 0.458 mGy/day (at W = 47.50, derived from the Oulu neutron monitor with the
 same SEP events excluded as in the dose average). Its structure is consistent with the explanation — the dose-equivalent
 gap is *smaller* (1.318 vs 1.75 mSv/day, 0.75×) because the model *over*-predicts ⟨Q⟩ (4.995 vs 3.82) for the same physical reason (no
 fragmentation softening), and the two errors partially cancel in H = ⟨Q⟩·D. Do not add
@@ -136,16 +138,18 @@ the authors of the model report 7% for Si and Fe (ACE/CRIS) and 11% for Fe (HEAO
 check at 69–496 MeV/n agrees within 20% for 16 of 19 species, but Mg, Na and P are off by 31–35%, and most of
 their flux lies above the instrument's range. The measured 1.75 mSv/day lies
 *above* my W/shielding bracket (1.21–1.48 mSv/day), and above a three-bin shielding-distribution
-check (at most 1.54 mSv/day) — the remaining gap is the untransported
-secondary field, not an input error, and no constant was fitted to close it.
+check (at most 1.54 mSv/day). The untransported secondary field may contribute substantially to the remaining gap; input
+errors (±20.5%) and RAD's own ±0.30 mSv/day are comparable to it, so H alone does not single out one cause.
+No constant was fitted to close it.
 
 **Q: Why a 1-D deterministic model instead of Monte Carlo?**
 
 Scope, on purpose. The research question is: *how much of the deep-space dose problem is
 explained by primary slowing-down alone, and how much genuinely requires secondary transport?*
 A 1-D CSDA model answers that cleanly and transparently — every equation fits in METHODS.md
-and a judge can verify a number by hand. The remaining 0.42× of absorbed dose is the measured
-answer to "how much requires more". Reimplementing HZETRN badly would answer neither question.
+and a judge can verify a number by hand. The remaining 0.42× of absorbed dose is what the
+model does not explain. The secondaries may contribute substantially to it, and input errors and the silicon-to-water
+factor also enter; the split between them is not quantitatively established. Reimplementing HZETRN badly would answer neither question.
 
 **Q: You omit shell, Barkas and Bloch corrections. How is Bethe-Bloch valid?**
 
@@ -225,8 +229,8 @@ replaced by the zero-thickness and PSTAR checks.
 
 A fully transparent, CI-gated measurement of how far primary-particle transport with cited constants gets
 you on deep-space dose: stopping power to ≤1.55% of NIST, dose-equivalent to 0.75× of MSL/RAD
-with the discrepancy broken down (the missing piece is probably mainly secondary
-charged particles and target fragments; measured neutrons are ~2–3% of the deficit in size — Köhler 2015), an
+with the discrepancy examined but not fully explained (untransported secondary charged particles and target fragments may
+contribute substantially, by an amount not established; measured neutrons are ~2–3% of the deficit in size — Köhler 2015), an
 input-uncertainty budget built from published comparisons, and a tested, monotonic
 material ranking of the model (a property of the model, not compared with a measurement) (hydrogen-rich beats aluminium; H₂ beats Al by up to
 44.2% at equal mass, 40 g/cm², primaries only; robust to input uncertainty for hydrogen-rich vs Al, not for PE vs water — П1). Plus a reproducibility standard — every number on the site is computed

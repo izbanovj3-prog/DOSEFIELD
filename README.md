@@ -71,8 +71,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
   sources (CODATA, PDG, NIST, Matthiä et al. 2013); the original source of two constants of the optional
   fragmentation mode is not confirmed (METHODS §10.1). The solar modulation W = 47.50 is computed from the Oulu
   neutron-monitor record over the RAD averaging window, with solar-particle-event days excluded,
-  and is set independently of the measurement. The 0.58× absorbed-dose gap stays visible instead
-  of being fitted away.
+  not from the measured dose. It was not fixed in advance: the first comparison with RAD used W ≈ 30, and
+  47.50 replaced it afterwards, which lowered the agreement in dose. The 0.58× absorbed-dose gap stays
+  visible instead of being fitted away.
 
 ## Paper and code archive
 
@@ -249,11 +250,11 @@ model sits relative to published work &nbsp;·&nbsp; plots:
 > on the comparison numbers below, not on the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
 > NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise dose-equivalent ratio of **0.75** (primaries only, at the
 > Oulu-neutron-monitor-derived W = 47.50, SEP days excluded; inside the
-> ~2× bar). The one honest gap — absorbed dose under-predicted (0.58×) because the secondary field
-> produced in the spacecraft (by exclusion mainly secondary charged particles and target fragments, whose dose
-> is not calculated here; the measured cruise neutron dose rate, 3.8 ± 1.2 µGy/day, equals ~2 % of the gap in size,
-> ~3 % for the 6 ± 2 µGy/day full-spectrum extrapolation, Köhler et al. 2015)
-> is not transported — is documented, not hidden. No constant is fitted to the validation data.
+> ~2× bar). The one honest gap — absorbed dose under-predicted (0.58×) — is documented, not hidden. Secondary charged
+> particles and target fragments produced in the spacecraft are not transported and may contribute substantially to it,
+> but their dose is not calculated here, and the rest of the gap is not quantitatively explained. The measured cruise
+> neutron dose rate, 3.8 ± 1.2 µGy/day, equals only ~2 % of the gap in size (~3 % for the 6 ± 2 µGy/day full-spectrum
+> extrapolation, Köhler et al. 2015). No constant is fitted to the validation data.
 
 ## Status — MVP compared with NIST PSTAR and MSL/RAD + fragmentation · CI-gated · deployed live
 
@@ -359,7 +360,8 @@ diminishing returns (only ~60% reduction across 40 g/cm²).
 - **RAD comparison** — model dose-equivalent behind ≈16 g/cm² of aluminium at the cruise modulation
   W = 47.50 (Oulu neutron-monitor mean over the Zeitlin et al. 2013 averaging window, 6 Dec 2011 –
   14 Jul 2012, excluding the days of the five SEP events listed by Guo et al. 2015; SEP-masked
-  full-cruise mean W = 49.88 as a check; unmasked 49.50 / 51.47), set **independently** of the measurement —
+  full-cruise mean W = 49.88 as a check; unmasked 49.50 / 51.47). W comes from the monitor record, not from the measured dose, but it was
+  corrected from W ≈ 30 after the first comparison, not fixed in advance —
   [`src/dose/radComparison.ts`](src/dose/radComparison.ts), [`src/validation/runPhase4.ts`](src/validation/runPhase4.ts).
 - **Auto-generated portfolio report** — markdown + 4 PNG plots (NIST validation, shielding curve,
   RAD comparison, fragmentation ⟨Q⟩) — [`src/report/generateReport.ts`](src/report/generateReport.ts) → [`report/DOSEFIELD_report.md`](report/DOSEFIELD_report.md).
@@ -372,7 +374,7 @@ diminishing returns (only ~60% reduction across 40 g/cm²).
 
 **Result (one comparison with a measurement, not an independent validation):** within the ~2× bar; the measured 1.75 mSv/day lies *above* the
 model's W/shielding bracket (1.21–1.48 mSv/day for W 47.50–49.88 × 10–20 g/cm²). The disagreement is physically coherent:
-absorbed dose is *under*-predicted (missing spacecraft secondaries) while ⟨Q⟩ is *over*-predicted
+absorbed dose is *under*-predicted (untransported spacecraft secondaries may contribute substantially) while ⟨Q⟩ is *over*-predicted
 (no fragmentation to break HZE ions into lower-LET fragments) — partly cancelling in H. Both point
 to Phase 5. Measured: Zeitlin et al., *Science* 340 (2013) 1080; Guo et al., *A&A* 577 (2015) A58.
 
@@ -397,8 +399,8 @@ shaded band and a ± readout):
 - **Stopping power ±4%** — ICRU Report 49's stated upper bound for compounds (applied to all materials, conservatively) in the high-energy
   region (via the NIST STAR documentation), plus this run's computed ≤1.55% implementation
   deviation vs PSTAR, in quadrature.
-- **Not included, deliberately:** the un-modeled secondary-particle production (that is the
-  0.58× scope gap below, a model-form limit — not an input error), and ICRP-60 Q(L), which is
+- **Not included, deliberately:** the un-modeled secondary-particle production (it may contribute
+  substantially to the 0.58× gap below, by an amount not established; a model-form limit, not an input error), and ICRP-60 Q(L), which is
   a regulatory convention with no measurement uncertainty to propagate.
 
 #### On the remaining absorbed-dose gap
@@ -408,32 +410,34 @@ against the measured **0.458 ± 0.032 mGy/day** (ratio 0.58), and **1.318 vs 1.7
 of dose-equivalent (ratio 0.75). The gap is measured but not fully explained; its structure is consistent with a
 model in which no constant was fitted to the comparison data:
 
-- **The missing dose is probably mainly the secondary charged-particle field, not neutrons.** RAD's
+- **Secondary charged particles may contribute substantially; their share is not established.** RAD's
   silicon detector counts the charged particles the spacecraft shell produces — secondary protons, target
   fragments — while this model transports primaries (plus simplified projectile fragmentation). The neutron
   component was measured directly during the same cruise: **3.8 ± 1.2 µGy/day** from the measured
   12–436 MeV spectrum (medium not stated in the abstract), **6 ± 2 µGy/day and 30 ± 10 µSv/day**
   extrapolated to 0.1–1000 MeV (Köhler et al. 2015) — ≈0.8 % (measured) and ≈1.3 % (extrapolated) of
   the measured absorbed dose, and ≈2 % / ≈3 % of the 0.194 mGy/day deficit — and, being neutral, it is largely not
-  part of the silicon-detector dose RAD reports as D in the first place. The gap is therefore
-  attributed mainly to secondary *charged* particles and target fragments produced in the shielding. A post-hoc
+  part of the silicon-detector dose RAD reports as D in the first place. Neutrons
+  therefore do not explain the gap. By exclusion, secondary *charged* particles and target fragments produced in the
+  shielding are a candidate for a substantial part of it; their dose is not calculated here. A post-hoc
   check that scales Artemis-I flight data to RAD's shielding gives 63, 69, 73 and 79 % of the gap in silicon for four
   choices of method (an older slab calculation: 41–60 %). These are a spread of central values, not a confidence
-  interval: RAD's own ±23 µGy/day error moves them to 52–98 %, and the interpolation error is not included. So the
-  share of the secondaries is not well determined ([evidence note](evidence/free_space_check_2026-12/RESULTS.md)).
+  interval: RAD's own ±23 µGy/day error moves them to 52–98 %, and the interpolation error is not included. So neither
+  the share of the secondaries nor the remainder is quantitatively established ([evidence note](evidence/free_space_check_2026-12/RESULTS.md)).
 - **The two errors are coherent and partially cancel.** Absorbed dose is *under*-predicted
-  (missing secondary production) while ⟨Q⟩ is *over*-predicted at 4.995 vs 3.82 (no fragmentation
+  (secondary production is missing from the model) while ⟨Q⟩ is *over*-predicted at 4.995 vs 3.82 (no fragmentation
   softening of the HZE LET spectrum); their product H = ⟨Q⟩·D lands closer to the measurement
   (0.75×) than either factor alone.
 - **Shielding uncertainty does not rescue the absorbed dose.** Over the plausible 10–20 g/cm²
   aluminium bracket (W = 47.50) the model spans 0.28–0.26 mGy/day; weighting the three RAD shielding
-  bins (2.5/9/54 g/cm², fixed before computing) gives D ratio 0.59 (H 0.83) — the D gap survives the geometry
-  uncertainty, exactly as expected if the missing physics is particle *production* rather than
-  shield thickness. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
+  bins (representative depths 2.5/9/54 g/cm², chosen by the author before the first comparison with MSL/RAD: the author's
+  statement of 24 December 2026; git first shows them on 9 October 2026, together with their calculation)
+  gives D ratio 0.59 (H 0.83) — the D gap survives the geometry
+  uncertainty, which is consistent with missing particle *production* but does not prove it. (Dose-equivalent at the thin end, 1.48 mSv/day, is within the measurement's
   ±0.30.)
 
-Closing this gap requires full secondary-particle transport — HZETRN / OLTARIS territory,
-deliberately outside this model's scope. It stays labeled, not patched.
+Finding out how much of this gap the secondaries account for requires full secondary-particle transport —
+HZETRN / OLTARIS territory, deliberately outside this model's scope. It stays labeled, not patched.
 
 #### Limitations, structured
 
@@ -443,7 +447,7 @@ labeled where it matters.
 
 | omission / approximation | direction of effect | magnitude | source |
 |---|---|---|---|
-| Secondary charged particles & target fragments not transported | absorbed dose **under**-predicted | the 0.58× RAD gap itself (0.264 vs 0.458 mGy/day at W = 47.50, computed) | this work vs Guo et al. 2015 |
+| Secondary charged particles & target fragments not transported | absorbed dose **under**-predicted | may contribute substantially to the 0.58× RAD gap (0.264 vs 0.458 mGy/day at W = 47.50, computed); neither their share nor the remainder is quantitatively established | this work vs Guo et al. 2015 |
 | Secondary neutrons not transported | dose **under**-predicted | small: 3.8 ± 1.2 µGy/day measured (12–436 MeV); 6 ± 2 µGy/day, 30 ± 10 µSv/day extrapolated to 0.1–1000 MeV — ≈0.8 % / ≈1.3 % of the measured D, ≈2 % / ≈3 % of the D deficit | Köhler et al. 2015 |
 | No fragmentation softening of HZE LET (primaries mode) | ⟨Q⟩ **over**-predicted | 4.995 vs 3.82 measured (1.31×, computed); the fragmentation mode moves it to 4.60 | this work vs Zeitlin et al. 2013 |
 | Shell, Barkas (z³), Bloch (z⁴) corrections omitted | stopping power error grows at low E | ≤1.55% (≥10 MeV), ≤4.03% (all E ≥1 MeV) — computed vs PSTAR every CI run | NIST PSTAR |
@@ -510,7 +514,7 @@ the field this model does not transport, so they are counted as lost. That is ab
 give ⟨Q⟩ 4.278 and a polyethylene advantage of 30.4% (METHODS §7).
 
 **Honest limitation:** absorbed dose does *not* rise toward 0.46 mGy/day — this model omits the
-secondary charged particles and target fragments (and, to a minor extent, neutrons) that carry much of the shielded dose. That is HZETRN's
+secondary charged particles and target fragments (and, to a minor extent, neutrons), which may carry a substantial part of the shielded dose. That is HZETRN's
 job and is deliberately out of scope; Phase 5 isolates the ⟨Q⟩-softening and material-ordering.
 
 ### v2.0 — multi-layer shielding, mission presets, cumulative-dose timeline
@@ -603,8 +607,8 @@ The required MVP (Phases 1–4) and the optional Phase 5 are **done and compared
 (agrees within 1.55 % at ≥ 10 MeV) and NASA MSL/RAD (absorbed dose 0.58×, dose-equivalent 0.75× of the
 measurement)**; the v2.0 product features (multi-layer shielding, mission presets, dose
 timeline — above) ship on top without touching the validation gates. Possible future extensions
-(explicitly *not* attempted here): transport of the secondary field made in the shield — mainly
-charged secondaries and target fragments, with neutrons a minor part (the absorbed-dose gap), multi-generation fragmentation cascades, 3-D geometry, and energy-dependent nuclear
+(explicitly *not* attempted here): transport of the secondary field made in the shield (charged
+secondaries, target fragments and neutrons; it may contribute substantially to the absorbed-dose gap, by an amount not established), multi-generation fragmentation cascades, 3-D geometry, and energy-dependent nuclear
 cross-sections — i.e. the territory HZETRN/OLTARIS occupy.
 
 **Version numbers.** `1.0.1` (`package.json`, `CITATION.cff`, tag `paper1-v1.0.1`, Zenodo) is the version of
@@ -635,6 +639,7 @@ format than the one above.
 
 The code, tests and documentation drafts in this repository were written with the help of an AI assistant (Anthropic
 Claude, through Claude Code and the Claude desktop application), used throughout development.
+By the author's statement (24 December 2026), no other AI tools were used at any point of the development.
 [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) lists the assistant's sessions since August 2026; its sections on
 what the author decided and checked (§1–§2) are still to be filled in by the author. Commit counts do not show who did
 what: the assistant also made commits that carry the author's signature and no trailer (log §0.1, §0.2), and earlier work is
@@ -642,8 +647,8 @@ not itemised, so the exact split cannot be established.
 
 By the author's own statement (23 December 2026), the author set the direction of the research and the physical statement
 of the problem, chose the physical relations and formulas from the literature, found the NIST PSTAR values for the five
-shielding materials and transferred them by hand, interpreted the results, and is responsible for the project. The ban on
-fitting the model to a comparison result, and the decision to report the dose gap instead of removing it, are the author's
+shielding materials and personally transferred all of them by hand (confirmed on 24 December 2026), interpreted the
+results, and is responsible for the project. The ban on fitting the model to a comparison result, and the decision to report the dose gap instead of removing it, are the author's
 own scientific decisions. Claude Code was used to write and change code, to carry out calculations, including automated
 numerical integration, to run tests and compare the results with reference data, to find sources, extract information from
 them and explain the physical relations, and to prepare documentation and text drafts. For sources other than the PSTAR
@@ -655,7 +660,8 @@ that the physics is correct. This repository holds no independent expert review.
 The results rest on checks that anyone can run again, not on trust in the tool. Physical constants carry
 a citation that predates the comparison they are used in, with exceptions whose origin is not established: r₀ and b
 of the fragmentation cross-section and the density of liquid methane (METHODS §10.1). The NIST PSTAR reference tables for the five shielding
-materials were entered by hand from NIST's own output, by the author according to the author's statement; the two high-Z
+materials were entered by hand from NIST's own output, by the author personally, according to the author's
+statement; the two high-Z
 reference tables used only to document why lead and titanium are rejected were retrieved by the AI assistant from the same
 NIST form (log §0.1; PSTAR publishes no bulk download either way); and the code behind every number reported on the
 site, in the report and in this README runs on each push in the CI suite — typecheck, 845
