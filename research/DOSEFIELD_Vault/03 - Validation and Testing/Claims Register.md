@@ -3,7 +3,7 @@ type: registry
 status: current
 topic: claims
 source_type: repository
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 tags: [dosefield/validation, dosefield/claims]
 ---
 
@@ -19,7 +19,7 @@ Look here before writing a claim in a text, on the stand or on the site.
 | The model gives 0.58 of RAD's D and 0.75 of its H | W = 47.50, 16 g/cm² Al, primaries, factor 1.38 | [[Reference Comparisons]] |
 | Input errors and geometry do not close the D gap | as modelled; П2 | [03_mc_deficit](../../../evidence/daryn/03_mc_deficit/RESULTS.md) |
 | Aluminium is the weakest of the five shields in the model | central values, a model result without secondaries | [02_ranking_robustness](../../../evidence/daryn/02_ranking_robustness/RESULTS.md) |
-| No parameter was fitted to RAD or PSTAR | r₀ and b are still parameters | [METHODS.md](../../../METHODS.md) §10.3 |
+| No parameter was fitted to RAD or PSTAR | r₀ and b are still parameters of unknown origin | [METHODS.md](../../../METHODS.md) §10.3 |
 | The published numbers reproduce | freeze `0130722` | [05_repeatability](../../../evidence/daryn/05_repeatability/RESULTS.md) |
 
 ## Uncertain: say it with the qualifier
@@ -51,5 +51,10 @@ Look here before writing a claim in a text, on the stand or on the site.
 | "the GCR spectrum is Badhwar–O'Neill" | it is the DLR model of Matthiä et al. 2013, a modification of ISO 15390; BO-10 is a different model | "DLR model (Matthiä et al. 2013)" |
 | "П3 was tested", "П4 is a hypothesis of the project" | П3 has no data; П4 is a draft, not preregistered | "П3: ready, no data yet"; leave П4 out |
 | "the model proves that secondaries …" | their dose was not calculated | "by exclusion" |
+| "every constant is traced to a source" | r₀, b and the methane density have no established origin | "constants are cited, except r₀, b and the methane density" |
+| "a model fitted to RAD would look different" | never tested | leave it out |
+| "expert review", "independently verified" about the audits in this repository | the AI made the checks here; who wrote the readiness audit of 5 December is not recorded | "checked by the AI", "readiness audit" |
+| "the author checked every AI result", "built independently" | the author says otherwise, 23 December 2026 | name the roles; add that tests do not show that the physics is correct |
+| "the conditions of the RAD comparison were fixed in advance", "set independently" | the first comparison used W ≈ 30; 47.50 replaced it afterwards and lowered the agreement. The depths 2.5/9/54 g/cm² were chosen before the first comparison by the author's statement only | "not derived from the measured dose"; name the change of W |
 
-The published SSRN preprint still says "Validated Against". It is not edited; see [proposed corrections](../../overnight/SSRN_PROPOSED_CORRECTIONS.md) and [[Author Decisions Required]] item 5.
+The published SSRN preprint still says "Validated Against". It is not edited; a corrected draft exists outside this repository and is not submitted ([[Author Decisions Required]], item 5).

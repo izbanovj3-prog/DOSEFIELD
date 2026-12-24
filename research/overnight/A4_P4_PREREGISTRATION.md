@@ -7,6 +7,9 @@
 > study on synthetic data only; the changes are listed below. Figures 5–6 of reference [3] were not opened,
 > and I do not know what they show. Draft 3 (23 December 2026) changes which spectra step 0 may use; see the next section.
 
+> **Author's answer, 23 December 2026: rework.** Draft 3 is not approved. The author has not seen figures 5–6 of [3] or the Liulin-MO time series.
+> No analysis may be run. The author has not yet said what to change, so the text below is unchanged.
+
 ## What draft 3 changes
 
 The original paper of the GCR model (Matthiä et al. 2013, read through its reprint in the Kiel thesis of A. I. Mrigakshi) says that the model's
@@ -185,10 +188,10 @@ if its random error per 27 days is about 3 % or better and it spans most of a so
 sed -n '/^<!-- BEGIN prereg/,/^<!-- END prereg/p' research/overnight/A4_P4_PREREGISTRATION.md | sed '1,2d;$d' > prereg/09_modulation.md
 ```
 
-2. Confirm that they have not seen the Liulin-MO orbit series or figures 5–6 of [3].
+2. Confirm that they have not seen the Liulin-MO orbit series or figures 5–6 of [3]. *Answered on 23 December 2026: neither has been seen.*
 3. Accept the numbers that are my choices, guided by the power study: 27-day bins, 60 bins, 1.7 lever, σ ≤ 3 %, g ≤ 0.10,
    blocks of 6.
 4. After approval, the analysis script must implement exactly this rule. `decide()` in the power study is a prototype of it.
 
-**Status: BLOCKED — AUTHOR DECISION REQUIRED.** After approval it is blocked by data: measured spectra for step 0 and a dose series of at least
+**Status: BLOCKED — AUTHOR REVISION REQUIRED.** After approval it is blocked by data: measured spectra for step 0 and a dose series of at least
 60 intervals of 27 days, both entered by the author.

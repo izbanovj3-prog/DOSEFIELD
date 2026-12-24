@@ -5,6 +5,9 @@ may enter them. What was finished on 23 December 2026 is in the last section.
 No Liulin-MO number appears in this repository, and none was looked up in this session. I did not open the
 paper. I may have met its content in training, so I state no value and give no hint about the outcome.
 
+**Author, 23 December 2026:** the six rules of [the addendum draft](A3_ADDENDUM_1_DRAFT.md) are accepted as a preliminary basis; the author has not seen the
+Liulin-MO results. This does not change the status: no experiment, no validation.
+
 Preregistration: `prereg/08_second_measurement.md`, commit `f576706`. Unchanged, no addenda.
 
 ## What the preregistration fixes (read from the original)

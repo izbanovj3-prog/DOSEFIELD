@@ -217,8 +217,8 @@ for scale and says this beside it.
 
 Concrete things, all monitored: stopping power drifting outside the few-percent PSTAR
 envelope (CI fails); the material ranking H₂<CH₄<PE<water<Al breaking at any tested areal
-density (test #3b fails); dose-equivalent landing outside ~2× of MSL/RAD at the independently
-set cruise parameters; any of the five self-checks in the app going red (thick-shield
+density (test #3b fails); dose-equivalent landing outside ~2× of MSL/RAD at the cruise
+parameters, which are not derived from the measured dose; any of the five self-checks in the app going red (thick-shield
 reduction, W-monotonicity, zero thickness = free space, H₂ < PE < Al, stopping power within the
 PSTAR tolerance — the same function also runs in CI). Any of these is a real falsification, not a
 tolerance to loosen — the integrity rules forbid widening a test to hide a failure. If asked:

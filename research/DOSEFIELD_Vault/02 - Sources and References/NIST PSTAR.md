@@ -3,7 +3,7 @@ type: source
 status: current
 topic: nist-pstar
 source_type: primary
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 tags: [dosefield/sources]
 ---
 
@@ -28,6 +28,7 @@ The misfit grows at low energy because the shell correction is left out.
 - Raw NIST exports with checksums: [pstar](../../../data/nist/pstar/README.md) (Al, H₂) and [astar](../../../data/nist/astar/README.md). The ten points for Al and H₂ and all 40 helium rows match.
 - For water, polyethylene and methane no raw export is stored.
 
-`AUTHOR DECISION REQUIRED`: METHODS says the five tables were typed in by hand. Only the author can confirm it (`AI_USAGE_LOG.md` §1.3).
+The author found the values for the five materials and personally transferred all of them by hand (the author's statements, 23 and 24 December 2026; git cannot show it). Field §1.3 of `AI_USAGE_LOG.md` is still
+for the author to write.
 
 Statistics: [01_pstar_stats](../../../evidence/daryn/01_pstar_stats/RESULTS.md); helium: [astar_note](../../../evidence/astar_note.md). Related: [[Validation Overview]], [[Test Evidence]].

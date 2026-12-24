@@ -18,6 +18,8 @@ The readings of December 2026 are by the AI; for earlier ones the reader is not 
 **Role.** The first table holds what the code uses and what its uncertainty and comparisons rest on. The second holds data used **only in evidence**: no dose calculation reads them.
 The third gives context: no value from it enters a calculation of the model.
 
+Open questions with one status each: [register](../../OPEN_SCIENTIFIC_QUESTIONS_REGISTER.md).
+
 ## Used by the code and its comparisons
 
 | Source | Used for | Read as | Status |

@@ -55,8 +55,8 @@ Only the density of **water** enters the dose, through LET. The others only conv
 - **Used in:** `data/gcr/matthia2013.ts`.
 - **Source:** Matthiä et al. 2013, doi:10.1016/j.asr.2012.09.022, copied from the package CosRayModifiedISO. **Type:** primary; C, α and γ come from ISO 15390.
 - **Verification:** checked against version 1.2.12 of the package and, on 23 December 2026, by the AI against Table 1 of the paper (reprint in the Kiel thesis): 28 of 28 species identical.
-- **Outdated comment:** the header of `data/gcr/matthia2013.ts` still says that the model reproduces Badhwar–O'Neill and that the paper was not compared. The data folder is frozen, so the comment was not
-  edited; METHODS §5 and §10.1 are correct. `AUTHOR DECISION REQUIRED`: may this comment be changed?
+- **Comment:** corrected on 23 December 2026 with the author's permission; it no longer mentions agreement with Badhwar–O'Neill. Data and code are unchanged. The checksum of the file differs from the one stored
+  in the results of analyses 02, 03 and 05, which describe the file as it was at the time of the run.
 - **Uncertainty:** 20 % assumed for the flux. **Tests:** `test/auditGuards.test.ts` (fingerprint), `test/phase2.test.ts`.
 
 ### W, solar modulation of the MSL cruise

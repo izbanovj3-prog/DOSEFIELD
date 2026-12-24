@@ -1,8 +1,10 @@
 # A5 — Applicability map ε(t, W)
 
-**Status: BLOCKED — REAL DATA REQUIRED. Specification, map script and digitisation tool are finished and tested; the map itself is not made.** It needs a reference table
+**Status: BLOCKED — TWO INDEPENDENT DIGITIZERS REQUIRED. Specification, map script and digitisation tool are finished and tested; the map itself is not made.** It needs a reference table
 that a person has read and checked, and there is none. The Geant4 values in the audit (§2.1) were read off a figure
 by an AI. They are not verified, so I did not turn them into an official map or a data file.
+
+**Author, 23 December 2026:** two independent readers for figure 4 of [3] have not been found, and the author will not read it. The map is not ready.
 
 ## What can be shown now without any reference
 

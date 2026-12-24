@@ -29,6 +29,19 @@ can be created retroactively and the mapping stays auditable. The only tags that
   ratios; two optional rules, off until an addendum names them. П3 still has no data.
 - A4: proposal of a preregistration for П4, not adopted. A5: map script and digitisation tool; no map, no reference data.
 - Tests 780 → 845. No computed number changed; the frozen numbers reproduce.
+- README: Grade 11; "Built independently" replaced and the AI disclosure corrected, also in `paper/paper.md`; the header comment of `data/gcr/matthia2013.ts` corrected (comment only).
+- METHODS §10.3 and `JUDGE_PREP.md` no longer say that every constant has a source: r₀, b and the density of liquid methane do not. The
+  untested sentence about how a fitted model would behave is removed. README: the roles of the author and of the AI in more detail; English name of the school.
+- Wording agreed with the author; it replaces the "main cause" wording above. Untransported secondaries may contribute substantially to the RAD
+  absorbed-dose gap; neither their share nor the remainder is quantitatively established.
+- Conditions of the RAD comparison: no longer called independent or fixed in advance. The first comparison (17 June 2026) used W ≈ 30 and
+  16 g/cm²; W = 47.50 replaced W ≈ 30 on 9 October 2026, which lowered the agreement in dose. The depths 2.5/9/54 g/cm² were chosen by the author before
+  the first comparison, by the author's statement of 24 December 2026; git first shows them on 9 October 2026.
+- By the author's statements of 24 December 2026: no AI tools other than Claude Code and the Claude desktop application were used, and the
+  author personally transferred the NIST PSTAR values for all five materials by hand.
+- П3 pipeline tests support a shallow git history.
+- Status of A4 and A5 stated more exactly; register of open scientific questions added (`research/OPEN_SCIENTIFIC_QUESTIONS_REGISTER.md`).
+  A3, A4 and A5 are not finished. No computed number changed.
 
 ## [audit] — branch `audit/physics-review`, merged in PR #3 (2026-11-28)
 - Physics, documentation and test audit (`AUDIT.md`); no computed number changed.

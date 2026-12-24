@@ -308,7 +308,8 @@ integral flux **5.5 /cm²/s** are of the expected order (checked only by coarse 
 `runPhase2.ts`; no literature benchmark is claimed here); iron alone carries ~27%
 of dose-equivalent. Point dose-equivalent **H ≈ 2.9 mSv/day** and **⟨Q⟩ ≈ 6.1** are *upper
 bounds* — they exceed shielded measurements (RAD 1.75 mSv/day, ⟨Q⟩ 3.82) precisely because there
-is no shielding yet to slow HZE ions or add low-Q secondaries (Phases 3 & 5 close this gap).
+is no shielding yet to slow HZE ions or add low-Q secondaries (Phase 3 adds shielding, Phase 5 projectile
+fragmentation; neither closes the RAD absorbed-dose gap).
 
 **Approximations (labeled, Phase 2):** primaries only (no fragmentation/secondaries),
 thin target (no self-shielding), `z_eff²` heavy-ion scaling (omits Barkas z³/Bloch z⁴).
