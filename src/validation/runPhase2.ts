@@ -25,7 +25,7 @@ const within = (x: number, lo: number, hi: number): string => (x >= lo && x <= h
 console.log('='.repeat(80));
 console.log('DOSEFIELD — Phase 2:  GCR spectrum → dose → LET → Q(LET) → dose-equivalent');
 console.log('='.repeat(80));
-console.log('GCR model: Matthiä et al. (2013) "ready-to-use" DLR/ISO-15390 (fit to Badhwar–O\'Neill).');
+console.log('GCR model: Matthiä et al. (2013) "ready-to-use" DLR modification of ISO 15390.');
 console.log('Quality factor: ICRP-60 Q(L). Tissue target: liquid water. Primaries only (no Phase-5');
 console.log(`fragmentation). Free space, no shielding. Integration ${E_LO_MEV}–${E_HI_MEV} MeV/n.`);
 

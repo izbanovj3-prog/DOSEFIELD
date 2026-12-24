@@ -30,7 +30,7 @@
     <meta property="og:title" content="DOSEFIELD · Deep-Space Dosimeter" />
     <meta
       property="og:description"
-      content="1D deep-space radiation dose &amp; shielding model built from published, cited physics — compared with NIST PSTAR and NASA MSL/RAD. Every constant cited, nothing tuned."
+      content="1D deep-space radiation dose &amp; shielding model built from published, cited physics — compared with NIST PSTAR and NASA MSL/RAD. Constants are cited; the few without an established origin are marked; nothing is tuned."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://izbanovj3-prog.github.io/DOSEFIELD/" />
@@ -225,6 +225,7 @@
                 <dt data-i18n="ws.stack.linear">Total linear thickness</dt><dd><span id="stackLinear">—</span> <span data-i18n="ws.unit.cm">cm</span></dd>
               </dl>
               <p class="footnote stack-note" id="stackNote" data-i18n="ws.stack.note" hidden>Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).</p>
+              <p class="footnote stack-note" id="applicabilityNote" data-i18n="ws.applicability.note" hidden>Behind this much shielding, nuclei that would already have collided with the shield carry more than half of the dose-equivalent in the “Primaries only” mode. The “+ Fragmentation” mode replaces them with a simplified yield. Neither mode transports the secondaries, so read H and ⟨Q⟩ here as rough estimates (METHODS §13, item 12).</p>
             </div>
           </details>
 
@@ -296,7 +297,7 @@
                 <p class="hero-plain" data-i18n-html="index.brief.html">
                   DOSEFIELD turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent
                   behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60
-                  quality factors, a cited GCR model. Every constant is sourced and cited, nothing is tuned
+                  quality factors, a cited GCR model. Constants come from cited sources, nothing is tuned
                   to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.
                 </p>
               </details>
@@ -353,7 +354,7 @@
                 height="320"
                 role="img"
                 data-i18n-attr="aria-label:index.timeline.aria"
-                aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked."
+                aria-label="Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate. Marked for scale: 600 millisievert, the NASA career limit, which is set in effective dose, a different quantity; and the NCRP 50 millisievert occupational reference."
               ></canvas>
             </div>
             <p class="stand-ref" data-i18n="index.timeline.stand">On the printed stand: no separate figure (site only)</p>
@@ -548,7 +549,7 @@
 
           <div class="career">
             <div class="career-head">
-              <span data-i18n="index.career.head">NASA career limit · 600&nbsp;mSv</span>
+              <span data-i18n="index.career.head">600&nbsp;mSv mark · NASA career limit, set in effective dose</span>
               <span id="careerPct" class="career-pct">—</span>
             </div>
             <div class="career-bar"><div class="career-fill" id="careerFill"></div></div>
@@ -556,8 +557,9 @@
             <!-- Stated because the two sides of this bar are not the same quantity: the model
                  computes H, while NASA-STD-3001 sets its career limit in effective dose E. -->
             <p class="quantity-note career-caveat" data-i18n-html="index.career.caveat.html">
-              The NASA-STD-3001 career limit is set in effective dose <em>E</em>; this bar plots
-              dose equivalent <em>H</em> against it. Comparable in magnitude, not the same quantity.
+              Not a test of the limit. NASA-STD-3001 sets it in effective dose <em>E</em>: organ doses in a
+              body, weighted by tissue, with NASA’s own quality factor. This bar shows dose equivalent
+              <em>H</em> at a point in water with the ICRP-60 factor. The bar gives a sense of scale only.
             </p>
           </div>
 

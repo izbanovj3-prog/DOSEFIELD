@@ -6,6 +6,7 @@ import './styles.css';
 import { renderProvenance, REPO_URL } from './provenance.js';
 import { BUILD_INFO } from './buildInfo.js';
 import { MATERIALS } from '../physics/materials.js'; // read-only: cited density, <Z/A>, I for display
+import { beyondHalfInteracted } from '../validation/applicability.js';
 import { renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
@@ -21,7 +22,7 @@ applyStatic();
 const NASA_CAREER_LIMIT_MSV = 600; // NASA-STD-3001 career effective-dose limit
 
 // Ordered ramp, mirrors :root in styles.css — luminance falls monotonically along the
-// validated ranking H2 < CH4 < PE < water < Al, so the colour carries the result.
+// model ranking H2 < CH4 < PE < water < Al, so the colour carries the result.
 /**
  * Canvas colours are read from the stylesheet, not restated here.
  *
@@ -424,10 +425,10 @@ function render(): void {
   fill.style.background = pct > 100 ? 'var(--warn)' : 'var(--accent)';
   const note = $('careerNote');
   if (pct > 100) {
-    note.textContent = tu(`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`);
+    note.textContent = tu(`${(pct - 100).toFixed(0)}% above the 600 mSv mark (${totalMsv.toFixed(0)} mSv of dose equivalent)`);
     note.style.color = 'var(--warn)';
   } else {
-    note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`);
+    note.textContent = tu(`${totalMsv.toFixed(0)} mSv of 600 mSv over ${state.duration} d`) + t('index.career.noteNumberOnly');
     note.style.color = 'var(--dim)';
   }
   const baseFoot = state.mode === 'fragmentation' ? t('index.foot.fragmentation') : t('index.foot.primaries');
@@ -555,7 +556,7 @@ function sensitivityRows(): SensRow[] | null {
       });
     }
     // switch to the best-ranked material at the same areal density
-    const bestKey = 'hydrogen' as const; // validated rank: H₂ < CH₄ < PE < water < Al
+    const bestKey = 'hydrogen' as const; // model rank: H₂ < CH₄ < PE < water < Al
     if (state.material !== bestKey) {
       const Hb = interp(curves[bestKey]!, state.thickness).H;
       rows.push({
@@ -1858,7 +1859,8 @@ function renderValSummary(): void {
 
 // Hero subhead — the REAL default-config mission total (aluminium · 10 g/cm² · solar min ·
 // primaries · 360 d), computed live from the curve, never a typed number. Truth-over-drama
-// guard: the "past the limit" claim only renders if the computed total actually exceeds it.
+// guard: the "above the mark" wording only renders if the number is above 600, and a note after it
+// says that H is not the quantity NASA's limit is set in.
 function setHeroSubhead(series: CurveSeries): void {
   const days = 360; // default mission duration (matches the duration slider's default)
   const defH = interp(series.aluminum!, 10).H; // dose-equivalent [mSv/day] at the default 10 g/cm²
@@ -1868,9 +1870,11 @@ function setHeroSubhead(series: CurveSeries): void {
   const el = $('heroSubhead');
   el.innerHTML = tu(
     totalMsv > NASA_CAREER_LIMIT_MSV
-      ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — past NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit, on one round trip.`
+      ? `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of dose equivalent from cosmic radiation, above the ${NASA_CAREER_LIMIT_MSV} mSv mark used here for scale.`
       : `A ${months}-month Mars round trip delivers <span class="hero-x">~${sv.toFixed(2)} Sv</span> of cosmic radiation — ${Math.round((totalMsv / NASA_CAREER_LIMIT_MSV) * 100)}% of NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit.`,
   );
+  // 600 mSv is also the number of a limit set in effective dose E; say that this is not a test of it.
+  el.append(' ' + t('index.strip.limitNote'));
 }
 
 // Always-on validation strip + the hero's NIST figure — sourced from the SAME
@@ -1953,6 +1957,7 @@ function renderStack(): void {
   $('stackNote').toggleAttribute('hidden', !two);
   for (const b of document.querySelectorAll<HTMLElement>('#layer1Group .layer-move, #layer1Group .layer-remove')) b.toggleAttribute('hidden', !two);
   const stack = layers();
+  $('applicabilityNote').toggleAttribute('hidden', !beyondHalfInteracted(stack));
   let lin = 0;
   stack.forEach((l, i) => {
     const n = i + 1;
@@ -2316,6 +2321,7 @@ function buildReportText(): string {
   L.push(`Absorbed dose:    ${cur.D.toFixed(3)} mGy/day`);
   L.push(`Mean quality <Q>: ${cur.Q.toFixed(2)}`);
   L.push(`NASA career limit (600 mSv effective): ${((totalMsv / NASA_CAREER_LIMIT_MSV) * 100).toFixed(0)}%`);
+  L.push(t('report.limitNote'));
   L.push(rule);
   L.push('ORGAN ESTIMATES (approximate; NASA depth-dose convention + ICRP-60 Q)');
   if (organs && organsKey === shieldConfigKey()) {
@@ -2334,7 +2340,7 @@ function buildReportText(): string {
   L.push('equivalent (RBE not modeled). Refer to HZETRN/OLTARIS for organ-level planning.');
   L.push(rule);
   L.push('MODEL');
-  L.push('GCR spectrum:     Matthia et al. 2013 (Badhwar-O\'Neill fit)');
+  L.push('GCR spectrum:     Matthia et al. 2013 (DLR-modified ISO 15390)');
   L.push('Stopping power:   Bethe-Bloch + Sternheimer density effect (CSDA)');
   L.push('Fragmentation:    Bradt-Peters charge-changing (simplified, single-collision)');
   if (lastVal) {

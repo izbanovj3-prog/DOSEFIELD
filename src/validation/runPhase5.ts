@@ -5,8 +5,9 @@
  *   (1) ⟨Q⟩ softens toward the measured 3.82 (HZE ions break into lower-LET fragments);
  *   (2) polyethylene's shielding advantage over aluminium GROWS (H-rich → shorter
  *       fragmentation mean free path per g/cm²).
- * Honest about what it does NOT do: produce neutrons / target fragments (the chargeless
- * secondaries that raise the absorbed dose) — so this is not HZETRN.
+ * Honest about what it does NOT do: produce secondary charged particles, target fragments or
+ * neutrons (the secondaries that raise the absorbed dose; neutrons are a minor part of it,
+ * Köhler et al. 2015) — so this is not HZETRN.
  */
 
 import { computeShieldedDose } from '../dose/shieldedDose.js';
@@ -76,10 +77,12 @@ const grew = benefitFrag > benefitPrim;
 console.log(`    → fragmentation ${grew ? 'WIDENS' : 'does not widen'} polyethylene's advantage. ${grew ? 'PASS' : 'FAIL'}`);
 
 console.log('\n  HONEST LIMITATION:');
-console.log('   • ⟨Q⟩ softening and the poly advantage are the robust, parameter-free results.');
-console.log('   • Absorbed dose does NOT rise toward 0.46 here: this model omits the secondary');
-console.log('     NEUTRONS and target fragments produced in the shield, which carry much of the');
-console.log("     RAD dose. Capturing those is exactly HZETRN's job — out of scope by design.");
+console.log('   • The results here are the DIRECTIONS: ⟨Q⟩ softens, the poly advantage widens. Their sizes');
+console.log('     depend on the Bradt–Peters constants, whose original source is unconfirmed (METHODS §10.1).');
+console.log('   • Absorbed dose does NOT rise toward 0.46 here: this model omits the secondary CHARGED');
+console.log('     particles and target fragments produced in the shield, which carry much of the RAD dose');
+console.log('     (the measured neutron dose is ~2–3% of the gap in size, Köhler et al. 2015).');
+console.log("     Capturing those is exactly HZETRN's job — out of scope by design.");
 
 const gate = dCons < 1 && qTowards && grew;
 console.log('\n  GATE: ' + (gate ? 'PASS — fragmentation moves ⟨Q⟩ toward RAD and widens the poly advantage.' : 'FAIL'));

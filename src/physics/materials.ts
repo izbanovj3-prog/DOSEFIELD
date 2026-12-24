@@ -1,13 +1,13 @@
 /**
  * Material database for the stopping-power engine.
  *
- * Each material carries exactly what the Bethe–Bloch formula and the Sternheimer
- * density-effect correction require, with the SAME values NIST PSTAR uses, so that
- * agreement with PSTAR tests the *physics implementation* rather than the inputs.
- *
- * Sources (accessed 2026-06-16):
- *  - <Z/A>, density, mean excitation energy I:
+ * Each material carries exactly what the Bethe–Bloch formula and the Sternheimer density-effect
+ * correction require. I is the value NIST PSTAR uses, so that agreement with PSTAR tests the
+ * *physics implementation* rather than the inputs. Sources (accessed 2026-06-16; H₂, CH₄ 2026-06-27):
+ *  - I, and the density of Al, water and polyethylene:
  *      NIST PSTAR composition pages, https://physics.nist.gov/cgi-bin/Star/compos.pl?ap<matno>
+ *  - density of liquid H₂: PDG (the NIST entry is the gas); of liquid CH₄: SOURCE UNVERIFIED
+ *  - <Z/A>: Al, H₂, CH₄ from atomic masses below; water and polyethylene equal the PDG table
  *  - Sternheimer density-effect parameters (a, m=k, x0, x1, C̄, δ0):
  *      PDG Atomic & Nuclear Properties muon-energy-loss tables (2023),
  *      https://pdg.lbl.gov/2023/AtomicNuclearProperties/MUE/  ,
@@ -136,7 +136,7 @@ export const METHANE: Material = {
   name: 'Methane (CH₄)',
   matno: 'CH4',
   ZoverA: 10 / 16.043, // = 0.62333 mol/g (CH4: ΣZ=10, ΣA=16.043) — H-richer than polyethylene (0.570)
-  density: 0.4226, // liquid CH₄ (cryogenic); mass stopping power is density-independent
+  density: 0.4226, // liquid CH₄, SOURCE UNVERIFIED (PDG 2004: 0.4224); mass stopping power is density-independent
   I_eV: 41.7, // NIST PSTAR / ICRU-37; model reproduces PSTAR to 2.66% (1 MeV) / 0.34% (≥10 MeV)
   // Density effect modeled as δ≡0: gaseous CH₄ plasma energy ≈0.59 eV → Sternheimer onset above
   // the modeled GCR range (labeled). A liquid-CH₄ shield's δ is stronger above ~10 GeV/n but

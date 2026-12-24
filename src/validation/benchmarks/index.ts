@@ -10,6 +10,9 @@
  * Model rules fixed by prereg/08: primaries-only mode (`computeShieldedDose`), aluminium, W from
  * the Oulu record over the measurement window via `wFromOuluCountsPerMinute` with only the SEP days
  * the source names masked; prediction D_model/D_meas ∈ [0.50, 0.70] and ⟨Q⟩_model/⟨Q⟩_meas > 1.
+ *
+ * Two further rules exist but are OFF unless an addendum to prereg/08, committed before any result,
+ * names them in a line «Правила кода: …» (p3AddendumRules). Whether to use them is the author's decision.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import type { Benchmark } from '../../../data/benchmarks/TEMPLATE.js';
 import { computeShieldedDose } from '../../dose/shieldedDose.js';
 import { REPO_ROOT, type SummaryValue } from '../experimentLog.js';
+import { checkPreregistrations } from '../preregistration.js';
 import { coversWindow, MIN_WINDOW_COVERAGE, parseMonitorCsv, parseUtc, windowCoverage, wForWindow, type DayRange, type MonitorRecord } from '../monitorW.js';
 
 export type { Benchmark };
@@ -24,6 +28,28 @@ export type { Benchmark };
 export const P3_D_RATIO_RANGE: readonly [number, number] = [0.5, 0.7];
 /** W range of the model and the site (W_SOLAR_MIN … W_SOLAR_MAX); outside it no comparison is made. */
 export const W_RANGE: readonly [number, number] = [0, 130];
+
+/**
+ * Optional rules of the comparison (research/overnight/A3_LIULIN_MO_VALIDATION.md, open points 2 and 6):
+ *  - q-only-refutes: no usable D and a ⟨Q⟩ ratio ≤ 1 → refuted (by ⟨Q⟩), instead of «нет данных»;
+ *  - q-needs-icrp60: ⟨Q⟩ (or H/D) counts only if the record says that the source uses ICRP-60 Q(L).
+ */
+export const P3_RULES = ['q-only-refutes', 'q-needs-icrp60'] as const;
+export type P3Rule = (typeof P3_RULES)[number];
+
+/** Rules switched on by addenda to prereg/08 that pass the order check and precede the results. */
+export function p3AddendumRules(repoRoot: string = REPO_ROOT): ReadonlySet<P3Rule> {
+  const out = new Set<P3Rule>();
+  for (const a of checkPreregistrations(repoRoot).addenda) {
+    if (a.baseId !== '08_second_measurement' || !a.ok || a.posthoc) continue;
+    const line = /^Правила кода:(.*)$/m.exec(readFileSync(join(repoRoot, 'prereg', `${a.id}.md`), 'utf8'))?.[1] ?? '';
+    for (const name of line.match(/[a-z0-9]+(?:-[a-z0-9]+)+/g) ?? []) {
+      if (!(P3_RULES as readonly string[]).includes(name)) throw new Error(`${a.id}: неизвестное правило «${name}» (есть: ${P3_RULES.join(', ')})`);
+      out.add(name as P3Rule);
+    }
+  }
+  return out;
+}
 
 const ID_RE = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 
@@ -92,6 +118,7 @@ function validateOne(x: unknown, where: string): string[] {
     if (src.extraction === 'table' && src.digitizationUncertainty !== undefined) e.push(`${where}.source.digitizationUncertainty: только для extraction 'digitized'`);
   }
   if (b.status !== 'draft' && b.status !== 'checked-by-author') e.push(`${where}.status: 'draft' | 'checked-by-author'`);
+  if (b.qDefinition !== undefined && !isStr(b.qDefinition)) e.push(`${where}.qDefinition: непустая строка`);
   if (b.sepDays !== undefined) {
     if (!Array.isArray(b.sepDays)) e.push(`${where}.sepDays: массив дат «ГГГГ-ММ-ДД»`);
     else b.sepDays.forEach((d, i) => {
@@ -158,13 +185,17 @@ export interface EvaluateOptions {
   tRange?: readonly [number, number];
   /** energy grid of computeShieldedDose; default as in the RAD headline */
   perDecade?: number;
+  /** rules switched on by a committed addendum (p3AddendumRules); none by default */
+  rules?: ReadonlySet<P3Rule>;
 }
 
 // compared after removing whitespace
-const D_UNITS = /^(мгр\/сут|mgy\/d(ay)?|mgyd-1|mgyd⁻¹|mgy\/сут)$/i;
-const H_UNITS = /^(мзв\/сут|msv\/d(ay)?|msvd-1|msvd⁻¹|msv\/сут)$/i;
-const OK_MEDIUM = /^(water|tissue|вода|ткань)$/i;
-const AL = /^(al|aluminum|aluminium|алюминий)$/i;
+export const D_UNITS = /^(мгр\/сут|mgy\/d(ay)?|mgyd-1|mgyd⁻¹|mgy\/сут)$/i;
+export const H_UNITS = /^(мзв\/сут|msv\/d(ay)?|msvd-1|msvd⁻¹|msv\/сут)$/i;
+export const OK_MEDIUM = /^(water|tissue|вода|ткань)$/i;
+export const AL = /^(al|aluminum|aluminium|алюминий)$/i;
+/** «ICRP 60», «ICRP-60», «МКРЗ 60», «ICRP Publication 60» */
+export const ICRP60 = /(icrp|мкрз)[^0-9]*60(?!\d)/i;
 
 /** Find an Oulu record in data/monitors/ that spans the window with data on ≥ 90 % of its days. */
 export function findOuluRecord(window: { startUtc: string; endUtc: string }, repoRoot: string = REPO_ROOT): { file: string; records: MonitorRecord[] } | null {
@@ -269,7 +300,10 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     else if (!H_UNITS.test(h.units.trim().replace(/\s+/g, ''))) out.reasons.push(`единицы H «${h.units}» не распознаны (нужно мЗв/сут)`);
     else out.measured.H = h.value;
   }
-  if (q) out.measured.Q = q.value;
+  const qFrom = q ?? h;
+  if (qFrom && opts.rules?.has('q-needs-icrp60') && !ICRP60.test(qFrom.qDefinition ?? '')) {
+    out.reasons.push('источник не говорит, что ⟨Q⟩ посчитан по Q(L) из ICRP 60 (поле qDefinition) — по аддендуму ⟨Q⟩ не сравнивается');
+  } else if (q) out.measured.Q = q.value;
   else if (out.measured.H !== undefined && out.measured.D !== undefined) {
     out.measured.Q = out.measured.H / out.measured.D;
     out.measured.qFromHOverD = true;
@@ -294,7 +328,22 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
     });
   }
 
-  if (out.ratios.D === undefined) return finish(out); // the D part is required for a verdict
+  if (out.ratios.D === undefined) {
+    // The D part is required for a verdict; a ⟨Q⟩ ratio that meets the refutation condition is not hidden.
+    if (out.ratios.Q !== undefined && !(out.ratios.Q > 1)) {
+      // a mistyped unit of D is an error of the record, not a missing D
+      if (opts.rules?.has('q-only-refutes') && (!d || !OK_MEDIUM.test(d.medium.trim()))) {
+        out.status = 'ok';
+        out.qChecked = true;
+        out.p3Holds = false;
+        out.verdict = 'falsified';
+        out.reasons.push('D не проверялась; вердикт — по условию опровержения для ⟨Q⟩ (правило q-only-refutes из аддендума)');
+        return finish(out);
+      }
+      out.reasons.push(`часть про ⟨Q⟩ отдельно: отношение ${out.ratios.Q.toFixed(3).replace('.', ',')} ≤ 1 — в prereg/08 это условие опровержения; как считать вердикт без D, prereg/08 не говорит, решает автор аддендумом`);
+    }
+    return finish(out);
+  }
   out.status = 'ok';
   const [lo, hi] = P3_D_RATIO_RANGE;
   const dIn = out.ratios.D >= lo && out.ratios.D <= hi;
@@ -302,7 +351,28 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
   if (!out.qChecked) out.reasons.push('⟨Q⟩ (или H) источником не дан — проверена только часть про D');
   out.p3Holds = dIn && (!out.qChecked || out.ratios.Q! > 1);
   out.verdict = out.p3Holds ? 'confirmed' : 'falsified';
+  for (const n of sigmaNotes(out.ratios, d, q)) out.reasons.push(n);
+  const flips = (out.sensitivity ?? []).filter((s) => (s.ratioD! >= lo && s.ratioD! <= hi && (s.ratioQ === undefined || s.ratioQ > 1)) !== out.p3Holds);
+  if (flips.length) {
+    out.reasons.push(`вердикт зависит от толщины: при t = ${flips.map((s) => String(s.t_gcm2).replace('.', ',')).join(' и ')} г/см² он был бы другим (по prereg/08 вердикт — по центральному значению)`);
+  }
   return finish(out);
+}
+
+/**
+ * Notes (never a change of the verdict): which pre-registered bound lies within 1σ of a ratio.
+ * Only the measurement's own σ is used; the model's input uncertainty is not included.
+ */
+function sigmaNotes(ratios: { D?: number; Q?: number }, d?: Benchmark, q?: Benchmark): string[] {
+  const note = (name: string, ratio: number | undefined, b: Benchmark | undefined, bounds: readonly number[]): string[] => {
+    if (ratio === undefined || !b) return [];
+    if (!(b.sigma > 0)) return [`погрешность ${name} не задана (sigma = 0): близость к границе прогноза не оценить`];
+    const rel = b.sigma / b.value;
+    const lo = ratio / (1 + rel);
+    const hi = rel < 1 ? ratio / (1 - rel) : Number.POSITIVE_INFINITY;
+    return bounds.filter((x) => x >= lo && x <= hi).map((x) => `на границе погрешности: граница прогноза ${String(x).replace('.', ',')} для ${name} лежит в пределах 1σ измерения (вердикт — по центральному значению)`);
+  };
+  return [...note('D', ratios.D, d, P3_D_RATIO_RANGE), ...note('⟨Q⟩', q ? ratios.Q : undefined, q, [1])];
 }
 
 /**
@@ -312,9 +382,11 @@ export function evaluateBenchmark(input: Benchmark | Benchmark[], opts: Evaluate
  * qChecked from ratioD / ratioQ (ratioH) and checks the ratios against modelD/measuredD, modelQ/measuredQ.
  */
 export function p3Summary(ev: BenchmarkEvaluation): Record<string, SummaryValue> {
-  if (ev.status !== 'ok' || ev.W === undefined || ev.t_gcm2 === undefined || !ev.model || ev.measured.D === undefined || ev.ratios.D === undefined || ev.p3Holds === undefined || ev.wKind === undefined) {
+  if (ev.status !== 'ok' || ev.W === undefined || ev.t_gcm2 === undefined || !ev.model || ev.p3Holds === undefined || ev.wKind === undefined) {
     throw new Error(`p3Summary: оценка ${ev.benchmarkId} не завершена (status ${ev.status})`);
   }
+  // Without a D ratio only the rule q-only-refutes gives a complete evaluation; it is marked dChecked = false.
+  const dPart: Record<string, SummaryValue> = ev.measured.D !== undefined && ev.ratios.D !== undefined ? { measuredD: ev.measured.D, ratioD: ev.ratios.D } : { dChecked: false };
   const summary: Record<string, SummaryValue> = {
     benchmarkId: ev.benchmarkId,
     quick: false,
@@ -323,8 +395,7 @@ export function p3Summary(ev: BenchmarkEvaluation): Record<string, SummaryValue>
     modelD: ev.model.D,
     modelH: ev.model.H,
     modelQ: ev.model.Q,
-    measuredD: ev.measured.D,
-    ratioD: ev.ratios.D,
+    ...dPart,
     dRatioLo: P3_D_RATIO_RANGE[0],
     dRatioHi: P3_D_RATIO_RANGE[1],
     qChecked: ev.qChecked,

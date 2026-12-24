@@ -211,7 +211,13 @@ const fx = (n: number, d = 2) => n.toFixed(d);
 const md = `# DOSEFIELD — Validation & Results Report
 
 *A scientifically-honest 1D deep-space radiation dose & shielding model.*
-**Validated against NIST PSTAR stopping-power tables and NASA MSL/RAD measurements.**
+**Stopping power is benchmarked against the NIST PSTAR tables (within ${fx(nistMaxSolid)}% at ≥10 MeV). The dose is only compared
+with NASA MSL/RAD, and the comparison is not an independent validation.**
+
+PSTAR is itself a calculated reference that uses the same mean excitation energies, so agreement with it checks the
+implementation and the omitted corrections; it is not a new experiment. MSL/RAD is one measurement from one cruise,
+already published when the model was built. The model gives **${fx(rad.ratioD)}×** the measured absorbed dose and **${fx(rad.ratioH)}×** the
+measured dose-equivalent; the second ratio is closer to 1 partly because two errors cancel (§4).
 
 This report is auto-generated (\`npm run report\`). Every number below comes from the
 deterministic physics core; reference values are pulled from cited sources, with no fudge
@@ -239,7 +245,7 @@ corrections — reported, not tuned away.
 
 ## 2. Free-space GCR dose (solar minimum, primaries only)
 
-GCR spectrum: Matthiä et al. (2013) parametric fit to Badhwar–O'Neill, solar minimum (W=0).
+GCR spectrum: Matthiä et al. (2013), DLR modification of the ISO 15390 model, solar minimum (W=0).
 
 | quantity | model |
 |---|---|
@@ -248,30 +254,32 @@ GCR spectrum: Matthiä et al. (2013) parametric fit to Badhwar–O'Neill, solar 
 | mean quality factor ⟨Q⟩ | **${fx(free.meanQ)}** |
 | iron (Fe) share of dose-equivalent | **${fx(feFrac, 0)}%** |
 
-Absorbed dose and integral flux match well-established free-space values; H and ⟨Q⟩ are
+Absorbed dose and integral flux are of the expected order (coarse sanity ranges only, no literature benchmark); H and ⟨Q⟩ are
 upper bounds (free space, primaries only) that exceed shielded measurements — see §4.
 
 ---
 
 ## 3. Shielding: dose-equivalent vs material
 
-At equal areal density the five shields rank **exactly by hydrogen content** (⟨Z/A⟩) — more
-electrons per gram stop more per g/cm². Dose-equivalent increases strictly along
+In the model, at equal areal density the five shields rank **in order of hydrogen content** (⟨Z/A⟩) —
+more electrons per gram stop more per g/cm². Dose-equivalent increases strictly along
 **hydrogen < methane < polyethylene < water < aluminium** at every thickness from 5 to 40 g/cm²
-(validated). Hydrogen, the per-mass optimum, cuts dose-equivalent up to **${fx(validation.trend.maxBestBenefitPct, 1)}%**
-below aluminium; polyethylene — the best *solid* — beats aluminium by **${fx(polyBenefit20, 1)}%** at 20 g/cm² in this primary-only model.
+(tested model property, not a measurement; polyethylene vs water does not survive the assumed ±4.3% stopping-power
+uncertainty — П1, \`evidence/daryn/02_ranking_robustness\`). Hydrogen, the per-mass optimum, cuts dose-equivalent up to **${fx(validation.trend.maxBestBenefitPct, 1)}%**
+below aluminium (at 40 g/cm², primaries only); polyethylene — the best *solid* — beats aluminium by **${fx(polyBenefit20, 1)}%** at 20 g/cm² in this primary-only model.
 
-> Honest caveat: this primary-only model *under*-states the hydrogen-rich materials' real
-> advantage, which also comes from their lower nuclear fragmentation (fewer/lighter secondaries) — Phase 5.
+> Honest caveat: this mode has no nuclear collisions. Per g/cm², heavy ions interact sooner in hydrogen-rich shields than
+> in aluminium (§5). That is an interaction probability, not a dose: the fragments are an assumption of Phase 5, and
+> secondaries made in the shield are not transported in any mode.
 
 ![Shielding curve](${shieldPng})
 
 ---
 
-## 4. MSL/RAD cruise-dose validation (the headline number)
+## 4. MSL/RAD cruise-dose comparison (the headline number)
 
 Model run at the cruise solar modulation W = ${fx(W_CRUISE_2012, 2)}, derived from the OULU neutron-monitor mean over the Zeitlin et al. (2013) averaging window, excluding the days of the five SEP events listed by Guo et al. (2015), via the Matthiä relation (cruise φ≈${RAD_CRUISE.phi_MV_low}–${RAD_CRUISE.phi_MV_high} MV, Guo et al. 2015),
-behind ≈${RAD_CRUISE.shielding_gcm2} g/cm² of aluminium (Guo 2015 average depth; mixed materials represented as Al) — no constant fitted to the validation data.
+behind ≈${RAD_CRUISE.shielding_gcm2} g/cm² of aluminium (Guo 2015 average depth; mixed materials represented as Al) — no constant fitted to the comparison data.
 
 | quantity | model | measured (RAD) | ratio |
 |---|---|---|---|
@@ -313,9 +321,9 @@ A simplified projectile-fragmentation model (Bradt–Peters charge-changing cros
 single-collision fragment buildup) shows *how* the missing nuclear physics moves the model
 toward RAD — **without** claiming HZETRN-level accuracy.
 
-Iron charge-changing mean free path (why hydrogen-rich shields win):
+Iron charge-changing mean free path (calculated; the interaction probability, not the fragments produced):
 
-| shield | Fe λ (g/cm²) | Fe surviving 16 g/cm² |
+| shield | Fe λ (g/cm²) | Fe not yet interacted after 16 g/cm² |
 |---|---|---|
 | Aluminium | ${fx(feMfp.aluminum, 1)} | ${fx(Math.exp(-16 / feMfp.aluminum) * 100, 0)}% |
 | Water | ${fx(feMfp.water, 1)} | ${fx(Math.exp(-16 / feMfp.water) * 100, 0)}% |
@@ -323,8 +331,11 @@ Iron charge-changing mean free path (why hydrogen-rich shields win):
 
 At the RAD point (16 g/cm² Al, cruise W), fragmentation **softens ⟨Q⟩ toward the measured 3.82**
 (${fx(p5prim.meanQ)} → ${fx(p5frag.meanQ)}), and the **polyethylene advantage at 20 g/cm² grows from
-${fx(benefitPrim20, 1)}% to ${fx(benefitFrag20, 1)}%** — i.e. fragmentation is *why* hydrogen-rich
-shielding wins, which the primary-only model under-states.
+${fx(benefitPrim20, 1)}% to ${fx(benefitFrag20, 1)}%**. This is the central output of this mode, not a validated estimate. The cross-section
+formula is 1.2–1.85 times too large for hydrogen targets (arXiv:1102.2848, arXiv:0812.0236); correcting that, letting
+fragments start where the parent broke up, and keeping the protons, one at a time or together, gives 26–33%
+(\`research/overnight/scripts/a1_revision_checks.ts\`), a sensitivity range and not a bound. Within this model fragmentation widens an advantage that
+polyethylene already has; it is not shown to be the main reason in reality.
 
 ![Phase 5 quality factor](${phase5Png})
 
@@ -355,7 +366,7 @@ shielding wins, which the primary-only model under-states.
 
 - **NIST PSTAR** — proton stopping power & range, physics.nist.gov/PhysRefData/Star (accessed 2026-06-16).
 - **Sternheimer density-effect** — PDG (2023); Sternheimer, Berger, Seltzer, *At. Data Nucl. Data Tables* 30, 261 (1984).
-- **GCR spectrum** — Matthiä et al., *Adv. Space Res.* 51 (2013) 329 (DLR/ISO-15390 fit to Badhwar–O'Neill).
+- **GCR spectrum** — Matthiä et al., *Adv. Space Res.* 51 (2013) 329 (DLR modification of ISO 15390).
 - **Quality factor** — ICRP Publication 60 (1991).
 - **Effective charge** — Barkas, *Nuclear Research Emulsions* (1963).
 - **MSL/RAD** — Zeitlin et al., *Science* 340 (2013) 1080; Guo et al., *A&A* 577 (2015) A58.

@@ -17,9 +17,10 @@
  *    to carry comparable uncertainty (stated assumption — no published per-ion figure found
  *    that we could verify; see METHODS). Whitman et al., Life Sci. Space Res. 22 (2019) 76–88,
  *    Table 2 (read 2026-09-27, NTRS 20200002746): DLR full-spectrum |Rd| vs AMS = C 8.2%, O 6.5%,
- *    N 4.2%, Li 32%, Be 29%, B 16%. It covers Z = 3–8 only; Z ≥ 9 (≈76% of free-space H at W = 0)
- *    remains unconstrained, so the single 20% factor is kept — AUTHOR DECISION whether to adopt a
- *    species-resolved uncertainty.
+ *    N 4.2%, Li 32%, Be 29%, B 16%. It covers Z = 3–8 only. For Z ≥ 9 (≈76% of free-space H at
+ *    W = 0) only limited comparisons exist (METHODS §13, item 7): they give deviations for some
+ *    species, not an uncertainty, and Mg, Na, P differ by more than 20%. The single 20% factor is kept
+ *    as an assumption — AUTHOR DECISION whether to adopt a species-resolved uncertainty.
  *
  * Sources (verified this project, see also README "Data sources"):
  *  - GCR flux (DLR/Matthiä 2013 model vs AMS-02): Norbury, Whitman, Lee, Slaba & Badavi,

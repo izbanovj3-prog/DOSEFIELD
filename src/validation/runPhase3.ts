@@ -82,9 +82,9 @@ console.log(
     `(only ${alReduction.toFixed(0)}% reduction across 40 g/cm²).`,
 );
 console.log('    GCR dose-equivalent is hard to shield: slowing primaries raises their LET/Q,');
-console.log('    partly offsetting flux loss. HONEST CAVEAT: this primary-only model UNDER-states');
-console.log("    polyethylene's true advantage, which also comes from its lower nuclear");
-console.log('    fragmentation (fewer/lighter secondaries) — that is Phase 5, not modeled here.');
+console.log('    partly offsetting flux loss. HONEST CAVEAT: this mode has no nuclear collisions.');
+console.log('    Per g/cm² heavy ions interact sooner in polyethylene than in aluminium (shorter mean free path);');
+console.log('    what that does to the dose needs assumed fragments (Phase 5) and secondaries that are not modelled.');
 
 console.log('\n' + '='.repeat(82));
 console.log(`Phase 3 shielding transport operational. Trend poly<Al: ${polyWins ? 'reproduced.' : 'NOT reproduced.'}`);

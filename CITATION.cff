@@ -19,9 +19,10 @@ abstract: >-
   direction (spherical-shell geometry) and converted to absorbed
   dose and ICRP-60 dose equivalent at a point in water. Secondary
   particles produced in the shield are not transported; it is not
-  a substitute for full radiation-transport codes. Every constant
-  is taken from a cited primary source and no parameter is fitted
-  to any validation target. Compared with NIST PSTAR proton
+  a substitute for full radiation-transport codes. Constants are
+  taken from cited sources, except two constants of the optional
+  fragmentation mode whose original source is not confirmed; no
+  parameter is fitted to any validation target. Compared with NIST PSTAR proton
   stopping-power tables (1.55 percent maximum deviation above
   10 MeV across five low-Z materials) and with the MSL/RAD
   Mars-cruise measurement.

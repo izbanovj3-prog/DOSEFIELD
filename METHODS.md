@@ -1,7 +1,7 @@
 # DOSEFIELD — Methods
 
-Everything the model does, where each piece came from, how well it agrees with independent
-measurements, and where it stops. Written to be read by a physicist with the repository open.
+Everything the model does, where each piece came from, how it compares with the NIST tables and with
+one measurement (NASA MSL/RAD), and where it stops. Written to be read by a physicist with the repository open.
 
 Two registers, one document. Sections 1–9 are the **method**: every equation and constant, with
 one fully worked numerical example so any single number can be checked by hand, without running
@@ -41,9 +41,20 @@ a thin water target.
 **The reported quantity is dose equivalent H**, not effective dose E: H = ∫ Φ(E)·S_water(E)·Q(L) dE
 with ICRP-60 Q(L) on unrestricted LET in water, scored in a thin water target with no
 self-shielding. No tissue weighting factors appear anywhere in this model, so nothing here may be
-called "effective". Where the app compares against NASA-STD-3001's 600 mSv career limit — which
-*is* stated in effective dose — the two quantities are comparable in magnitude but not the same,
-and the interface says so at the point of comparison.
+called "effective".
+
+**H cannot be tested against NASA's 600 mSv career limit.** NASA-STD-3001 sets that limit in effective
+dose (Volume 1, Rev. C, 2023, §4.8.2, requirement V1 4030). Three things differ, and the model computes none of them:
+
+| | NASA effective dose | H in this project |
+|---|---|---|
+| where the dose is taken | in organs, behind the body's own tissue | at a point in water, no body |
+| weighting between organs | tissue weighting factors, summed | none |
+| quality factor | NASA's own, depends on charge and speed as well as LET; separate for solid cancer and leukaemia | ICRP-60 Q(L), depends on LET only |
+
+RAD's 0.66 ± 0.12 Sv is also a dose equivalent, so the same holds for it. No effective dose is estimated
+here: that needs a body phantom, organ doses and the secondary particles that this model leaves out. The
+app draws a 600 mSv mark for scale and says next to it that it is not a test of the limit.
 
 ### 1.2 What is deliberately not modelled, and why
 
@@ -53,11 +64,11 @@ generated report, and in §13 below.
 | Omitted | Why it is omitted | What it costs (measured, §11.3) |
 |---|---|---|
 | Secondary **neutrons** | Neutron production and transport require a nuclear-reaction network and a 3-D geometry. That is what HZETRN and OLTARIS exist to do. | Small: 3.8 ± 1.2 µGy/day measured (12–436 MeV); 6 ± 2 µGy/day and 30 ± 10 µSv/day extrapolated to 0.1–1000 MeV — ~1–2% of the total (Köhler et al. 2015). |
-| Secondary charged particles and **target fragments** produced in the shield | Same reason: it is the other half of a full nuclear transport code. | This is the dominant term in the absorbed-dose gap — see §11.3. |
+| Secondary charged particles and **target fragments** produced in the shield | Same reason: it is the other half of a full nuclear transport code. | Not calculated in this model. It may contribute substantially to the absorbed-dose gap; its share is not quantitatively established — see §11.3. |
 | Multi-generation fragmentation cascades | The fragmentation mode is deliberately single-collision, so it has no fitted parameters and stays inspectable. r0 and b are fixed values; their original source could not be traced. | Not separately quantified in this work. |
 | Three-dimensional geometry / angular distribution | The model is 1-D by design: straight-ahead transport through one uniform areal density in every direction (a spherical shell). **No result here should be read as a 3-D field calculation.** | RAD sat behind an anisotropic shielding distribution; the 10–20 g/cm² bracket in §11.3 is how that uncertainty is carried. |
 | Shell, Barkas (z³) and Bloch (z⁴) corrections to Bethe | Omitting them keeps the stopping-power core small enough to verify by hand — and the cost is measured rather than assumed. | ≤1.55% above 10 MeV, ≤4.03% down to 1 MeV (§11.1). It is also why only low-Z shields are offered. |
-| Solar particle events (SPE) | A different source with different statistics; mixing it into a GCR result validated against RAD would contaminate the one thing that is validated. | Mission totals are snapshots at fixed W. |
+| Solar particle events (SPE) | A different source with different statistics; mixing it into a GCR result compared with RAD's quiet-time average would spoil the only comparison with a measurement. | Mission totals are snapshots at fixed W. |
 | Energy-dependent nuclear cross-sections | Bradt–Peters is geometric and energy-independent. | Not separately quantified in this work. |
 
 ---
@@ -74,14 +85,14 @@ generated report, and in §13 below.
 | c_D | 1.602176634 × 10⁻¹⁰ Gy per MeV/g | dose unit conversion |
 
 Material data (`src/physics/materials.ts`): ⟨Z/A⟩, density, mean excitation energy I, and
-Sternheimer density-effect parameters (a, m, x₀, x₁, C̄, δ₀) per material, from PDG (2023) /
-ICRU-49; water uses I = 75 eV (the PSTAR/ICRU-49 value). Liquid hydrogen is modeled with δ ≡ 0
+Sternheimer density-effect parameters (a, m, x₀, x₁, C̄, δ₀) per material; the source of each
+is listed in §10.1; water uses I = 75 eV (the PSTAR/ICRU-49 value). Liquid hydrogen is modeled with δ ≡ 0
 and the gas-phase I = 19.2 eV (labeled approximation: with the gas-phase plasma energy the onset is
 βγ ≳ 80, inside the top of the integration range, βγ ≲ 108 at 100 GeV/n; using the PDG
 liquid-H₂ constants instead changes H₂ dose-equivalent by +0.4% to +0.9%,
-`evidence/liquid_constants_sensitivity.md`). ⟨Z/A⟩ and the elemental
-composition are entered from two different NIST pages and cross-check each other to ≤ 0.006%
-(`test/materials.test.ts`).
+`evidence/liquid_constants_sensitivity.md`). ⟨Z/A⟩ agrees with the elemental composition to
+≤ 0.006% (`test/materials.test.ts`); this is a real cross-check only for water and polyethylene,
+because for aluminium, hydrogen and methane ⟨Z/A⟩ is itself calculated from atomic masses.
 
 ## 3. Stopping power (`src/physics/stoppingPower.ts` — Phase 1)
 
@@ -112,7 +123,7 @@ values against an independent calculation.
 **Labeled omissions:** shell (−C/Z), Barkas (z³), Bloch (z⁴) corrections. Consequence,
 measured against NIST PSTAR every CI run: ≤ 1.55% error above 10 MeV, ≤ 4.03% down to 1 MeV.
 
-CSDA range (`range.ts`): R(T) = ∫₀ᵀ dE / S(E), integrated numerically; validated against
+CSDA range (`range.ts`): R(T) = ∫₀ᵀ dE / S(E), integrated numerically; checked against
 PSTAR proton ranges in Al to < 0.4% (9.975 vs 10.01 g/cm² at 100 MeV, 412.191 vs 412.4 at 1 GeV).
 
 ## 4. Heavy ions (`src/physics/effectiveCharge.ts`, `ionStopping.ts` — Phase 2)
@@ -127,13 +138,19 @@ Per-nucleon kinematics use u·c². **Labeled:** z_eff² scaling omits the same z
 
 DLR-modified ISO-15390 parametric fit, Z = 1…28, single modulation parameter W
 (0 = solar minimum / worst GCR … 130 = strong maximum). Per species (C_i, γ_i, α_i from the
-paper, transcribed verbatim from the reference implementation `ssc-maire/CosRayModifiedISO`):
+paper, transcribed verbatim from the reference implementation `ssc-maire/CosRayModifiedISO` and
+compared with Table 1 of the paper on 2026-12-23: all 28 species identical):
 
     R₀(W) = 0.37 + 0.0003·W^1.45        Δ(W) = 0.02·W + 4.7
     Φ(R) = C_i · β^α_i / R^γ_i · ( R/(R+R₀) )^Δ
 
 converted rigidity→energy with the (A/Z)·1/β Jacobian and unit factors (the code returns
 particles/(cm²·s·sr·(MeV/n))). Validity: E ≥ 10 MeV/n, 0 ≤ W ≤ 200.
+
+According to the paper, C_i, α_i and γ_i are the parameters of ISO 15390. The two constants of Δ
+and the monthly values of W were found by minimising the deviation from ACE/CRIS **carbon** fluxes
+(68.3–194.4 MeV/n, 1997–2012); the Oulu relation used here (its Eq. 7) is a linear fit to those W.
+So a later comparison with ACE/CRIS is not fully independent of the model.
 
 ## 6. Dose pipeline (`src/dose/doseModel.ts` — Phase 2)
 
@@ -160,8 +177,9 @@ for multi-layer stacks in `multiLayerDose.ts`, innermost→outermost — the ord
 heterogeneous stacks). Fragmentation: Bradt–Peters charge-changing cross-sections
 σ = π·r₀²·(A_p^⅓ + A_t^⅓ − b)², r₀ = 1.35 fm, b = 0.83, giving per-material interaction mean free
 paths λ; primary survival exp(−t/λ) with a single-collision, charge-conserving fragment yield.
-**Labeled:** no neutrons/target fragments, no multi-generation cascade. Two consequences, stated
-by the 2026-11 audit (`AUDIT.md` F1, F2):
+**Labeled:** no neutrons/target fragments, no multi-generation cascade. λ gives the probability that a nucleus interacts;
+what comes out is the assumed yield, not a calculation. Three consequences (the first two stated by the 2026-11 audit,
+`AUDIT.md` F1, F2):
 
 (i) **Protons are removed without products — a deliberate choice (author decision, 2026-11).**
 Protons (Z = 1) are attenuated by the same exp(−t/λ), with the Bradt–Peters form acting as an
@@ -176,7 +194,14 @@ D from 0.264 to 0.221 mGy/day. Keeping the protons instead would give D 0.243, H
 this loss by construction.
 
 (ii) Fragments are scored at the parent's exit energy, as if born at the exit face of the
-layer; this is not separately quantified in the reported numbers.
+layer. Letting them start where the parent broke up lowers the polyethylene advantage at 20 g/cm² from 33.3% to 30.8%
+(`research/overnight/scripts/a1_revision_checks.ts`).
+
+(iii) **The formula is too large for hydrogen targets.** It is 1.2–1.85 times the charge-changing cross sections measured
+with N, O, Ne, Mg and Si ions (arXiv:1102.2848, arXiv:0812.0236); for carbon targets the difference is a few percent.
+This inflates the hydrogen-rich shields. Correcting it, applying (ii) and keeping the protons, one at a time or together,
+gives 26–33% instead of 33.3% (same script, post-hoc). That is a sensitivity range, not an
+uncertainty interval or a bound: repeated collisions of fragments are still missing and would probably raise it.
 
 Integration limits, for completeness: the incident spectrum is cut at 10 MeV/n (Matthiä validity)
 and 10⁵ MeV/n; the residual-energy integral starts at 1 MeV/n and the range tables at 1 MeV/n.
@@ -214,7 +239,7 @@ He ≤ 2.8%). The full-spectrum value is used because the dose integral spans th
 spectrum; it is not the largest entry (22%). Z ≥ 3 assumed comparable — stated assumption (§13, item 7). ε_S = 4% — ICRU (1993) as quoted in the NIST STAR documentation ("1 % to 2 % for elements, and 1 % to 4 % for compounds"); the compound upper bound, applied to all materials as a conservative choice (Al and H₂ are elements).
 ε_impl = this run's computed max PSTAR deviation (≤ 1.55%), passed as a parameter — never a
 stale copy. Total ε_H = 0.20455 (≈ 20.5%). The band is **input uncertainty only**: it excludes un-modeled
-secondary production (the documented 0.58× absorbed-dose scope gap at W = 47.50) and the ICRP-60 Q(L)
+secondary production (which may contribute substantially to the documented 0.58× absorbed-dose gap at W = 47.50, by an amount not established, §11.3) and the ICRP-60 Q(L)
 convention (definitional).
 
 ## 9. Worked example — one number, by hand
@@ -259,13 +284,16 @@ being trustworthy.
 | Bethe stopping-power formula and the Sternheimer density-effect parameterisation | PDG, *Passage of particles through matter*; parameters ultimately R.M. Sternheimer, M.J. Berger, S.M. Seltzer, *At. Data Nucl. Data Tables* **30**, 261 (1984) | `src/physics/stoppingPower.ts`, `densityEffect` block of each material |
 | K = 4π·N_A·r_e²·m_e·c² = 0.307075 MeV·mol⁻¹·cm² | PDG | `src/physics/constants.ts` |
 | m_e c², m_p c², u·c², N_A | CODATA 2018 | `src/physics/constants.ts` |
-| ⟨Z/A⟩, density, mean excitation energy I for all five shipped materials | NIST PSTAR composition pages (accessed 2026-06-16; H₂ and CH₄ 2026-06-27) | `src/physics/materials.ts` |
+| Mean excitation energy I for all five shipped materials; density of aluminium, water and polyethylene | NIST PSTAR composition pages (accessed 2026-06-16; H₂ and CH₄ 2026-06-27) | `src/physics/materials.ts` |
+| Density of liquid hydrogen, 0.0708 g/cm³ | PDG, *Atomic and Nuclear Properties of Materials*, liquid hydrogen: 0.07080 g/cm³. NIST PSTAR entry 001 is the gas, 8.3748 × 10⁻⁵ g/cm³ | `src/physics/materials.ts` |
+| Density of liquid methane, 0.4226 g/cm³ | SOURCE UNVERIFIED: the origin was not recorded. PDG 2004 lists 0.4224 for the liquid at its boiling point; the NIST entry is the gas. The value does not enter any dose, it only converts g/cm² to centimetres | `src/physics/materials.ts` |
+| ⟨Z/A⟩ of the five shipped materials | aluminium, hydrogen, methane: calculated in the code from atomic masses; water 0.55509 and polyethylene 0.57034: equal to the PDG table | `src/physics/materials.ts` |
 | Same quantities for the two high-Z **reference** materials (Pb, Ti — not shields) | NIST PSTAR `compos.pl` (accessed 2026-08-31); Sternheimer density-effect sets from the PDG 2023 muon energy-loss tables | `src/physics/materials.ts` |
-| Reference stopping powers and CSDA ranges used as the validation target | NIST PSTAR proton tables. The five **shipped** materials were **entered by hand** from NIST's own output. The two high-Z **reference** tables (Pb, Ti) were retrieved on 2026-08-31 by submitting the same NIST material form and reading the returned table. PSTAR publishes no plain-GET URL either way — `ap_table.pl` answers only a POST from that form — so neither route is a bulk download, and every row is traceable to a named material number. | `data/pstar/*.ts` |
+| Reference stopping powers and CSDA ranges used as the validation target | NIST PSTAR proton tables. The five **shipped** materials were **entered by hand** from NIST's own output by the author personally (author's statement, 24 December 2026). The two high-Z **reference** tables (Pb, Ti) were retrieved on 2026-08-31 by submitting the same NIST material form and reading the returned table. PSTAR publishes no plain-GET URL either way — `ap_table.pl` answers only a POST from that form — so neither route is a bulk download, and every row is traceable to a named material number. | `data/pstar/*.ts` |
 | Q(L) three-branch quality function | ICRP Publication 60 (1991), *Annals of the ICRP* 21(1–3) | `src/physics/qualityFactor.ts` |
-| GCR differential flux coefficients (28 species, DLR-modified ISO 15390 fit to Badhwar–O'Neill) | D. Matthiä, T. Berger, A.I. Mrigakshi, G. Reitz, *Adv. Space Res.* **51** (2013) 329, doi:10.1016/j.asr.2012.09.022 — coefficients transcribed from the reference implementation `ssc-maire/CosRayModifiedISO` | `data/gcr/matthia2013.ts` |
+| GCR differential flux coefficients (28 species, DLR modification of the ISO 15390 model) | D. Matthiä, T. Berger, A.I. Mrigakshi, G. Reitz, *Adv. Space Res.* **51** (2013) 329, doi:10.1016/j.asr.2012.09.022 — coefficients transcribed from the reference implementation `ssc-maire/CosRayModifiedISO`; compared with Table 1 and Eq. 7 of the paper on 2026-12-23, identical | `data/gcr/matthia2013.ts` |
 | Effective-charge convention z_eff(Z, β) | W.H. Barkas, *Nuclear Research Emulsions* (1963) | `src/physics/effectiveCharge.ts` |
-| Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950) | `src/physics/fragmentation.ts` |
+| Bradt–Peters charge-changing cross-section (r₀ = 1.35 fm, overlap b = 0.83) | Bradt & Peters geometric form; FLAG: the source of the r₀, b pair is not confirmed in Bradt & Peters (1950); two later papers use the same pair but name different originals: arXiv:physics/0611105 cites He & Price, *Z. Phys. A* **348** (1994) 105, and arXiv:1401.4897 cites Chen et al., *Phys. Rev. C* **49** (1994) 3200; neither original has been checked | `src/physics/fragmentation.ts` |
 | MSL/RAD cruise measurements used as the comparison target | C. Zeitlin et al., *Science* **340** (2013) 1080, doi:10.1126/science.1235989; J. Guo et al., *A&A* **577** (2015) A58, doi:10.1051/0004-6361/201525680 | `data/rad/zeitlin2013.ts` |
 | Cruise neutron component | J. Köhler et al., *Life Sci. Space Res.* **5** (2015) 6, doi:10.1016/j.lssr.2015.03.001 | quoted in §1.2 and §11.3 |
 | GCR-model accuracy versus AMS-02 (±20%, full spectrum) | J.W. Norbury, K. Whitman, K. Lee, T.C. Slaba, F.F. Badavi, *Life Sci. Space Res.* **18** (2018) 64, Table 1 | `src/validation/uncertainty.ts` |
@@ -290,7 +318,8 @@ Not new physics — new code, and the numbers it produces.
 **No parameter in this project was fitted to any validation target.** Three properties make that
 checkable rather than merely asserted:
 
-1. Every constant traces to a source published before the comparison it is used in. The cruise
+1. Every constant traces to a source published before the comparison it is used in, except r₀ and b of the
+   fragmentation cross-section and the density of liquid methane, whose origin is not established (§10.1). The cruise
    solar modulation W = 47.50 is derived from the Oulu neutron-monitor record (mean over the
    Zeitlin et al. 2013 averaging window, 6 Dec 2011 – 14 Jul 2012, excluding the days of the five
    SEP events listed by Guo et al. 2015) via the Matthiä relation, with the SEP-masked full-cruise
@@ -348,9 +377,12 @@ iron alone carries **27%** of the dose-equivalent. Solar maximum (W = 130): **0.
 
 Shielding, at equal areal density, dose-equivalent increases strictly along
 **H₂ < CH₄ < polyethylene < water < aluminium** at *every* thickness tested from 5 to 40 g/cm².
-The ranking is by hydrogen content (electrons per gram, ⟨Z/A⟩) and is asserted as a monotonicity
-test, not an eyeballed trend. Polyethylene — the best solid — beats aluminium by **11.6%** at
-20 g/cm²; hydrogen by up to **44.2%**. Shielding shows strong diminishing returns:
+The ranking follows hydrogen content (electrons per gram, ⟨Z/A⟩) and is asserted as a monotonicity
+test, not an eyeballed trend. It is a property of the model's central values, not a measurement: with
+independent stopping-power errors per material the full order survives in only 82.7–85.5% of draws,
+because polyethylene and water swap (П1 falsified, `evidence/daryn/02_ranking_robustness/`). That share is conditional on
+the assumed ±4.3% error (about 98–99% at ±2%), has a sampling error of about ±1.2 points and is not the probability that the order is right. Polyethylene — the best solid — beats aluminium by **11.6%** at
+20 g/cm²; hydrogen by up to **44.2%** (at 40 g/cm², primaries only). Shielding shows strong diminishing returns:
 H(0) = **2.936** → H(40 g/cm²) = **1.170 mSv/day**, only 60% reduction across 40 g/cm², because
 slowing primaries raises their LET and therefore Q.
 
@@ -358,7 +390,9 @@ slowing primaries raises their LET and therefore Q.
 
 `npm run validate:phase4` → **check passes** (within 2×). Model run at W = 47.50 (Oulu neutron-monitor
 mean over the Zeitlin et al. 2013 window, SEP days 23–29 Jan, 7–15 Mar, 17 May 2012 excluded) behind ≈16 g/cm² of aluminium (Guo et al. 2015 average
-depth; mixed materials represented as Al), both set independently of the measurement.
+depth; mixed materials represented as Al). Neither value is derived from the measured dose, but the git history does not show that they were
+fixed before the first comparison: that comparison already used 16 g/cm², with W ≈ 30, and W = 47.50 replaced it afterwards (§10.3), which
+lowered the agreement in dose.
 
 | quantity | model | measured (RAD) | ratio |
 |---|---|---|---|
@@ -372,19 +406,19 @@ W = 51.47 → 0.55, 0.73, 1.32. Ratios are given to 2 decimal places, computed f
 Model dose-equivalent across the W (47.50–49.88) and shielding (10–20 g/cm²) brackets:
 **1.214–1.477 mSv/day** — the measured 1.750 lies *above* it. With propagated input uncertainty the
 model value reads **H = 1.32 ± 0.27 mSv/day (±20.5%)**, per §8. A three-bin shielding sensitivity
-check (Guo et al. 2015 bins, weights 0.3/0.5/0.2; depths 2.5/9/54 g/cm² Al fixed before the
-calculation; heavy bin also at 20 and 80) gives H ratios 0.81–0.88 and D ratios 0.59–0.61
+check (Guo et al. 2015 bins, weights 0.3/0.5/0.2; representative depths 2.5/9/54 g/cm² Al chosen by
+the author before the first comparison with MSL/RAD (author's statement, 24 December 2026; the git history cannot confirm it:
+it first shows them on 9 October 2026, together with their calculation); heavy bin also at 20 and 80) gives H ratios 0.81–0.88 and D ratios 0.59–0.61
 (primaries only): the H gap narrows, the D gap barely moves, and the headline stays the uniform 16 g/cm² shell.
 
 **The 0.58× absorbed-dose ratio is the model's declared limit, and it is left open on purpose.**
-Three observations make it a diagnosis rather than an excuse:
+Four observations bear on its cause; together they do not establish it quantitatively:
 
 1. **The structure of the disagreement matches the omission.** With no secondary production, the
    model must under-predict D. With no fragmentation to break HZE ions into lower-LET pieces, it
    must over-predict ⟨Q⟩ — and it does (1.31×). The two errors act in opposite directions and
    partially cancel in H = ⟨Q⟩·D, which is why the dose-equivalent ratio (0.75×) is closer to
-   unity than the absorbed-dose ratio. A model fitted to the measurement would not reproduce that
-   internal structure; it would simply match.
+   unity than the absorbed-dose ratio.
 2. **Adding the missing physics moves the right quantity.** `npm run validate:phase5` → **PASS**:
    switching on simplified fragmentation moves ⟨Q⟩ **4.995 → 4.598** toward the measured 3.820,
    while absorbed dose *falls* **0.264 → 0.221**. About half of that drop (50.7%) is the protons
@@ -397,17 +431,27 @@ Three observations make it a diagnosis rather than an excuse:
    charged-particle-dominated dose in silicon detector B; the neutral component, measured separately
    with other RAD detectors (Köhler et al. 2015: 6 ± 2 µGy/day and 30 ± 10 µSv/day, spectrum
    extrapolated to 0.1–1000 MeV), is largely not part of that quantity — and even if it were, it would
-   be ~1–2% of the measured totals and ≈3% of the 0.194 mGy/day absorbed-dose deficit. The gap is therefore carried by secondary *charged*
-   particles and target fragments — a specific, falsifiable attribution.
+   be ~1–2% of the measured totals and ≈3% of the 0.194 mGy/day absorbed-dose deficit. By exclusion, secondary *charged*
+   particles and target fragments may contribute substantially to the gap. This is a falsifiable hypothesis, not a calculated result; it is checked in item 4.
+4. **Flight data are consistent with a substantial contribution, but do not fix its size (post-hoc, December 2026).** On
+   Artemis I, HZETRN2020, which transports secondaries, predicted the deep-space silicon dose blind to
+   within 5% (Slaba et al. 2025). At mean shielding of 11.3 and 49.5 g/cm² the measured dose is 1.29×
+   and 1.93× this model's primaries: it rises with shielding while the primaries' dose falls. Applied to
+   RAD's shielding, four variants of the estimate give 63–79% of the gap in silicon (model 0.216, RAD 0.332 mGy/day, ratio
+   0.65); an older HZETRN slab calculation gives 41–60%. This is a spread of central values, not a confidence interval:
+   RAD's ±23 µGy/day alone moves it to 52–98%. Neither the share nor the remainder is therefore quantitatively established. The comparison was
+   chosen after the gap was known and is not a pre-registered test
+   (`evidence/free_space_check_2026-12/`).
 
 Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm² from
-**11.6% → 33.3%**, which is the physically expected direction for a hydrogen-rich shield.
+**11.6% → 33.3%**. The direction is physically expected for a hydrogen-rich shield; the size is a central output of the
+model, not a validated value (§7).
 
 ### 11.4 Verification status of this run
 
 ```
 npm run typecheck   → 0 errors
-npm test            → 190/190 pass (9 files) at the numeric freeze; 226/226 (13 files) after the 2026-11 audit
+npm test            → 190/190 pass (9 files) at the numeric freeze; the current count is in README.md
 npm run build       → clean
 npm run validate:phase1..5 → phases 1, 3, 4, 5 GATE PASS; phase 2 report-only (no gate)
 npm run report      → regenerates byte-identical output (no drift)
@@ -448,13 +492,14 @@ benchmark for this model:
 
 On their own benchmark those full 3-D codes land at roughly 0.76–0.95× of the measurement.
 Separately, the 2016 MSL/RAD modelling workshop reported that among seven such codes "differences of
-factors of two are not uncommon" (Hassler & Norbury 2017, *LSSR* **14**, 1). No published per-code
+factors of two are not uncommon with some differences an order of magnitude" (Hassler & Norbury 2017,
+*LSSR* **14**, 1), again on the Martian surface. No published per-code
 value for the MSL **cruise** configuration was found, so that row is left as *not available* here
 and in the README rather than estimated.
 
-**Placement, in one sentence:** DOSEFIELD is a simplified one-dimensional model, independently
-validated at two levels — micro-physics against NIST PSTAR and integral cruise dose against NASA
-MSL/RAD — built for education and portfolio use, with its region of validity measured and stated
+**Placement, in one sentence:** DOSEFIELD is a simplified one-dimensional model whose
+stopping power agrees with the NIST PSTAR tables (a calculated reference, not a separate experiment) and whose cruise dose is
+compared with one measurement, NASA MSL/RAD, where absorbed dose is 0.58× of the measured value (not an independent validation) — built for education and portfolio use, with its region of validity measured and stated
 rather than assumed; it is not a substitute for HZETRN or OLTARIS and should not be used for
 mission planning.
 
@@ -462,9 +507,9 @@ mission planning.
 
 ## 13. Known limitations
 
-1. **Absorbed dose is under-predicted by a factor 0.58** (W = 47.50; 0.56 at the SEP-masked full-cruise W = 49.88) against MSL/RAD, because secondary charged
-   particles and target fragments produced in the shield are not transported. Declared scope limit;
-   diagnosed in §11.3; not closed by any correction factor.
+1. **Absorbed dose is under-predicted by a factor 0.58** (W = 47.50; 0.56 at the SEP-masked full-cruise W = 49.88) against MSL/RAD. Secondary charged
+   particles and target fragments produced in the shield are not transported; they may contribute substantially, but
+   neither their share nor the remainder is quantitatively established. Declared scope limit; discussed in §11.3; not closed by any correction factor.
 2. **⟨Q⟩ is over-predicted (1.31×)** in primaries mode for the same reason — no fragmentation
    softening of the HZE LET spectrum. The fragmentation mode reduces it to 4.598 but does not
    remove it.
@@ -509,8 +554,15 @@ mission planning.
 7. **Z ≥ 3 GCR spectra are only partly constrained.** The AMS-02 comparison that sets the ±20%
    flux uncertainty (Norbury et al. 2018) covers H and He. Whitman et al. (2019, LSSR 22:76, Table 2)
    extend it to Li–O: DLR full-spectrum |Rd| is 8.2% (C), 6.5% (O), 4.2% (N), but 32% (Li), 29% (Be),
-   16% (B). No comparison exists for Z ≥ 9, which carry ≈76% of the free-space dose-equivalent
-   (W = 0). Applying 20% to all Z ≥ 3 remains a stated assumption.
+   16% (B). For Z ≥ 9, which carry ≈76% of the free-space dose-equivalent (W = 0), only limited
+   comparisons exist. Matthiä et al. (2013) themselves report mean absolute deviations of 7% for Si and Fe
+   from ACE/CRIS (average 1997–2012) and 11% for Fe from HEAO-3-C2 (0.8–3.5 GeV/n, 1979–80). A post-hoc check in this
+   repository (`evidence/free_space_check_2026-12/`) covers 19 species from F to Ni, without Co, at
+   69–496 MeV/n and W = 47.50, on the 194 days with data in the MSL cruise window. Measured over model,
+   weighted by counts, is 0.80–1.10 for 16 of the 19 species (Fe 1.00, Si 0.96), but 1.35 for Mg, 0.69 for P and 0.67 for Na.
+   This is not a validation of the heavy-ion spectrum: 70–91% of each species' model flux lies above the
+   measured bands, there is one solar condition, and the modulation of the model was itself fitted to ACE/CRIS carbon (§5).
+   None of this gives an uncertainty for Z ≥ 9, so applying 20% to all Z ≥ 3 remains a stated assumption.
 8. **Geometry is straight-ahead transport through one uniform areal density in every direction (a spherical shell)**, while RAD sat behind an anisotropic
    distribution with most of the solid angle under 10 g/cm². This is carried as the 10–20 g/cm²
    bracket, not as a correction.
@@ -524,6 +576,15 @@ mission planning.
     checks what the user sees. They are probes, not a check of the user's own configuration.
     (Before 2026-11 two of the five were arithmetic identities that could not fail; they were
     replaced.)
+12. **The primaries-only picture weakens with thickness, and sooner in hydrogen-rich shields.** No primary is
+    lost to nuclear collisions, but the model's own mean free paths say how many should have collided.
+    Half of the dose-equivalent in primaries mode is carried by such nuclei behind about 20.5 g/cm² of aluminium, 8.5
+    of water, 7 of polyethylene, 5 of methane and 2 of hydrogen (W = 47.50;
+    `src/validation/applicability.ts`). This is a share, not an error: fragments and secondaries still
+    give dose. In the model H always falls with thickness; full transport codes report a minimum behind
+    aluminium and a rise beyond it, which the model cannot show. The site prints a notice beyond these
+    depths in both modes: the fragmentation mode removes the collided nuclei, but replaces them with a simplified
+    yield and transports no secondaries either. No accuracy limit is claimed.
 
 The structured version of this list — every omission with its direction of effect, its magnitude,
 and its source — is the *Limitations, structured* table in the repository README, which the in-app
@@ -536,7 +597,7 @@ Methods page renders at the end of the page.
 ```
 npm ci
 npm run typecheck
-npm test                    # 226 tests (190 at the numeric freeze), incl. the PSTAR data-driven suite
+npm test                    # 190 tests at the numeric freeze, current count in README.md; incl. the PSTAR data-driven suite
 npm run validate:phase1     # NIST PSTAR stopping power + CSDA range
 npm run validate:phase2     # GCR spectrum → dose → LET → Q(L)
 npm run validate:phase3     # shielding transport + material ranking

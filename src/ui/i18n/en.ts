@@ -57,7 +57,7 @@ export const EN: Record<string, string> = {
     'Deterministic 1-D, straight-ahead; uniform shield in every direction · stopping power within <span class="hero-num" id="heroNist">—</span> of NIST PSTAR (≥10&nbsp;MeV) · integral cruise dose within ~2× of MSL/RAD · primaries + simplified Bradt–Peters fragmentation, no transport of secondary particles made in the shield — <a class="scope-link" href="./methods.html#limitations">full methods &amp; limitations</a>; not a substitute for HZETRN / OLTARIS.',
   'index.brief.summary': 'What this instrument computes',
   'index.brief.html':
-    '<span translate="no">DOSEFIELD</span> turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60 quality factors, a cited GCR model. Every constant is sourced and cited, nothing is tuned to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.',
+    '<span translate="no">DOSEFIELD</span> turns galactic-cosmic-ray ion spectra into absorbed dose and dose-equivalent behind spacecraft shielding, built from published, cited physics — Bethe–Bloch stopping power, ICRP-60 quality factors, a cited GCR model. Constants come from cited sources, nothing is tuned to the answer, and the result is compared with NASA’s MSL/RAD Mars-cruise measurement.',
   'index.presets.aria': 'Mission presets',
   'index.presets.title': 'Mission preset',
   'index.copyLink': 'Copy link',
@@ -95,7 +95,7 @@ export const EN: Record<string, string> = {
   'index.duration.aria': 'Mission duration, days',
   'index.foot.primaries': 'Free space, primaries only (no nuclear fragmentation). GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
   'index.foot.fragmentation':
-    'Free space, with simplified nuclear fragmentation (Bradt–Peters; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.',
+    'Free space, with simplified nuclear fragmentation (Bradt–Peters, constants r₀ and b not confirmed against their original source; charged fragments only — no secondary neutrons, not HZETRN). GCR: Matthiä 2013. Q: ICRP-60. Tissue: water.',
   'index.foot.initial': 'Free space, primaries only. GCR: Matthiä 2013 (BON fit). Q: ICRP-60. Tissue: water.',
   'index.foot.twoLayer':
     ' · Two-layer stack — same CSDA engine, but unvalidated beyond the single-layer limit (no NASA layered measurement).',
@@ -107,9 +107,15 @@ export const EN: Record<string, string> = {
   'index.metric.absorbed': 'Absorbed dose',
   'index.metric.quality': 'Mean quality ⟨Q⟩',
   'index.metric.total': 'Mission total',
-  'index.career.head': 'NASA career limit · 600 mSv',
+  'index.career.head': '600 mSv mark · NASA career limit, set in effective dose',
   'index.career.caveat.html':
-    'The NASA-STD-3001 career limit is set in effective dose <em>E</em>; this bar plots dose equivalent <em>H</em> against it. Comparable in magnitude, not the same quantity.',
+    'Not a test of the limit. NASA-STD-3001 sets it in effective dose <em>E</em>: organ doses in a body, weighted by tissue, with NASA’s own quality factor. This bar shows dose equivalent <em>H</em> at a point in water with the ICRP-60 factor. The bar gives a sense of scale only.',
+  'index.strip.limitNote':
+    'NASA’s own career limit is set in effective dose, a different quantity, so it is not tested here.',
+  'index.career.noteNumberOnly':
+    ' — in number only, the quantities differ',
+  'report.limitNote':
+    '  (H divided by 600. The limit is set in effective dose E, so this is not a test of it.)',
   'index.organs.summary': 'Organ dose estimates (ICRP-60)',
   'index.organs.pending': 'Computing organ depth-doses…',
   'index.organs.foot':
@@ -121,7 +127,7 @@ export const EN: Record<string, string> = {
   'index.sens.foot':
     "Each row: the mission total recomputed after the stated change, relative to the current configuration — read from the same curves the chart plots (no extra model runs, no approximations beyond the chart's own 1 g/cm² grid). Duration is exactly linear by model construction (constant GCR rate, no solar-cycle variation). Solar modulation W has no row because its effect requires a full recompute — drag the W slider to see it live.",
   'index.sens.noteCurve': 'same curve the chart plots',
-  'index.sens.noteRanking': 'validated H-content ranking',
+  'index.sens.noteRanking': 'model ranking by H content',
   'index.sens.twoLayer': 'Layer sensitivities: switch to single-layer view',
   'index.sens.twoLayerNote': 'two-layer doses come from the worker, not the plotted curves — no stale numbers shown',
   'index.sens.duration': 'Mission duration +20%',
@@ -141,7 +147,7 @@ export const EN: Record<string, string> = {
   'index.timeline.h2': 'Cumulative Dose Over Mission',
   'index.timeline.stand': 'On the printed stand: no separate figure (site only)',
   'index.timeline.aria':
-    'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate, with the NASA 600 millisievert career limit and the NCRP 50 millisievert occupational reference marked.',
+    'Line chart: cumulative dose-equivalent in sievert over the mission days at the current dose rate. Marked for scale: 600 millisievert, the NASA career limit, which is set in effective dose, a different quantity; and the NCRP 50 millisievert occupational reference.',
   'index.spectrum.h2': 'Dose Rate Contribution by Ion Energy',
   'index.spectrum.note':
     'Incident GCR spectrum (before shielding) · dose-equivalent contribution per decade of ion energy, dH/dlog₁₀T · updates with solar modulation W · its integral over the axis equals the free-space dose rate (verified to <0.01%)',
@@ -165,7 +171,7 @@ export const EN: Record<string, string> = {
   'index.validation.runningHint': 'Running live physics checks…',
   'index.validation.hint': 'Runs the live physics checks behind this model.',
   'index.context.rad':
-    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher.',
+    'These are the real 2011–2012 cruise conditions. The main readout by default is the worst case (solar minimum, W = 0; Al\u00a010\u00a0g/\u2060cm²), so its dose is higher. That the shortfall is mainly charged secondaries is an inference by exclusion: their dose is not calculated here.',
   'index.validation.stand.html': 'On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)',
   'index.self.summary': 'Automated self-checks',
   'index.self.running': 'running…',
@@ -194,10 +200,10 @@ export const EN: Record<string, string> = {
   'chart.timeline.x': 'mission day',
   'chart.timeline.y': 'cumulative dose-equivalent  (Sv)',
   'chart.timeline.annual': 'Annual Limit (50 mSv) · NCRP occupational',
-  'chart.timeline.career': 'NASA Career Limit (600 mSv)',
-  'chart.timeline.reached': 'Limit reached on day {day}',
+  'chart.timeline.career': '600 mSv · NASA career limit is in effective dose, not H',
+  'chart.timeline.reached': 'H reaches 600 mSv on day {day}',
   'chart.timeline.reachedShort': 'day {day}',
-  'chart.timeline.exceeds': 'EXCEEDS NASA CAREER LIMIT',
+  'chart.timeline.exceeds': 'H ABOVE 600 mSv',
   'chart.spec.xIncident': 'incident kinetic energy  (MeV/n, log)',
   'chart.spec.xResidual': 'residual kinetic energy behind shield  (MeV/n, log)',
   'chart.spec.y': 'dose contribution  (mSv/day per decade, log)',
@@ -272,6 +278,7 @@ export const EN: Record<string, string> = {
   'ws.layer.cap': 'up to 2 layers',
   'ws.stack.linear': 'Total linear thickness',
   'ws.stack.note': 'Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).',
+  'ws.applicability.note': "Behind this much shielding, nuclei that would already have collided with the shield carry more than half of the dose-equivalent in the “Primaries only” mode. The “+ Fragmentation” mode replaces them with a simplified yield. Neither mode transports the secondaries, so read H and ⟨Q⟩ here as rough estimates (METHODS §13, item 12).",
   'ws.unit.gcm3': 'g/cm³',
   'ws.unit.cm': 'cm',
   'ws.unit.eV': 'eV',
@@ -328,7 +335,7 @@ export const EN: Record<string, string> = {
   'ws.val.pstar.ref': 'NIST PSTAR electronic stopping power, five shipped materials',
   'ws.val.pstar.metric': 'max |S − S_PSTAR| / S_PSTAR, protons ≥ 10 MeV',
   'ws.val.pstar.tol': '≤ {tol} %',
-  'ws.val.rank.ref': 'the model itself: H at 5, 10, 20, 30, 40 g/cm², W = 0',
+  'ws.val.rank.ref': 'the model itself (central values, primaries only; PE vs water is not resolved within the ±4.3 % stopping-power error, П1): H at 5, 10, 20, 30, 40 g/cm², W = 0',
   'ws.val.rank.metric': 'strict order H₂ < CH₄ < PE < water < Al',
   'ws.val.rank.tol': 'at every tested areal density',
   'ws.val.rad.D': 'absorbed dose D',

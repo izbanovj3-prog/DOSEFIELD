@@ -1,0 +1,66 @@
+[A] deficit budget 06 against the silicon -> water factor f (RAD detector B: 332 uGy/day in silicon)
+  guard: remainder share 0.5499 (published 0.55) ok
+  terms, mGy/day: neutrons 0.0060, inputs 0.0626, geometry 0.0188, sum 0.0874 (a plain sum: the order cannot matter)
+  inputs and geometry multiplied instead of added: remainder 52.7 %
+  f      RAD in water  gap     remainder   % of the gap at this f   % of the published 0.194 gap
+  1.45   0.481         0.217   0.130       59.8                    66.8   first RAD value 0.481 (quoted in Guo 2015, note 2) / 0.332; the factor itself is derived here
+  1.38   0.458         0.194   0.107       55.0                    55.0   Guo 2015, section 2
+  1.33   0.442         0.178   0.090       50.8                    46.5   CRaTER, Schwadron 2012, eq. B1
+  1.30   0.432         0.168   0.080       47.9                    41.4   LND, Zhang 2020, Introduction
+  1.24   0.412         0.148   0.060       40.9                    31.1   HERA on Artemis I, George 2024, Methods; +/- 5 %
+  1.22   0.405         0.141   0.054       38.1                    27.7   stopping-power ratio of this model, no delta-ray escape
+  1.21   0.402         0.138   0.051       36.6                    26.0   Geant4, 0.3 mm slabs, lunar surface, Matthia & Berger 2024, Table 3 note
+  remainder is half of the gap at f = 1.32
+  neutrons left out (a silicon detector hardly sees them), f = 1.38: 58.1 %
+  f = 1.38, RAD - 0.032: remainder 46.1 % of that gap
+  f = 1.38, RAD + 0.032: remainder 61.4 % of that gap
+
+[B] secondaries scaled from Artemis I (silicon, uGy/day): four choices, then the RAD error alone
+  guard: share, measured, median 9 g/cm2 62.6179 (published 63) ok
+    RAD 332 + 23: 52 %   RAD 332 - 23: 78 %
+  guard: share, measured, mean 16 g/cm2 69.2154 (published 69) ok
+    RAD 332 + 23: 58 %   RAD 332 - 23: 86 %
+  guard: share, HZETRN, median 9 g/cm2 72.5414 (published 73) ok
+    RAD 332 + 23: 61 %   RAD 332 - 23: 91 %
+  guard: share, HZETRN, mean 16 g/cm2 78.8892 (published 79) ok
+    RAD 332 + 23: 66 %   RAD 332 - 23: 98 %
+
+[C] polyethylene advantage over aluminium, H, 20 g/cm2, W = 0
+  formula / measured on hydrogen: N 375: 1.62 (236 +/- 12 mb), O 375: 1.85 (224 +/- 17 mb), O 578: 1.57 (264 +/- 17 mb), O 980: 1.50 (276 +/- 16 mb), Ne 375: 1.54 (311 +/- 15 mb), Ne 572: 1.54 (311 +/- 14 mb), Mg 358: 1.64 (328 +/- 18 mb), Si 1000: 1.22 (483 +/- 76 mb)
+  iron on hydrogen, derived from CH2 data (arXiv:0812.0236 Table 1) with the formula for carbon:
+    1 GeV/n: 859 +/- 90 mb, formula 913, ratio 1.06 (0.96-1.19)
+    0.41 GeV/n: 623 +/- 81 mb, formula 913, ratio 1.46 (1.30-1.68)
+    0.3 GeV/n: 625 +/- 92 mb, formula 913, ratio 1.46 (1.27-1.71)
+  guard: engine, primaries, % 11.5733 (published 11.6) ok
+  guard: engine, fragmentation, % 33.3092 (published 33.3) ok
+  guard: this quadrature, as shipped, % 33.3095 (published 33.3) ok
+  grid check, fragments born along the depth: 30.84 % at 40 nodes per decade, 30.84 % at 80
+  r0, b of arXiv:0812.0236 (1.31, 1.0)                                       32.1 %
+  r0, b of arXiv:1102.2848 (1.375, 0.938)                                    32.7 %
+  r0, b of arXiv:1401.4897 (1.39, 1.13)                                      31.5 %
+  r0, b quoted there as earlier values (1.29, 0.86)                          32.9 %
+  protons not removed                                                        30.4 %
+  hydrogen cross sections corrected to data (iron ratio 1.06)                31.3 %
+  fragments born along the depth                                             30.8 %
+  depth + hydrogen corrected (iron ratio 1.06)                               29.0 %
+  depth + hydrogen corrected (iron ratio 1.46)                               28.6 %
+  depth + hydrogen corrected (iron 1.06) + protons not removed               26.3 %
+  depth + hydrogen corrected (iron 1.46) + protons not removed               25.9 %
+  limiting case, unphysical: depth, fragments that collide again are lost    58.6 %
+
+[D] share of draws that keep the full order H2 < CH4 < PE < water < Al, at 5/10/20/30/40 g/cm2
+  guard: preregistered draws, t = 5 0.8560 (published 0.855) ok
+  guard: preregistered draws, t = 10 0.8450 (published 0.845) ok
+  guard: preregistered draws, t = 20 0.8360 (published 0.837) ok
+  guard: preregistered draws, t = 30 0.8330 (published 0.833) ok
+  guard: preregistered draws, t = 40 0.8280 (published 0.827) ok
+  same 1000 draws, error +/- 4.29 %: 85.6 / 84.5 / 83.6 / 83.3 / 82.8 %
+  same 1000 draws, error +/- 3.00 %: 94.3 / 93.8 / 93.0 / 92.4 / 91.5 %
+  same 1000 draws, error +/- 2.00 %: 98.9 / 98.7 / 98.4 / 98.1 / 97.8 %
+  same 1000 draws, error +/- 1.55 %: 99.6 / 99.5 / 99.4 / 99.4 / 99.3 %
+  100000 new draws,  error +/- 4.29 %: 84.9 / 83.6 / 82.5 / 81.8 / 81.1 %
+  100000 new draws,  error +/- 3.00 %: 94.1 / 93.2 / 92.3 / 91.8 / 91.1 %
+  100000 new draws,  error +/- 2.00 %: 99.0 / 98.7 / 98.4 / 98.2 / 97.9 %
+  100000 new draws,  error +/- 1.55 %: 99.9 / 99.8 / 99.7 / 99.7 / 99.6 %
+  water not below aluminium, error +/- 4.29 %: 33 of 2000000 draws
+  polyethylene not below aluminium, error +/- 4.29 %: 0 of 2000000 draws

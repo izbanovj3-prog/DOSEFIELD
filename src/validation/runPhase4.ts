@@ -52,7 +52,7 @@ console.log(
   `   • ⟨Q⟩ is OVER-predicted (${c.model.Q.toFixed(2)} vs ${c.measured.Q.toFixed(2)}): with no nuclear`,
 );
 console.log('     fragmentation, HZE ions are not broken into lower-LET fragments and no low-Q');
-console.log('     secondary protons/neutrons are added — both of which lower the real ⟨Q⟩.');
+console.log('     secondary protons are added — both of which lower the real ⟨Q⟩.');
 console.log('   • Absorbed dose is the more robust comparison (less sensitive to the LET spectrum).');
 console.log('   • Phase 5 (projectile fragmentation) softens ⟨Q⟩ but LOWERS D; the D gap needs target-side');
 console.log('     secondaries (charged secondaries, target fragments), which this model does not transport.');

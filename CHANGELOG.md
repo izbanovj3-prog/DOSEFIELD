@@ -13,6 +13,37 @@ can be created retroactively and the mapping stays auditable. The only tags that
   (`test/selfChecks.test.ts`).
 - Site colophon: "Compared with NIST PSTAR … and NASA MSL/RAD measurements" (was "Validated
   against").
+- Post-hoc evidence note `evidence/free_space_check_2026-12/`: the model GCR spectrum against
+  AMS-02 and ACE/CRIS, and the silicon dose against published Geant4, CRaTER and RAD values.
+  Section E adds HZETRN and Artemis-I flight data and softens the claim made in section C.
+  No computed number changed.
+- METHODS, README and the paper drafts now call untransported secondaries the main cause of the RAD
+  absorbed-dose gap, not the whole of it, and cite the post-hoc Artemis-I check. The Russian draft docx rebuilt.
+- Sources corrected (A1): the GCR spectrum is the DLR model of Matthiä et al. 2013, a modification of ISO 15390, not
+  Badhwar–O'Neill; the density of liquid hydrogen is from PDG; that of liquid methane is marked `SOURCE UNVERIFIED`. The
+  Z ≥ 9 comparison with ACE/CRIS is described with its limits (post hoc, not fully independent).
+- Site: a notice when the shield is thicker than the depth where half of the dose equivalent comes from nuclei that would
+  have collided (A2). A thickness that is negative or not a number now raises an error instead of hiding the notice.
+- П3 (A3): `npm run validate:preflight`, a blind check of the inputs; a draft record no longer prints model/measurement
+  ratios; two optional rules, off until an addendum names them. П3 still has no data.
+- A4: proposal of a preregistration for П4, not adopted. A5: map script and digitisation tool; no map, no reference data.
+- Tests 780 → 845. No computed number changed; the frozen numbers reproduce.
+- README: Grade 11; "Built independently" replaced and the AI disclosure corrected, also in `paper/paper.md`; the header comment of `data/gcr/matthia2013.ts` corrected (comment only).
+- METHODS §10.3 and `JUDGE_PREP.md` no longer say that every constant has a source: r₀, b and the density of liquid methane do not. The
+  untested sentence about how a fitted model would behave is removed. README: the roles of the author and of the AI in more detail; English name of the school.
+- Wording agreed with the author; it replaces the "main cause" wording above. Untransported secondaries may contribute substantially to the RAD
+  absorbed-dose gap; neither their share nor the remainder is quantitatively established.
+- The repository copies of the SSRN paper (Markdown, PDF, abstract) are unchanged in this release. They attribute the gap to secondaries more
+  firmly than the evidence allows; README says so.
+- `evidence/free_space_check_2026-12/`: the entered numbers compared again with their sources; two values known only second-hand removed.
+- Conditions of the RAD comparison: no longer called independent or fixed in advance. The first comparison (17 June 2026) used W ≈ 30 and
+  16 g/cm²; W = 47.50 replaced W ≈ 30 on 9 October 2026, which lowered the agreement in dose. The depths 2.5/9/54 g/cm² were chosen by the author before
+  the first comparison, by the author's statement of 24 December 2026; git first shows them on 9 October 2026.
+- By the author's statements of 24 December 2026: no AI tools other than Claude Code and the Claude desktop application were used, and the
+  author personally transferred the NIST PSTAR values for all five materials by hand.
+- П3 pipeline tests support a shallow git history.
+- Status of A4 and A5 stated more exactly; register of open scientific questions added (`research/OPEN_SCIENTIFIC_QUESTIONS_REGISTER.md`).
+  A3, A4 and A5 are not finished. No computed number changed.
 
 ## [audit] — branch `audit/physics-review`, merged in PR #3 (2026-11-28)
 - Physics, documentation and test audit (`AUDIT.md`); no computed number changed.

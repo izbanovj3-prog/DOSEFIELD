@@ -1,0 +1,17 @@
+{
+  "description": "Templates of fixtures/format_calls.pre_port.json whose WORDS were changed on purpose, with the author's approval. The pre-port fixture itself is never edited (it is checked against commit 33e3277). Each entry replaces exactly one occurrence of `from` by `to`; the test requires the same ${...} expressions in the same order, so no number or format can change here.",
+  "rewordings": [
+    {
+      "from": "`Exceeds NASA career limit by ${(pct - 100).toFixed(0)}% (${totalMsv.toFixed(0)} mSv)`",
+      "to": "`${(pct - 100).toFixed(0)}% above the 600 mSv mark (${totalMsv.toFixed(0)} mSv of dose equivalent)`",
+      "approved": "author, 2026-12-23",
+      "reason": "H is dose equivalent, NASA's 600 mSv career limit is set in effective dose (NASA-STD-3001 Vol. 1 Rev. C, V1 4030), so \"exceeds the limit\" is not a valid conclusion"
+    },
+    {
+      "from": "`A ${months}-month Mars round trip delivers <span class=\"hero-x\">~${sv.toFixed(2)} Sv</span> of cosmic radiation — past NASA’s ${NASA_CAREER_LIMIT_MSV} mSv career limit, on one round trip.`",
+      "to": "`A ${months}-month Mars round trip delivers <span class=\"hero-x\">~${sv.toFixed(2)} Sv</span> of dose equivalent from cosmic radiation, above the ${NASA_CAREER_LIMIT_MSV} mSv mark used here for scale.`",
+      "approved": "author, 2026-12-23",
+      "reason": "same reason: \"past NASA's career limit\" compared two different quantities"
+    }
+  ]
+}

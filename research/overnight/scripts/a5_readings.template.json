@@ -1,0 +1,10 @@
+{
+  "source": "", "page": "", "figure": "",
+  "quantity": "D", "units": "mGy/day", "material": "aluminum", "medium": "water",
+  "W": null, "W_basis": "", "geometry": "", "q_definition": "",
+  "source_rel_sigma": null, "source_sigma_basis": "",
+  "readings": [
+    { "reader": "", "date": "", "x": { "scale": "linear", "marks": [] }, "y": { "scale": "linear", "marks": [] }, "points": [] },
+    { "reader": "", "date": "", "x": { "scale": "linear", "marks": [] }, "y": { "scale": "linear", "marks": [] }, "points": [] }
+  ]
+}
