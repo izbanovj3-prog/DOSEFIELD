@@ -87,6 +87,15 @@ describe('limits stay in sight', () => {
     for (const s of [main, page, ...Object.values(EN), ...Object.values(RU)])
       expect(s).not.toMatch(/mainly charged|by exclusion|в основном (от )?заряженн|методом исключения/i);
     expect(main).toContain('Secondary charged particles may contribute substantially; their share is not established.');
+    // the validation report must say the same as the site: in its generator and in the committed output, §4, §5 and §6
+    for (const file of ['src/report/generateReport.ts', 'report/DOSEFIELD_report.md']) {
+      const report = readFileSync(file, 'utf8').replace(/\s*\n>?\s*/g, ' ');
+      expect(report).not.toMatch(/mainly secondary|main reason for the|carry much of the dose|by exclusion/i);
+      for (const n of [4, 5, 6]) {
+        const section = report.slice(report.indexOf(`## ${n}. `)).split(' --- ')[0];
+        expect(section, `${file} §${n}`).toMatch(/Secondary charged particles may contribute substantially; their share is not established/);
+      }
+    }
   });
   it('says next to the 3D drawing that it is not a calculated field', () => {
     const fig = page.slice(page.indexOf('class="sh-fig"'));
