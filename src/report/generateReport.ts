@@ -304,9 +304,10 @@ limit, not an input error.
 primary-only result. The structure of the disagreement is physically meaningful:
 
 - **Absorbed dose is under-predicted** (ratio ${fx(rad.ratioD)}): RAD also records secondary particles
-  (mainly secondary charged particles and target fragments; neutrons are a minor part) produced in
-  the spacecraft, which add dose the primary-only model omits.
-- **⟨Q⟩ is over-predicted** (ratio ${fx(rad.ratioQ)}): without nuclear fragmentation the HZE ions are not
+  (charged particles, target fragments and, as a minor part, neutrons) produced in the spacecraft,
+  which the primary-only model omits. Secondary charged particles may contribute substantially; their
+  share is not established.
+- **⟨Q⟩ is over-predicted** (ratio ${fx(rad.ratioQ)}), in part because without nuclear fragmentation the HZE ions are not
   broken into lower-LET fragments, and no low-Q secondaries dilute the field — both of which
   lower the *real* ⟨Q⟩.
 - These partially **cancel** in the dose-equivalent (H = D·⟨Q⟩), giving a closer ratio (${fx(rad.ratioH)}).
@@ -318,7 +319,7 @@ Measured values: ${RAD_CRUISE.source}.
 ## 5. Phase 5 — simplified nuclear fragmentation (optional, post-MVP)
 
 A simplified projectile-fragmentation model (Bradt–Peters charge-changing cross-sections,
-single-collision fragment buildup) shows *how* the missing nuclear physics moves the model
+single-collision fragment buildup) shows how fragmentation moves the model's ⟨Q⟩
 toward RAD — **without** claiming HZETRN-level accuracy.
 
 Iron charge-changing mean free path (calculated; the interaction probability, not the fragments produced):
@@ -339,11 +340,11 @@ polyethylene already has; it is not shown to be the main reason in reality.
 
 ![Phase 5 quality factor](${phase5Png})
 
-> **Honest limitation:** the absorbed dose does *not* rise toward the measured 0.46 mGy/day here,
-> because this model omits the secondary **charged particles** and target fragments (neutrons are
-> a minor part, Köhler et al. 2015) that carry much of the
-> dose behind shielding. Producing those is exactly what a full transport code (HZETRN) does — and
-> is deliberately out of scope. Phase 5 isolates the ⟨Q⟩-softening and material-ordering physics.
+> **Honest limitation:** the absorbed dose does *not* rise toward the measured 0.46 mGy/day here.
+> This mode still omits the secondary **charged particles** and target fragments made in the shield (neutrons are
+> a minor part, Köhler et al. 2015). Producing those is exactly what a full transport code (HZETRN) does — and
+> is deliberately out of scope. Secondary charged particles may contribute substantially; their share is
+> not established. Phase 5 isolates the ⟨Q⟩-softening and material-ordering physics.
 
 ---
 
@@ -353,7 +354,8 @@ polyethylene already has; it is not shown to be the main reason in reality.
   spherical shell (the same areal density along every ray) — no 3-D geometry, no
   range straggling, no lateral scatter.
 - **Primaries only.** Nuclear **fragmentation and secondary production are not modeled** (a
-  simplified version is the optional Phase 5). This is the main reason for the §4 residuals.
+  simplified version is the optional Phase 5). Secondary charged particles may contribute
+  substantially; their share is not established (§4).
 - Heavy-ion stopping uses **z_eff² effective-charge scaling** (omits Barkas z³ / Bloch z⁴).
 - Bethe stopping power degrades below ~1 MeV (shell corrections omitted).
 - Thin tissue target (no self-shielding); ICRP-60 quality factor on unrestricted LET in water.

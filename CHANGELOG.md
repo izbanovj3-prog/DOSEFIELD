@@ -7,6 +7,13 @@ can be created retroactively and the mapping stays auditable. The only tags that
 `paper1-v1.0.0` and `paper1-v1.0.1`.
 
 ## [Unreleased]
+- Site redesign ("Scientific Editorial"): `index.html` is now five views (Workspace, Shield, Analytics, Validation, Talk) in
+  English and Russian, light by default. Adds a 3D drawing of the shield (three.js, loaded on demand, labelled as an
+  illustration, with an SVG fallback) and a presentation view. No computed number changed; the frozen numbers reproduce.
+- Site wording: the RAD shortfall is no longer attributed "mainly" to secondary particles; the page now says that they may
+  contribute substantially and that their share is not established. The cruise inputs are described as "not derived from the
+  measured dose" instead of "set independently". Two-layer results on Analytics carry the unvalidated note, and Fig. 1 draws
+  rough estimates dashed, like the other figures.
 - Live self-checks: the two arithmetic identities (duration linearity, rate × days = total) are
   replaced by real invariants (zero thickness = free space; stopping power within the 2.5 %
   PSTAR tolerance); the checks moved to `src/ui/selfChecks.ts` and run in CI
