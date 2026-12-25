@@ -96,7 +96,7 @@
                 <div class="metric"><span class="m-label"><span data-i18n="index.metric.absorbed">Absorbed dose</span> <em>D</em></span><span class="m-val" id="absVal">—</span><span class="m-unit" data-i18n="unit.mGyDay">mGy/day</span><span class="m-delta" id="deltaD"></span></div>
                 <div class="metric"><span class="m-label" data-i18n="index.metric.quality">Mean quality ⟨Q⟩</span><span class="m-val" id="qVal">—</span><span class="m-unit"></span><span class="m-delta" id="deltaQ"></span></div>
                 <div class="metric metric-eff">
-                  <span class="m-label" data-i18n="ws.eff.desc">change in H vs no shield</span><span class="m-val" id="effH">—</span><span class="m-unit"></span>
+                  <span class="m-label" data-i18n="ws.eff.desc">Change in H vs no shield</span><span class="m-val" id="effH">—</span><span class="m-unit"></span>
                   <div class="eff-bar" aria-hidden="true"><div class="eff-fill" id="effFill"></div></div>
                   <p class="kpi-ctx" id="effCtx"></p>
                 </div>
@@ -654,7 +654,7 @@
             <div class="why">
               <h2 data-i18n="val.why.h">Why it reads low</h2>
               <div>
-                <p data-i18n="val.why.1">Charged particles knocked loose inside the shield carry dose, and this model does not follow them. They may add substantially to the gap, but their share is not established.</p>
+                <p data-i18n="val.why.1">Charged particles knocked loose inside the shield carry dose, and this model does not follow them. They may contribute substantially; their share is not established.</p>
                 <p id="whyQuality"></p>
                 <p data-i18n="val.why.3">The two errors pull in opposite directions, so dose equivalent sits closer to the measurement than absorbed dose does.</p>
                 <p class="val-two" data-i18n="val.two">Shields of two layers have not been compared with any measurement. The app calculates them with the same engine and marks them as unvalidated.</p>
@@ -672,14 +672,14 @@
               <div class="val-groups">
                 <!-- A · software tests (recorded by the build; not run in the browser) -->
                 <section class="val-group" aria-labelledby="vgSoftH">
-                  <header class="vg-head"><span class="vg-idx">A</span><h3 id="vgSoftH" data-i18n="ws.val.soft.h">Software tests</h3><span class="state" id="stateSoft" data-state="notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">A</span><h3 id="vgSoftH" data-i18n="ws.val.soft.h">Software tests</h3><span class="state" id="stateSoft" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valSoft"></div>
                   <p class="vg-foot" data-i18n="ws.val.soft.foot">Unit and contract tests (vitest) run in CI and at build time, not in this page. They check that the code behaves as specified — they do not show that the physics is accurate.</p>
                 </section>
 
                 <!-- B · numerical verification: the live self-checks -->
                 <section class="val-group" aria-labelledby="vgNumH">
-                  <header class="vg-head"><span class="vg-idx">B</span><h3 id="vgNumH" data-i18n="ws.val.num.h">Numerical verification</h3><span class="state" id="stateNum" data-state="running">RUNNING</span></header>
+                  <header class="vg-head"><span class="vg-idx">B</span><h3 id="vgNumH" data-i18n="ws.val.num.h">Numerical verification</h3><span class="state" id="stateNum" data-state="running" data-i18n="ws.state.running">RUNNING</span></header>
                   <details class="selfchecks" open>
                     <summary><span data-i18n="index.self.summary">Automated self-checks</span> · <span id="selfSummary" class="sc-sum" data-i18n="index.self.running">running…</span></summary>
                     <div id="selfCheckRows" class="selfcheck-rows">
@@ -696,13 +696,13 @@
 
                 <!-- C · physics validation vs NIST PSTAR + the shielding trend -->
                 <section class="val-group" aria-labelledby="vgPhysH">
-                  <header class="vg-head"><span class="vg-idx">C</span><h3 id="vgPhysH" data-i18n="ws.val.phys.h">Physics validation</h3><span class="state" id="statePhys" data-state="notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">C</span><h3 id="vgPhysH" data-i18n="ws.val.phys.h">Physics validation</h3><span class="state" id="statePhys" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valPhysics"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
                 </section>
 
                 <!-- D · NASA MSL/RAD benchmark -->
                 <section class="val-group vg-wide" aria-labelledby="vgRadH">
-                  <header class="vg-head"><span class="vg-idx">D</span><h3 id="vgRadH" data-i18n="ws.val.rad.h">NASA MSL/RAD benchmark</h3><span class="state" id="stateRad" data-state="notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">D</span><h3 id="vgRadH" data-i18n="ws.val.rad.h">NASA MSL/RAD benchmark</h3><span class="state" id="stateRad" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valBenchmark"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
                 </section>
               </div>

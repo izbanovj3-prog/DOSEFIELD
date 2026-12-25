@@ -287,7 +287,7 @@ export function ions(el: HTMLElement, d: SpectrumData): void {
   const line = (a: number[]): P[] => a.map((v, i) => [X(d.T[i]!), Y(v)] as P);
   let s = '';
   for (let v = 0; v <= max; v += step) s += ln(l, Y(v), w - rt, Y(v), v ? C.grid : C.faint) + tx(l - 8, Y(v) + 4.5, v.toFixed(1), { a: 'end' });
-  const ticks = [10, 100, 1e3, 1e4, 1e5].filter((e) => Math.log10(e) >= lo - 1e-6 && Math.log10(e) <= hi + 1e-6);
+  const ticks = (w < 420 ? [10, 1e3, 1e5] : [10, 100, 1e3, 1e4, 1e5]).filter((e) => Math.log10(e) >= lo - 1e-6 && Math.log10(e) <= hi + 1e-6);
   ticks.forEach((e, i) => { s += tx(X(e), h - 22, String(e).replace(/(?=(\d{3})+$)(?!^)/g, '\u2009'), { a: i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle' }); });
   s += tx(0, 12, t('fig.ions.axis')) + tx((l + w - rt) / 2, h - 4, t('fig.ions.energy'), { a: 'middle' });
   for (const [ion, v] of Object.entries(d.perIon)) s += path(line(v), ION_COLOR[ion] ?? C.other, 2.2);

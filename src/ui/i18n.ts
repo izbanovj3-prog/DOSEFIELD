@@ -108,6 +108,10 @@ export function tu(s: string, lang: Lang = currentLang()): string {
   return out;
 }
 
+/** A value and its unit kept on one line; browsers may also break «г/см²» after the slash. */
+export const whole = (s: string): string =>
+  s.replace(/(г|Гр|Зв)\/(?=см|сут)/g, '$1/\u2060').replace(/(\d) (?=г\/|мЗв|мГр|мкГр|МэВ|g\/|mSv|mGy|µGy|MeV)/g, '$1\u00a0');
+
 function applyAttrSpec(el: Element, spec: string, lang: Lang): void {
   for (const part of spec.split(';')) {
     const i = part.indexOf(':');

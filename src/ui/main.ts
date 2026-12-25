@@ -12,7 +12,8 @@ import { initTheme } from './theme.js';
 import { initStudio } from './studio.js';
 import { publish } from './model.js';
 import type { Slab } from './model.js';
-import { applyStatic, currentLang, initLangToggle, t, tf, tu } from './i18n.js';
+import { roughFrom } from './reading.js';
+import { applyStatic, currentLang, initLangToggle, t, tf, tu, whole } from './i18n.js';
 import type { CurvePoint, CurveSeries } from './dose.worker.js';
 import type { SelfCheck } from './selfChecks.js';
 import type { SpectrumData } from './spectrum.js';
@@ -619,11 +620,11 @@ function renderSensitivity(): void {
       }
       const w = (Math.abs(r.pct) / maxAbs) * 100;
       const band = r.pct > 0 ? 'exceed' : 'nominal'; // red = raises dose, green = lowers it
-      return tu(`<div class="organ-row">
+      return whole(tu(`<div class="organ-row">
         <div class="organ-head"><span class="o-name">${r.label}</span><span class="o-nums">${fmt(r.pct)} mission total</span></div>
         <div class="organ-bar"><div class="organ-fill" data-band="${band}" style="width:${w.toFixed(1)}%"></div></div>
         <div class="organ-limit">${r.note}</div>
-      </div>`);
+      </div>`));
     })
     .join('');
 }
@@ -908,11 +909,28 @@ function renderDoseChart(canvas: HTMLCanvasElement, cssW: number, dpr: number, c
     ctx.strokeStyle = LINE[m];
     ctx.lineWidth = m === state.material ? FIG1_CURVE.selectedWidth : FIG1_CURVE.otherWidth;
     ctx.globalAlpha = FIG1_CURVE.alpha;
-    ctx.beginPath();
-    pts.forEach((p, i) => { const x = xOf(p.t); const y = yOf(p.H); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.stroke();
+    // dashed past the depth where the app calls the value a rough estimate, as in the other figures
+    const cut = roughFrom(m);
+    const nodes: [number, number][] = pts.map((p) => [p.t, p.H]);
+    const join: [number, number] = [cut, interp(pts, cut).H];
+    for (const [dash, seg] of [[[], [...nodes.filter(([t]) => t < cut), join]], [[6, 4], [join, ...nodes.filter(([t]) => t > cut)]]] as const) {
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      seg.forEach(([gcm2, h], i) => { const x = xOf(gcm2); const y = yOf(h); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;
+  // where the selected curve turns dashed, with its meaning, so an exported PNG explains itself
+  if (!hiddenMat.has(state.material)) {
+    const x = xOf(roughFrom(state.material));
+    const y = pad.t + plotH;
+    ctx.strokeStyle = LINE[state.material]; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 9); ctx.stroke();
+    ctx.font = TICK_FONT; ctx.fillStyle = PAL.dim; ctx.textAlign = 'left';
+    if (x >= pad.l && x + 5 + ctx.measureText(t('fig.rough')).width <= cssW - pad.r) ctx.fillText(t('fig.rough'), x + 5, y - 5);
+  }
 
   // pinned baseline (on screen only): its dose rate as a reference line, its configuration as a ring
   if (!caption && baseline) {
@@ -1247,6 +1265,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
   // what is already on the plot, for placing the «limit reached» label: reference lines and their labels
   const refYs: number[] = [];
   const taken: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const refLabels: (() => void)[] = []; // drawn after the lines, so none of them crosses the letters
   const refLine = (sv: number, color: string, label: string): void => {
     if (sv > yMax) return;
     const y = yOf(sv);
@@ -1254,7 +1273,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssW - pad.r, y); ctx.stroke();
     ctx.setLineDash([]);
     const maxW = cssW - 2 - (pad.l + 6);
-    ctx.fillStyle = color; ctx.textAlign = 'left'; haloText(label, pad.l + 6, y - 5, maxW);
+    refLabels.push(() => { ctx.font = AXIS_LABEL_FONT; ctx.fillStyle = color; ctx.textAlign = 'left'; haloText(label, pad.l + 6, y - 5, maxW); });
     refYs.push(y);
     taken.push({ x0: pad.l + 6, x1: pad.l + 6 + Math.min(ctx.measureText(label).width, maxW), y0: y - 17, y1: y - 2 });
   };
@@ -1272,8 +1291,9 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
     if (crossDay <= days) {
       const x = xOf(crossDay);
       ctx.strokeStyle = PAL.warn; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, pad.t + 8); ctx.lineTo(x, pad.t + plotH); ctx.stroke(); // starts below the «H above 600 mSv» label
       ctx.setLineDash([]);
+      for (const draw of refLabels.splice(0)) draw();
       ctx.fillStyle = PAL.warn; ctx.font = '600 12px "Golos Text", system-ui, sans-serif';
       // The label goes beside the dashed day line, never across it, and clear of the cumulative line,
       // the reference lines and their labels. Tried in order: full text left of the day line, then
@@ -1319,6 +1339,7 @@ function renderTimeline(canvas: HTMLCanvasElement, cssW: number, dpr: number, ca
     ctx.fillStyle = PAL.warn; ctx.textAlign = 'right'; ctx.font = '700 13px "Golos Text", system-ui, sans-serif';
     ctx.fillText(t('chart.timeline.exceeds'), cssW - pad.r, pad.t + 2);
   }
+  for (const draw of refLabels) draw(); // the mark is not reached
 
   if (caption) drawCaption(ctx, cssW, cssH, caption);
 }
@@ -1701,7 +1722,7 @@ function renderValidation(d: ValidationSummary): void {
     ) +
     `<div class="rad-box">
       <div class="rad-kicker">MSL/RAD CRUISE — MODEL vs MEASURED</div>
-      <div class="rad-note">W = ${d.cruiseW.toFixed(2)} (Oulu NM, SEP days excluded), behind ${d.cruiseShield} g/cm² Al-equiv · set independently of the measurement</div>
+      <div class="rad-note">W = ${d.cruiseW.toFixed(2)} (Oulu NM, SEP days excluded), behind ${d.cruiseShield} g/cm² Al-equiv · not derived from the measured dose</div>
       <div class="rad-note">φ ≈ ${d.phiLo}–${d.phiHi} MV (Guo et al. 2015a, context only)</div>
       <table class="rad-table">
         <thead><tr>
@@ -1711,7 +1732,7 @@ function renderValidation(d: ValidationSummary): void {
           <th>ratio</th></tr></thead>
         <tbody>
           ${radRow('absorbed dose [mGy/d]', f(r.model.D, 3), `${f(r.measured.D, 3)} ± ${d.radSigma.D}`, f(r.ratioD))}
-          <tr class="rt-annot"><td colspan="4">${f(r.ratioD)}× is a declared scope limit, not a defect: secondary charged particles and target fragments made in the shield are not transported. Cruise neutrons (Köhler et al. 2015: ${f(NEUTRON_MEAS_MGY * 1000, 1)} µGy/d measured, ${f(NEUTRON_EXTRAP_MGY * 1000, 0)} µGy/d extrapolated) are ≈${f((NEUTRON_MEAS_MGY / r.measured.D) * 100, 1)} % / ≈${f((NEUTRON_EXTRAP_MGY / r.measured.D) * 100, 1)} % of the measured ${f(r.measured.D * 1000, 0)} µGy/d and ≈${f((NEUTRON_MEAS_MGY / (r.measured.D - r.model.D)) * 100, 0)}–${f((NEUTRON_EXTRAP_MGY / (r.measured.D - r.model.D)) * 100, 0)} % of the absorbed-dose gap, so the shortfall is mainly charged secondaries.</td></tr>
+          <tr class="rt-annot"><td colspan="4">${f(r.ratioD)}× is a declared scope limit, not a defect: secondary charged particles and target fragments made in the shield are not transported. Cruise neutrons (Köhler et al. 2015: ${f(NEUTRON_MEAS_MGY * 1000, 1)} µGy/d measured, ${f(NEUTRON_EXTRAP_MGY * 1000, 0)} µGy/d extrapolated) are ≈${f((NEUTRON_MEAS_MGY / r.measured.D) * 100, 1)} % / ≈${f((NEUTRON_EXTRAP_MGY / r.measured.D) * 100, 1)} % of the measured ${f(r.measured.D * 1000, 0)} µGy/d and ≈${f((NEUTRON_MEAS_MGY / (r.measured.D - r.model.D)) * 100, 0)}–${f((NEUTRON_EXTRAP_MGY / (r.measured.D - r.model.D)) * 100, 0)} % of the absorbed-dose gap. Secondary charged particles may contribute substantially; their share is not established.</td></tr>
           ${radRow('dose-equivalent [mSv/d]', f(r.model.H), `${f(r.measured.H)} ± ${d.radSigma.H}`, f(r.ratioH))}
           ${radRow('mean quality ⟨Q⟩', f(r.model.Q), `${f(r.measured.Q)} ± ${d.radSigma.Q}`, f(r.ratioQ))}
         </tbody>
@@ -1826,7 +1847,7 @@ function renderValSummary(): void {
     const s = $(id);
     const li = document.createElement('li');
     const name = document.createElement('span');
-    name.textContent = t(key);
+    name.textContent = id === 'stateRad' ? `${t(key)} · ${t('ws.val.rad.bar')}` : t(key);
     const st = document.createElement('span');
     st.className = 'state';
     st.dataset.state = s.dataset.state ?? 'notrun';

@@ -79,6 +79,14 @@ describe('limits stay in sight', () => {
     expect(view('shield')).toMatch(/class="[^"]*sh-warn[^"]*"[^>]*data-i18n="ws\.stack\.note"/);
     expect(view('validation')).toMatch(/class="[^"]*val-two/);
     expect(EN['ws.stack.note']).toContain('unvalidated');
+    expect(EN['ed.context.two']).toContain('unvalidated'); // the caption above the figures of Analytics
+    expect(RU['ed.context.two']).toContain('не проверен');
+  });
+  it('gives no cause for the RAD shortfall: the dose of secondary particles is not calculated', () => {
+    const main = readFileSync('src/ui/main.ts', 'utf8');
+    for (const s of [main, page, ...Object.values(EN), ...Object.values(RU)])
+      expect(s).not.toMatch(/mainly charged|by exclusion|в основном (от )?заряженн|методом исключения/i);
+    expect(main).toContain('Secondary charged particles may contribute substantially; their share is not established.');
   });
   it('says next to the 3D drawing that it is not a calculated field', () => {
     const fig = page.slice(page.indexOf('class="sh-fig"'));

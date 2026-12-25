@@ -2,7 +2,7 @@
  * Workspace: the configuration as a sentence whose blue words are controls, and the dose figure
  * that can be dragged. The numbers beside them are main.ts's own readouts (index.html, #results).
  */
-import { t, tf } from './i18n.js';
+import { t, tf, whole } from './i18n.js';
 import { CURVE_END, MATS, at, cm, isRough, roughFrom, stackRough, total } from './model.js';
 import type { Model } from './model.js';
 import { dose, icrp, nameOf, sym } from './figures.js';
@@ -75,7 +75,7 @@ function figure(m: Model): void {
   scale = dose(el, m, { stale: m.stale, xMax: drag?.max }) ?? scale;
   el.setAttribute('aria-valuenow', String(m.layers[0]!.thickness));
   el.setAttribute('aria-valuetext', contextOf(m));
-  byId('doseCap').textContent = caption(m);
+  byId('doseCap').textContent = whole(caption(m));
 }
 /** Areal density under the pointer. */
 const under = (e: PointerEvent): number => {

@@ -8,7 +8,7 @@
  * measurement, which is part of the dictionary text (Köhler et al. 2015).
  */
 import hypothesesRaw from '../../evidence/daryn/hypotheses.json?raw';
-import { t, tf } from './i18n.js';
+import { t, tf, whole } from './i18n.js';
 import { roughFrom } from './model.js';
 import type { Model } from './model.js';
 import { ratio } from './figures.js';
@@ -34,7 +34,7 @@ export function initValidationView(): void {
     const title = document.createElement('h3');
     title.textContent = t(`val.pre.${h.id}.h`);
     const p = document.createElement('p');
-    p.textContent = tf(`val.pre.${h.id}.p`, vars);
+    p.textContent = whole(tf(`val.pre.${h.id}.p`, vars));
     li.append(v, title, p);
     return li;
   }));
@@ -59,12 +59,12 @@ export function paintValidation(m: Model): void {
   const d = m.val;
   if (!d) return;
   const r = d.rad;
-  byId('valLead').textContent = tf('val.p', { cruiseW: Number(d.cruiseW.toFixed(2)), cruiseT: d.cruiseShield });
+  byId('valLead').textContent = whole(tf('val.p', { cruiseW: Number(d.cruiseW.toFixed(2)), cruiseT: d.cruiseShield }));
   byId('whyQuality').textContent = tf('val.why.2', { modelQ: r.model.Q.toFixed(2), radQ: r.measured.Q.toFixed(2) });
   ratio(byId('ratioFig'), d);
   const vars = {
     rD: `${r.ratioD.toFixed(2)}×`, hLo: r.H_lo.toFixed(2), hHi: r.H_hi.toFixed(2),
     lAl: roughFrom('aluminum'), lW: roughFrom('water'), lPE: roughFrom('polyethylene'), lCH4: roughFrom('methane'), lH2: roughFrom('hydrogen'),
   };
-  cells.forEach((c, i) => { c.textContent = tf(`val.lim.${i + 1}.c`, vars); });
+  cells.forEach((c, i) => { c.textContent = whole(tf(`val.lim.${i + 1}.c`, vars)); });
 }
