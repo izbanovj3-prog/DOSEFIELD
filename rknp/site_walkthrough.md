@@ -145,7 +145,7 @@
 
 ### Блок 5. Проверка №2 — MSL/RAD и зазор · 2:20
 
-**Экран 1 — вкладка 1, таблица «MSL/RAD cruise — model vs measured».** Над ней: «W = 47.50 (Oulu NM, SEP days excluded), behind 16 g/cm² Al-equiv · set independently of the measurement».
+**Экран 1 — вкладка 1, таблица «MSL/RAD cruise — model vs measured».** Над ней: «W = 47.50 (Oulu NM, SEP days excluded), behind 16 g/cm² Al-equiv · not derived from the measured dose».
 
 | строка на экране | модель | RAD | отношение |
 |---|---|---|---|
