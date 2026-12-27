@@ -8,7 +8,7 @@
  *   S_ion(E/n) = z_eff(Z, β)² · S_proton(E/n)          [MeV·cm²/g]
  *
  * This is exactly the Bethe formula evaluated with z = z_eff at the ion's β, which is how
- * we compute it (reusing the validated `electronicMassStoppingPower`).
+ * we compute it (reusing `electronicMassStoppingPower`, compared with PSTAR for protons).
  *
  * APPROXIMATIONS (labeled): omits Barkas (z³) and Bloch (z⁴) corrections and any nuclear
  * charge-changing (fragmentation) — primaries only. Effective charge from Barkas (1963).

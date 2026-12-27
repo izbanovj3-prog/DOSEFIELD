@@ -50,7 +50,7 @@ npm run dev              # local dosimeter UI
 
 ## Adding a shield material
 
-Materials must be validated against NIST PSTAR before they ship.
+Materials must be compared with NIST PSTAR (stopping power) before they ship.
 
 1. Generate a proton stopping-power table for the material from the NIST PSTAR web interface
    (it is CGI-only, so the table has to be pasted in by hand).

@@ -208,7 +208,7 @@ const phase5Png = plotPhase5(p5prim.meanQ, p5frag.meanQ, RAD_CRUISE.meanQ);
 
 // ============================== markdown ==================================
 const fx = (n: number, d = 2) => n.toFixed(d);
-const md = `# DOSEFIELD — Validation & Results Report
+const md = `# DOSEFIELD — Checks & Results Report
 
 *A scientifically-honest 1D deep-space radiation dose & shielding model.*
 **Stopping power is benchmarked against the NIST PSTAR tables (within ${fx(nistMaxSolid)}% at ≥10 MeV). The dose is only compared
@@ -225,7 +225,7 @@ factors applied to force agreement.
 
 ---
 
-## 1. Stopping-power validation vs NIST PSTAR
+## 1. Stopping power vs the NIST PSTAR reference tables
 
 The Bethe–Bloch engine (with Sternheimer density-effect; shell/Barkas/Bloch corrections
 omitted and labeled) reproduces NIST PSTAR proton stopping power for all five shipped materials
@@ -233,10 +233,11 @@ omitted and labeled) reproduces NIST PSTAR proton stopping power for all five sh
 
 | metric | value |
 |---|---|
-| max error, all energies (1–1000 MeV) | **${fx(nistMaxAll)}%** |
-| max error, ≥10 MeV (Bethe valid region) | **${fx(nistMaxSolid)}%** |
+| max error at 10 selected energies, 1–1000 MeV | **${fx(nistMaxAll)}%** |
+| max error at the same energies, 10–1000 MeV (Bethe valid region) | **${fx(nistMaxSolid)}%** |
 
-The few-% residual near 1 MeV is the expected low-energy limit of Bethe without shell
+Over all 66 energies that PSTAR lists from 1 to 1000 MeV the maximum is 4.09%, for aluminium at 1.25 MeV; from 10 to
+1000 MeV it stays 1.55% (METHODS §11.1). The few-% residual near 1 MeV is the expected low-energy limit of Bethe without shell
 corrections — reported, not tuned away.
 
 ![NIST validation](${nistPng})
@@ -300,8 +301,8 @@ limit, not an input error.
 
 ![RAD comparison](${radPng})
 
-**Honest error discussion.** The model is within the ~2× bar the project sets for a
-primary-only result. The structure of the disagreement is physically meaningful:
+**Honest error discussion.** This is one benchmark comparison: absorbed dose ${fx(rad.ratioD)}×, dose equivalent ${fx(rad.ratioH)}×. Experimental
+validation of the dose is not established. The structure of the disagreement is physically meaningful:
 
 - **Absorbed dose is under-predicted** (ratio ${fx(rad.ratioD)}): RAD also records secondary particles
   (charged particles, target fragments and, as a minor part, neutrons) produced in the spacecraft,

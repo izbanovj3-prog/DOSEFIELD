@@ -154,7 +154,7 @@ export const METHANE: Material = {
 };
 
 /**
- * The shipped shield materials. All low-Z, all validated against NIST PSTAR — the material
+ * The shipped shield materials. All low-Z, all compared with NIST PSTAR — the material
  * picker, the dose curves and the report draw from exactly this map, and
  * `test/materials.test.ts` pins its membership so a high-Z entry cannot drift in.
  */
@@ -167,7 +167,7 @@ export const MATERIALS: Record<string, Material> = {
 };
 
 /* ---------------------------------------------------------------------------------------
- * HIGH-Z REFERENCE MATERIALS — not shields, not offered, not validated.
+ * HIGH-Z REFERENCE MATERIALS — not shields, not offered.
  *
  * These two exist for one purpose: to make the rejection of high-Z shielding a measured
  * result. The Bethe–Bloch implementation here omits the shell correction, whose size grows

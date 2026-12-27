@@ -25,7 +25,7 @@ const BAND_REL = doseRelUncertainty(computeNistStoppingSummary().maxSolidPct / 1
 // Organ dose estimates (v2.1) — the NASA/NCRP shallow–eye–deep depth-dose convention:
 // dose at 0.007 / 0.3 / 5 cm tissue depth (water-equivalent) approximates skin /
 // ocular-lens / blood-forming-organ dose. The body layer is just one more water slab
-// through the SAME validated multi-layer CSDA engine — no new physics, no new tuning.
+// through the SAME multi-layer CSDA engine — no new physics, no new tuning; not compared with measurements.
 // (ICRP-60 tissue weights wT are deliberately NOT used here: wT builds effective dose
 // E = Σ wT·H_T from organ doses — multiplying a dose BY wT does not give an organ dose.)
 const ORGAN_DEPTHS = [

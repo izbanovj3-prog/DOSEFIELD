@@ -1,10 +1,10 @@
 /**
- * DOSEFIELD — Phase 3 console validation (headless).
+ * DOSEFIELD — Phase 3 numerical verification (headless): the model checked against itself.
  *
  * Shielding sweep: transport the GCR spectrum through uniform Al / polyethylene / water shells and
- * report dose-equivalent behind the shield vs areal density. Validates:
+ * report dose-equivalent behind the shield vs areal density. Checks:
  *   (1) t=0 reduces to the Phase-2 free-space result;
- *   (2) SHIELDING TREND (spec validation #3): polyethylene < aluminum at equal g/cm²;
+ *   (2) SHIELDING TREND (spec check #3): polyethylene < aluminum at equal g/cm²;
  *   (3) honest read on diminishing returns (primary-only → fragmentation caveat).
  */
 
@@ -59,14 +59,14 @@ for (const t of THICKNESSES) {
   );
 }
 
-// --- (4) Shielding-trend validation (spec #3): poly < Al at equal g/cm² ------
+// --- (4) Shielding-trend check (spec #3): poly < Al at equal g/cm² ------
 const checkT = [5, 10, 15, 20, 30, 40];
 const polyWins = checkT.every((t) => {
   const i = THICKNESSES.indexOf(t);
   return H.polyethylene![i]! < H.aluminum![i]!;
 });
 console.log('\n' + '-'.repeat(82));
-console.log('  VALIDATION #3 — SHIELDING TREND (polyethylene < aluminum at equal areal density):');
+console.log('  CHECK #3 (model property) — SHIELDING TREND (polyethylene < aluminum at equal areal density):');
 console.log(`    ${polyWins ? 'PASS' : 'FAIL'} — polyethylene gives lower dose-equivalent than aluminum at every t≥5 g/cm².`);
 const i20 = THICKNESSES.indexOf(20);
 const benefit20 = (1 - H.polyethylene![i20]! / H.aluminum![i20]!) * 100;

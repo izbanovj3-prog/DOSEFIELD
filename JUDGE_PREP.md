@@ -18,15 +18,17 @@ version for the stage) carry the detail. Numbers come from the committed JSON fi
    minimum W = 0, primaries only); 1.32 (1.318) is the same model at the MSL/RAD conditions (Al 16 g/cm²,
    W = 47.50); 1.75 ± 0.30 is the RAD measurement. Only 1.32 vs 1.75 is a comparison: ratio 0.75.
 2. **0.58× of the measured absorbed dose — a failed validation?**
-   No: the model transports primaries only, RAD measured the whole field inside the spacecraft including
-   secondaries from the hull. So D must come out low and ⟨Q⟩ high (1.31×), and both errors go the
-   predicted way; the gap is measured and budgeted (Рис. 8), not tuned away.
+   It is one external comparison, not a validation, and the absorbed dose misses the measurement by 6.1σ. The model
+   transports primaries only, RAD measured the whole field inside the spacecraft including secondaries from the hull. So a
+   low D and a high ⟨Q⟩ (1.31×) are the expected directions, but the size of the secondaries' share is not established.
+   The gap is measured and budgeted (Рис. 8), not tuned away.
 3. **How do you know the gap is secondaries?**
    Not directly — the secondary contribution is not computed here, and I say so. By exclusion: neutrons,
    input uncertainty and uneven shielding together close only 45.0% of the 0.194 mGy/day deficit; the
    remaining 55.0% is compatible with secondary charged particles and target fragments. That 55.0% holds for RAD's
-   silicon-to-water factor of 1.38; with the other factors in the literature (1.21, 1.24, 1.30, 1.33, 1.45) the same sum
-   gives 37–60%, and below about 1.32 it is under half. So the remainder is not uniquely determined. A separate
+   silicon-to-water factor of 1.38, the one used here. As a sensitivity check, the factors of other studies (1.21, 1.24, 1.30,
+   1.33, 1.45: other detectors, fields and conditions) give 37–60%, and below about 1.32 it is under half. That spread is not
+   the uncertainty of the RAD factor or a confidence interval. So the remainder is not uniquely determined. A separate
    post-hoc check in silicon (332 vs 216 µGy/day, `evidence/free_space_check_2026-12/`) scales Artemis-I
    flight data to RAD's shielding: four variants give 63–79% of the gap, an older slab calculation 41–60%. That is a
    spread of central values, not an interval: RAD's own error alone moves it to 52–98%. The two percentages answer
@@ -113,7 +115,7 @@ Three structural defenses, all checkable in the repo history:
    as a check; unmasked 49.50 and 51.47 reported alongside) — not adjusted to fit. An earlier value, W ≈ 30, turned out not to be
    reproducible from its own stated derivation (a counts/s vs counts/min units error); correcting
    it *lowered* the agreement, and the correction is documented rather than hidden.
-2. The CI pipeline reruns the *entire* validation (NIST stopping power, shielding trend,
+2. The CI pipeline reruns *all* the model checks (NIST stopping power, shielding trend,
    RAD comparison) on every push; the validation panel on the site, the generated report, and
    the deployed-build check all read one function (`computeValidationSummary`) — there is no
    second copy of any number to quietly edit.
@@ -153,8 +155,8 @@ factor also enter; the split between them is not quantitatively established. Rei
 
 **Q: You omit shell, Barkas and Bloch corrections. How is Bethe-Bloch valid?**
 
-Quantified, not assumed: against NIST PSTAR the implementation stays within 1.55% above
-10 MeV (integration floor) and 4.03% down to 1 MeV — the omitted corrections are exactly why
+Quantified, not assumed: against NIST PSTAR the implementation stays within 1.55% at 10–1000 MeV
+(integration floor) and within 4.09% at 1–1000 MeV over all PSTAR energies (4.03% at the 10 selected ones) — the omitted corrections are exactly why
 the error grows at low energy, and the report says so. The same test is what keeps high-Z
 materials off the shield list, and since 2026-08-31 the numbers ship with it: the max deviation
 above 10 MeV runs 1.55% for aluminium (Z=13), 2.50% for titanium (Z=22) and 6.19% for lead
@@ -164,8 +166,8 @@ carefully — lead fails decisively, titanium only marginally, sitting right on 
 **Do NOT say "failed by a wide margin."** That phrasing came from much larger percentages that
 this repository does not reproduce; it was retired when the PSTAR tables for Pb/Ti were actually
 pulled in (`data/pstar/{lead,titanium}.ts`, `test/highZRejection.test.ts` — re-run any time).
-If a judge presses on why low-Z anyway, the stronger answer is the validated one and it is not
-about accuracy at all: dose-equivalent falls monotonically with ⟨Z/A⟩, and lead's 0.396 is the
+If a judge presses on why low-Z anyway, the stronger answer is not about accuracy at all.
+It is a property of the model, not a measurement: dose-equivalent falls monotonically with ⟨Z/A⟩, and lead's 0.396 is the
 lowest of any material in the repo. Add that no lead dose figure is quoted, because the model
 cannot reproduce lead's stopping power well enough to compute one.
 
@@ -192,7 +194,7 @@ headline comparison apples-to-oranges. It's a convention choice, stated in the U
 **Q: The two-layer feature is unvalidated. Why ship it?**
 
 Because it's labeled as exactly that, in the UI, at the point of use. It runs the same CSDA
-engine and reduces to the validated single layer at the one-layer limit (0.05% in H and 0.13%
+engine and reduces to the single-layer result at the one-layer limit (0.05% in H and 0.13%
 in D in primaries mode, exact with fragmentation; the test asserts <0.5%);
 there is simply no NASA layered cruise measurement to validate a stack against. Shipping it
 unlabeled would be dishonest; not shipping it would hide a genuinely useful engineering view.

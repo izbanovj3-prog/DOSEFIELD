@@ -2,7 +2,7 @@
  * INTEGRITY VERIFICATION — the values the deployed UI shows must come from the physics
  * functions and agree with `npm run report` + the validation phases. Nothing is hardcoded:
  * this script recomputes every quantity from the SAME functions the UI calls and compares
- * to the documented validated values.
+ * to the documented values (software verification, not a check of the physics).
  *
  * UI data paths (see src/ui/dose.worker.ts):
  *  - Validation panel  → computeValidationSummary() (validationSummary.ts) — the single
@@ -82,6 +82,6 @@ if (!inv1) fails++;
 if (!inv2) fails++;
 
 console.log('='.repeat(84));
-console.log(fails === 0 ? 'VERIFY: PASS — UI-path values match report/validated values; physics directions hold.' : `VERIFY: FAIL — ${fails} mismatch(es).`);
+console.log(fails === 0 ? 'VERIFY: PASS — UI-path values match the frozen published values; physics directions hold.' : `VERIFY: FAIL — ${fails} mismatch(es).`);
 console.log('='.repeat(84));
 process.exit(fails === 0 ? 0 : 1);

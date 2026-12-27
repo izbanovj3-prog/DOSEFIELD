@@ -67,7 +67,7 @@ generated report, and in §13 below.
 | Secondary charged particles and **target fragments** produced in the shield | Same reason: it is the other half of a full nuclear transport code. | Not calculated in this model. It may contribute substantially to the absorbed-dose gap; its share is not quantitatively established — see §11.3. |
 | Multi-generation fragmentation cascades | The fragmentation mode is deliberately single-collision, so it has no fitted parameters and stays inspectable. r0 and b are fixed values; their original source could not be traced. | Not separately quantified in this work. |
 | Three-dimensional geometry / angular distribution | The model is 1-D by design: straight-ahead transport through one uniform areal density in every direction (a spherical shell). **No result here should be read as a 3-D field calculation.** | RAD sat behind an anisotropic shielding distribution; the 10–20 g/cm² bracket in §11.3 is how that uncertainty is carried. |
-| Shell, Barkas (z³) and Bloch (z⁴) corrections to Bethe | Omitting them keeps the stopping-power core small enough to verify by hand — and the cost is measured rather than assumed. | ≤1.55% above 10 MeV, ≤4.03% down to 1 MeV (§11.1). It is also why only low-Z shields are offered. |
+| Shell, Barkas (z³) and Bloch (z⁴) corrections to Bethe | Omitting them keeps the stopping-power core small enough to verify by hand — and the cost is measured rather than assumed. | ≤1.55% at 10–1000 MeV, ≤4.09% at 1–1000 MeV (all PSTAR energies, §11.1). It is also why only low-Z shields are offered. |
 | Solar particle events (SPE) | A different source with different statistics; mixing it into a GCR result compared with RAD's quiet-time average would spoil the only comparison with a measurement. | Mission totals are snapshots at fixed W. |
 | Energy-dependent nuclear cross-sections | Bradt–Peters is geometric and energy-independent. | Not separately quantified in this work. |
 
@@ -121,7 +121,8 @@ branch lowers dE/dx by 0.012% at 10 MeV, 0.087% at 100 MeV and 0.68% just below 
 values against an independent calculation.
 
 **Labeled omissions:** shell (−C/Z), Barkas (z³), Bloch (z⁴) corrections. Consequence,
-measured against NIST PSTAR every CI run: ≤ 1.55% error above 10 MeV, ≤ 4.03% down to 1 MeV.
+measured against NIST PSTAR every CI run at 10 energies per material: ≤ 1.55% error at 10–1000 MeV, ≤ 4.03% at 1–1000 MeV
+(≤ 4.09% over all PSTAR energies, §11.1).
 
 CSDA range (`range.ts`): R(T) = ∫₀ᵀ dE / S(E), integrated numerically; checked against
 PSTAR proton ranges in Al to < 0.4% (9.975 vs 10.01 g/cm² at 100 MeV, 412.191 vs 412.4 at 1 GeV).
@@ -220,7 +221,7 @@ variables**. This is the whole reason they are drawn as separate panels on separ
 
 with dE_in/dE_out ≡ 1 and E_in ≡ E_out for the unshielded panel. Neither curve is a re-projection
 of the other. The transformation dΦ/dE_out = dΦ/dE_in·|dE_in/dE_out| that would put them on one
-axis exists inside the dose integral above, but it is validated only as part of that integral —
+axis exists inside the dose integral above, but it is checked only as part of that integral —
 so it is not lifted out and used to overlay one spectrum in the other's coordinates.
 
 Nothing here is new physics: both curves re-evaluate the engines' own integrands on the engines'
@@ -339,25 +340,40 @@ checkable rather than merely asserted:
 
 ## 11. Validation — results at the numeric freeze (W = 47.50)
 
+These results are of different kinds, and one does not stand for another:
+
+- §11.1 is agreement with reference data: PSTAR is itself a calculated table, and it covers the stopping power only;
+- §11.2 is numerical verification: the model is compared with itself;
+- §11.3 is an external benchmark: one published measurement from one cruise;
+- §11.4 is software verification.
+
+None of them is an experimental validation of the dose, and none is claimed.
+
 ### 11.1 Stopping power and range versus NIST PSTAR
 
 `npm run validate:phase1` → **check passes**. Stopping power **50/50** points pass, CSDA range
 increment **45/45**.
 
-| | max \|error\|, all E (1–1000 MeV) | max \|error\|, E ≥ 10 MeV |
+| | max \|error\|, 10 selected energies, 1–1000 MeV | max \|error\|, 10–1000 MeV |
 |---|---|---|
 | stopping power | **4.03%** | **1.55%** |
 | CSDA range increment ΔR | **3.83%** | **2.26%** |
 
 Per material, recomputed against the tables in `data/pstar/` (10 points each):
 
-| material | I [eV] | ⟨Z/A⟩ [mol/g] | max \|err\| all E | max \|err\| ≥10 MeV |
+| material | I [eV] | ⟨Z/A⟩ [mol/g] | max \|err\| 1–1000 MeV | max \|err\| 10–1000 MeV |
 |---|---|---|---|---|
 | hydrogen (H₂) | 19.2 | 0.99212 | **0.136%** | **0.028%** |
 | methane (CH₄) | 41.7 | 0.62332 | 2.655% | 0.336% |
 | polyethylene | 57.4 | 0.57034 | 3.450% | 0.431% |
 | water | 75.0 | 0.55509 | 3.475% | 0.673% |
 | aluminium | 166.0 | 0.48181 | 4.026% | **1.554%** |
+
+The 10 energies are 1, 2, 5, 10, 20, 50, 100, 250, 500 and 1000 MeV. Over all 66 energies that PSTAR lists from 1 to
+1000 MeV the largest deviation is **4.09%**, for aluminium at 1.25 MeV; from 10 to 1000 MeV it stays 1.55%.
+`test/pstarFullGrid.test.ts` repeats this for aluminium and hydrogen from the raw NIST pages in `data/nist/pstar/`. Water
+(3.48%), polyethylene (3.45%) and methane (2.66%) were checked once, in December 2026, against tables requested from NIST;
+those pages are not in the repository.
 
 The ordering is the physics: hydrogen has one electron and therefore a negligible shell correction,
 so it is the best-reproduced material; aluminium is the worst of the five for the same reason in
@@ -388,7 +404,8 @@ slowing primaries raises their LET and therefore Q.
 
 ### 11.3 MSL/RAD cruise comparison, and the absorbed-dose gap
 
-`npm run validate:phase4` → **check passes** (within 2×). Model run at W = 47.50 (Oulu neutron-monitor
+`npm run validate:phase4` compares the model with one cruise; experimental validation of the dose is not established. Its exit code only catches
+gross errors (a ratio outside 0.5–2.0) and says nothing about accuracy. Model run at W = 47.50 (Oulu neutron-monitor
 mean over the Zeitlin et al. 2013 window, SEP days 23–29 Jan, 7–15 Mar, 17 May 2012 excluded) behind ≈16 g/cm² of aluminium (Guo et al. 2015 average
 depth; mixed materials represented as Al). Neither value is derived from the measured dose, but the git history does not show that they were
 fixed before the first comparison: that comparison already used 16 g/cm², with W ≈ 30, and W = 47.50 replaced it afterwards (§10.3), which
@@ -442,6 +459,18 @@ Four observations bear on its cause; together they do not establish it quantitat
    RAD's ±23 µGy/day alone moves it to 52–98%. Neither the share nor the remainder is therefore quantitatively established. The comparison was
    chosen after the gap was known and is not a pre-registered test
    (`evidence/free_space_check_2026-12/`).
+
+**The silicon-to-water factor.** RAD's absorbed dose in water, 0.458 mGy/day, is its silicon dose multiplied by 1.38 (Guo et
+al. 2015, section 2). That is the factor behind every RAD comparison here. The other published values, 1.21 to 1.45, come from
+different studies, detectors, radiation fields and conditions: Geant4 1.21, HERA 1.24, LND 1.30, CRaTER 1.33, and 1.45 from
+the first published RAD dose. They serve only as a sensitivity check
+(`evidence/free_space_check_2026-12/RESULTS.md`, section F). They are not repeated determinations of the RAD factor, so
+their spread is neither its uncertainty nor a confidence interval.
+
+**The RTG background.** The silicon dose rate that Zeitlin et al. report for the cruise, 332 ± 23 µGy/day, is given after subtraction of the
+background from Curiosity's radioisotope generator (*Science* 340 (2013) 1080–1084, doi:10.1126/science.1235989; the paragraph on the cruise dose rate,
+page 85 of the *Science* digital edition; read by the author). That background was about 84 µGy/day (Berger et al. 2020,
+doi:10.1051/swsc/2020028, section 2.3.1). It is already out of the 332 and must not be subtracted again.
 
 Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm² from
 **11.6% → 33.3%**. The direction is physically expected for a hydrogen-rich shield; the size is a central output of the
@@ -513,8 +542,8 @@ mission planning.
 2. **⟨Q⟩ is over-predicted (1.31×)** in primaries mode for the same reason — no fragmentation
    softening of the HZE LET spectrum. The fragmentation mode reduces it to 4.598 but does not
    remove it.
-3. **Stopping power carries a few-percent residual** that grows toward low energy — ≤1.55% above
-   10 MeV, ≤4.03% down to 1 MeV — from the omitted shell, Barkas and Bloch corrections.
+3. **Stopping power carries a few-percent residual** that grows toward low energy — ≤1.55% at
+   10–1000 MeV, ≤4.09% at 1–1000 MeV (all PSTAR energies, §11.1) — from the omitted shell, Barkas and Bloch corrections.
 4. **Only low-Z shields qualify — now with the numbers behind it.** The NIST PSTAR tables for
    lead and titanium are in the repository (`data/pstar/{lead,titanium}.ts`, matno 082 / 022,
    accessed 2026-08-31), the matching inputs are in `HIGH_Z_REFERENCE` (materials.ts), and
@@ -522,7 +551,7 @@ mission planning.
    electronic stopping power from PSTAR, ≥ 10 MeV, against the 2.5 % tolerance a **shipped**
    material must meet:
 
-   | Material | Z | max dev ≥10 MeV | max dev, full 1–1000 MeV | CSDA range 1→1000 MeV | shipped? |
+   | Material | Z | max dev ≥10 MeV | max dev, 1–1000 MeV (selected energies) | CSDA range 1→1000 MeV | shipped? |
    |---|---:|---:|---:|---:|---|
    | Aluminium | 13 | **1.55 %** @ 10 MeV | +4.03 % @ 1 MeV | −0.05 % | yes |
    | Titanium | 22 | **2.50 %** @ 10 MeV | +4.36 % @ 2 MeV | −0.15 % | no |
@@ -538,13 +567,13 @@ mission planning.
    essentially on the 2.5 % line. The rejection of high-Z shielding stands, but "failed by a wide
    margin" was never supportable for titanium and is not claimed anywhere any more.
 
-   The substantive reason to prefer low-Z is separate from this accuracy question and is the
-   validated one: dose-equivalent falls monotonically with rising ⟨Z/A⟩, and lead's 0.396 is below
+   The substantive reason to prefer low-Z is separate from this accuracy question. It is
+   a property of the model, asserted by a test: dose-equivalent falls monotonically with rising ⟨Z/A⟩, and lead's 0.396 is below
    every shipped material (aluminium 0.482 … hydrogen 0.992). That the trend predicts lead is the
    worst shield per g/cm² is a **prediction, not a validated result** — no lead dose figure is
    computed or quoted anywhere, precisely because its stopping power is 6 % off.
 5. **Multi-layer stacks are unvalidated beyond the single-layer limit.** They run the same engine and
-   reduce to the validated single layer (to 0.05% in H, 0.13% in D in primaries mode, exactly with
+   reduce to the single-layer result (to 0.05% in H, 0.13% in D in primaries mode, exactly with
    fragmentation; <0.5% asserted), but no NASA layered cruise
    measurement exists to validate a stack against. Labelled as such in the UI at the point of use.
 6. **Organ figures are depth-dose estimates**, not organ doses: dose at 0.007 / 0.3 / 5 g/cm² of

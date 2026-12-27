@@ -1,11 +1,12 @@
 /**
- * Phase-4 validation: model vs measured MSL/RAD cruise dose-equivalent.
+ * Phase-4 external benchmark: model vs the measured MSL/RAD cruise dose. One published measurement; not a
+ * validation of the dose.
  *
  * We run the (primary-only) shielded-dose model at the cruise solar modulation and the
- * representative Al-equivalent shielding, set INDEPENDENTLY of the RAD measurement, and report
- * the model value, the measured value, and the ratio. The dominant expected discrepancy is the
- * absence of secondary production in the shield (target-side charged secondaries and target
- * fragments, which this model never transports), plus the missing fragmentation softening of ⟨Q⟩.
+ * representative Al-equivalent shielding, neither derived from the measured dose, and report the
+ * model value, the measured value, and the ratio. The model transports no secondaries made in the
+ * shield. Secondary charged particles may contribute substantially; their share is not established.
+ * ⟨Q⟩ also reads high because fragmentation softening is missing in this mode.
  * Phase-5 projectile fragmentation lowers ⟨Q⟩ but also LOWERS D, so it cannot close the D gap.
  * NOTE: W_CRUISE_2012 (SEP-masked headline) is the low-W end of W_CRUISE_LOW..HIGH, so the bracket
  * below extends only toward higher W (lower H).

@@ -774,6 +774,9 @@ summary { width: max-content; max-width: 100%; padding: 9px 0; color: var(--hot)
 .hyp-table th[scope=row] { vertical-align: top; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 14.5px; }
 .hyp-table p { margin: 0 0 6px; }
 .hyp-pred, .hyp-src { font-size: 14px; color: var(--mut); }
+.hyp-note { font-size: 14px; }
+.selfchecks + .vg-body { margin-top: 14px; }
+.hyp-table .verdict + .hyp-note { margin-top: 6px; }
 .hyp-table code, .fig-src code { overflow-wrap: anywhere; }
 .hyp-posthoc { display: block; font-size: 13px; font-weight: 500; color: var(--mut); }
 .verdict { font-weight: 600; overflow-wrap: normal; }
@@ -800,3 +803,8 @@ summary { width: max-content; max-width: 100%; padding: 9px 0; color: var(--hot)
   .hyp-table th[scope=row], .hyp-table td { padding: 4px 0; border-bottom: none; }
   .hyp-table td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 600; color: var(--mut); }
 }
+/* the RAD benchmark label: a neutral sentence on its own line, no pass colour and no dot */
+.vg-head:has([data-state=bench]) { flex-wrap: wrap; }
+.state[data-state=bench] { --s: var(--ink); flex-basis: 100%; white-space: normal; font-size: 15px; letter-spacing: 0; }
+.state[data-state=bench]::before { display: none; }
+.valsum .state { flex: none; }

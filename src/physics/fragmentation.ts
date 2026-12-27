@@ -17,9 +17,9 @@
  *
  * APPROXIMATIONS (labeled): geometric cross-section only; single energy-independent σ;
  * a crude charge+(A/Z)-conserving fragment charge distribution; NEUTRONS and target
- * fragments are NOT produced (the untransported secondary field — mainly charged secondaries
- * such as secondary protons and target fragments; neutrons are a minor part — carries the *absorbed-dose*
- * buildup behind shielding — the main reason this stays short of HZETRN).
+ * fragments are NOT produced, and secondary protons are not transported. Secondary charged particles
+ * may contribute substantially; their share is not established. Neutrons were measured to be a small
+ * part (Köhler et al. 2015). This is one reason why the model is not a substitute for HZETRN.
  */
 
 import { N_A } from './constants.js';

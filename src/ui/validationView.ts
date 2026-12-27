@@ -1,7 +1,7 @@
 /**
  * Model & validation: the live MSL/RAD comparison in words, the pre-registered predictions with
- * their verdicts, and what the model leaves out. The four evidence groups with their acceptance
- * criteria are rendered by main.ts.
+ * their verdicts, what the model leaves out, and evidence group E (no experimental validation). Groups
+ * A to D with their acceptance criteria are rendered by main.ts.
  *
  * Predictions come from the committed evidence/daryn/hypotheses.json; comparison values from
  * computeValidationSummary() through the worker. Nothing is typed in except the cited neutron
@@ -62,6 +62,7 @@ export function paintValidation(m: Model): void {
   byId('valLead').textContent = whole(tf('val.p', { cruiseW: Number(d.cruiseW.toFixed(2)), cruiseT: d.cruiseShield }));
   byId('whyQuality').textContent = tf('val.why.2', { modelQ: r.model.Q.toFixed(2), radQ: r.measured.Q.toFixed(2) });
   ratio(byId('ratioFig'), d);
+  byId('valExpText').textContent = whole(tf('ws.val.exp.p', { rD: `${r.ratioD.toFixed(2)}×`, sD: ((r.measured.D - r.model.D) / d.radSigma.D).toFixed(1) }));
   const vars = {
     rD: `${r.ratioD.toFixed(2)}×`, hLo: r.H_lo.toFixed(2), hHi: r.H_hi.toFixed(2),
     lAl: roughFrom('aluminum'), lW: roughFrom('water'), lPE: roughFrom('polyethylene'), lCH4: roughFrom('methane'), lH2: roughFrom('hydrogen'),
