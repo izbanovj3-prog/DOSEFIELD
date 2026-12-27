@@ -23,7 +23,7 @@
       "from": "`Validation: NIST PSTAR max err ${lastVal.nist.maxSolidPct.toFixed(2)}% (>=10 MeV); MSL/RAD H ratio ${lastVal.rad.ratioH.toFixed(2)} (within the ~2x bar)`",
       "to": "`Compared with: NIST PSTAR max deviation ${lastVal.nist.maxSolidPct.toFixed(2)}% (protons, 10-1000 MeV); model/RAD ratios: H ${lastVal.rad.ratioH.toFixed(2)}`",
       "approved": "author, 2026-12-27",
-      "reason": "the author asked (audit remediation brief) that the exported report not present a 0.75 ratio as validation; the line now says what was compared and points to the comparison section with D, H and <Q>. Exact words proposed by the assistant, for the author to confirm"
+      "reason": "the author asked (audit remediation brief) that the exported report not present a 0.75 ratio as validation; the line now says what was compared and points to the comparison section with D, H and <Q>. The author approved the direction only; the exact words were proposed by the assistant and are NOT yet approved (state of 2026-12-27, before merge)"
     }
   ]
 }

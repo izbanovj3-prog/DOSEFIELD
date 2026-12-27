@@ -9,10 +9,13 @@ can be created retroactively and the mapping stays auditable. The only tags that
 ## [Unreleased]
 - Labels and wording corrected after an independent audit (27 December 2026). No computed number changed; the frozen numbers reproduce.
   - Validation page: five kinds of evidence instead of four. "Physics validation" is now "Agreement with NIST PSTAR reference data"; the
-    material order, whose only reference is the model, counts as numerical verification; the MSL/RAD group reads "within 2×" instead of
-    "PASS"; "Experimental validation of the dose" reads "not established".
+    material order, whose only reference is the model, counts as numerical verification; the MSL/RAD group has no verdict: it reads
+    "RAD benchmark comparison: absorbed dose 0.58× — experimental validation not established" in a neutral colour. The 0.5–2.0 range of
+    `validate:phase4` is described as a gross-error check. "Experimental validation of the dose" reads "not established".
   - П2: the registered text and verdict are shown unchanged, with notes that the test covered input error and geometry only and that the
     cause of the gap is not established.
+  - METHODS §11.3: the 332 ± 23 µGy/day of Zeitlin et al. 2013 already excludes the generator background; it must not be subtracted again.
+  - README: an earlier SSRN record, 7200778, holds the numbers of an earlier calculation.
   - Exported report: a section with the MSL/RAD comparison (D 0.58×, H 0.75×, ⟨Q⟩ 1.31×), its conditions, limits and the model version.
   - PSTAR figures name their energies: 1.55 % at 10–1000 MeV; at 1–1000 MeV 4.03 % at 10 selected energies and 4.09 % over all PSTAR
     energies (`test/pstarFullGrid.test.ts`). Рис. 3 redrawn with these labels.

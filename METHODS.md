@@ -404,7 +404,8 @@ slowing primaries raises their LET and therefore Q.
 
 ### 11.3 MSL/RAD cruise comparison, and the absorbed-dose gap
 
-`npm run validate:phase4` → **check passes** (within 2×). Model run at W = 47.50 (Oulu neutron-monitor
+`npm run validate:phase4` compares the model with one cruise; experimental validation of the dose is not established. Its exit code only catches
+gross errors (a ratio outside 0.5–2.0) and says nothing about accuracy. Model run at W = 47.50 (Oulu neutron-monitor
 mean over the Zeitlin et al. 2013 window, SEP days 23–29 Jan, 7–15 Mar, 17 May 2012 excluded) behind ≈16 g/cm² of aluminium (Guo et al. 2015 average
 depth; mixed materials represented as Al). Neither value is derived from the measured dose, but the git history does not show that they were
 fixed before the first comparison: that comparison already used 16 g/cm², with W ≈ 30, and W = 47.50 replaced it afterwards (§10.3), which
@@ -465,6 +466,11 @@ different studies, detectors, radiation fields and conditions: Geant4 1.21, HERA
 the first published RAD dose. They serve only as a sensitivity check
 (`evidence/free_space_check_2026-12/RESULTS.md`, section F). They are not repeated determinations of the RAD factor, so
 their spread is neither its uncertainty nor a confidence interval.
+
+**The RTG background.** The silicon dose rate that Zeitlin et al. report for the cruise, 332 ± 23 µGy/day, is given after subtraction of the
+background from Curiosity's radioisotope generator (*Science* 340 (2013) 1080–1084, doi:10.1126/science.1235989; the paragraph on the cruise dose rate,
+page 85 of the *Science* digital edition; read by the author). That background was about 84 µGy/day (Berger et al. 2020,
+doi:10.1051/swsc/2020028, section 2.3.1). It is already out of the 332 and must not be subtracted again.
 
 Fragmentation also widens the polyethylene-versus-aluminium advantage at 20 g/cm² from
 **11.6% → 33.3%**. The direction is physically expected for a hydrogen-rich shield; the size is a central output of the

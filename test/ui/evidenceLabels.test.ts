@@ -35,10 +35,13 @@ describe('validation page: five kinds of evidence', () => {
     expect(MAIN).toMatch(/setGroupState\('stateNum', orderOk && /);
   });
 
-  it('the RAD benchmark shows "within 2×", not a bare PASS', () => {
-    expect(MAIN).toMatch(/if \(inBar\) \$\('stateRad'\)\.textContent = t\('ws\.state\.within2x'\)/);
-    expect(MAIN).toMatch(/t\(ok \? 'ws\.val\.acc\.yes' : 'ws\.val\.acc\.no'\)/);
-    for (const d of Object.values(DICTS)) expect(d['ws.state.within2x']).toMatch(/2×/);
+  it('the RAD benchmark shows the ratio in a neutral label, never a pass or "within 2×"', () => {
+    expect(MAIN).toMatch(/label\.dataset\.state = 'bench';\s+label\.textContent = tf\('ws\.state\.rad', \{ r: r\.ratioD\.toFixed\(2\) \}\)/);
+    expect(MAIN).not.toMatch(/setGroupState\('stateRad', [^)]*(pass|fail)/);
+    expect(MAIN).not.toMatch(/within2x/);
+    expect(EN['ws.state.rad']).toMatch(/\{r\}× — experimental validation not established/);
+    expect(RU['ws.state.rad']).toMatch(/\{r\}× — экспериментальная валидация отсутствует/);
+    for (const d of Object.values(DICTS)) for (const [k, v] of Object.entries(d)) expect(v, k).not.toMatch(/(within|в пределах)\s+~?2×/i);
   });
 });
 

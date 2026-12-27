@@ -79,9 +79,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 ## Paper and code archive
 
 - Paper (SSRN): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101 (DOI 10.2139/ssrn.7202101)
-  - The abstract registered for this DOI (Crossref, checked 27 December 2026) gives the numbers of an earlier calculation:
-    absorbed dose 0.308 mGy/day (0.67×), dose equivalent 1.473 mSv/day (0.84×), ⟨Q⟩ 4.78 (1.25×). The current ones are
-    0.264 (0.58×), 1.318 (0.75×) and 4.995 (1.31×).
+  - An earlier SSRN record of the same paper, 7200778, gives the numbers of an earlier calculation: absorbed dose 0.308 mGy/day
+    (0.67×), dose equivalent 1.473 mSv/day (0.84×), ⟨Q⟩ 4.78 (1.25×). The current ones are 0.264 (0.58×), 1.318 (0.75×) and
+    4.995 (1.31×). The DOI registry (Crossref, checked 27 December 2026) still lists that older abstract for 7202101 as well.
   - The repository copy (`DOSEFIELD_SSRN_Paper.md`, `.pdf`, `DOSEFIELD_SSRN_abstract.txt`) is an earlier text. It attributes the RAD
     absorbed-dose gap to secondary particles more firmly than the evidence allows and says that the comparison conditions were not
     adjusted afterwards; W was in fact corrected from ≈ 30 to 47.50. Where it differs, this README and [`METHODS.md`](METHODS.md) apply.
@@ -259,9 +259,9 @@ model sits relative to published work &nbsp;·&nbsp; plots:
 > continuous-slowing-down approximation — **not** a reimplementation
 > of HZETRN/OLTARIS. Every approximation is labeled in the code and the report; the credibility rests
 > on the comparison numbers below, not on the UI. Top-line results: proton stopping power within **≤ 1.55 %** of
-> NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise dose-equivalent ratio of **0.75** (primaries only, at the
-> Oulu-neutron-monitor-derived W = 47.50, SEP days excluded; inside the
-> ~2× bar). The one honest gap — absorbed dose under-predicted (0.58×) — is documented, not hidden. Secondary charged
+> NIST PSTAR (≥ 10 MeV), and an MSL/RAD cruise comparison of **0.58×** in absorbed dose and **0.75×** in dose equivalent (primaries only, at the
+> Oulu-neutron-monitor-derived W = 47.50, SEP days excluded). Experimental validation of the dose is not established. The
+> absorbed-dose gap is documented, not hidden. Secondary charged
 > particles and target fragments produced in the spacecraft are not transported and may contribute substantially to it,
 > but their dose is not calculated here, and the rest of the gap is not quantitatively explained. The measured cruise
 > neutron dose rate, 3.8 ± 1.2 µGy/day, equals only ~2 % of the gap in size (~3 % for the 6 ± 2 µGy/day full-spectrum
@@ -384,7 +384,7 @@ diminishing returns (only ~60% reduction across 40 g/cm²).
 | dose-equivalent | 1.318 | 1.75 mSv/day | **0.75** |
 | mean ⟨Q⟩ | 4.995 | 3.82 | **1.31** |
 
-**Result (one comparison with a measurement, not an independent validation):** within the ~2× bar; the measured 1.75 mSv/day lies *above* the
+**Result (one comparison with a measurement; experimental validation not established):** absorbed dose 0.58×, 6.1σ of RAD low; the measured 1.75 mSv/day lies *above* the
 model's W/shielding bracket (1.21–1.48 mSv/day for W 47.50–49.88 × 10–20 g/cm²). The disagreement is physically coherent:
 absorbed dose is *under*-predicted (untransported spacecraft secondaries may contribute substantially) while ⟨Q⟩ is *over*-predicted
 (no fragmentation to break HZE ions into lower-LET fragments) — partly cancelling in H. Both point

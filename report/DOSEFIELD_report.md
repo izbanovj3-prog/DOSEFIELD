@@ -91,8 +91,8 @@ limit, not an input error.
 
 ![RAD comparison](plots/rad_comparison.png)
 
-**Honest error discussion.** The model is within the ~2× bar the project sets for a
-primary-only result. The structure of the disagreement is physically meaningful:
+**Honest error discussion.** This is one benchmark comparison: absorbed dose 0.58×, dose equivalent 0.75×. Experimental
+validation of the dose is not established. The structure of the disagreement is physically meaningful:
 
 - **Absorbed dose is under-predicted** (ratio 0.58): RAD also records secondary particles
   (charged particles, target fragments and, as a minor part, neutrons) produced in the spacecraft,

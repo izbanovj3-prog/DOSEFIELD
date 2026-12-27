@@ -1651,8 +1651,6 @@ function setGroupState(id: string, s: ValState): void {
   el.dataset.state = s;
   el.textContent = stateLabel(s);
 }
-/** Acceptance bar of `npm run validate:phase4` (src/validation/runPhase4.ts: within2x). */
-const within2x = (r: number): boolean => r >= 0.5 && r <= 2.0;
 /** The PSTAR tolerance this panel's stopping-power row is checked against (unchanged from the suite). */
 const PSTAR_UI_TOL_PCT = 5;
 
@@ -1803,11 +1801,11 @@ function distributeValidation(d: ValidationSummary): void {
   if (box) wrap.appendChild(box);
   const side = document.createElement('div');
   side.className = 'bench-side';
-  // acceptance table: ratio, deviation in %, deviation in units of the measurement σ, criterion, state
+  // deviation in % and in units of the measurement σ; no pass/fail column, because no accuracy criterion is set
   const tbl = document.createElement('table');
   tbl.className = 'acc-table';
   const head = document.createElement('tr');
-  for (const k of ['ws.val.acc.q', 'ws.val.acc.dev', 'ws.val.acc.sigma', 'ws.val.acc.state']) {
+  for (const k of ['ws.val.acc.q', 'ws.val.acc.dev', 'ws.val.acc.sigma']) {
     const th = document.createElement('th');
     th.textContent = t(k);
     head.appendChild(th);
@@ -1817,20 +1815,12 @@ function distributeValidation(d: ValidationSummary): void {
   const tbody = document.createElement('tbody');
   for (const x of q) {
     const tr = document.createElement('tr');
-    const ok = within2x(x.ratio);
     const cells = [t(x.key), signedPct((x.ratio - 1) * 100), `${((x.model - x.meas) / x.sigma).toFixed(1)} σ`];
     for (const c of cells) {
       const td = document.createElement('td');
       td.textContent = c;
       tr.appendChild(td);
     }
-    const td = document.createElement('td');
-    const st = document.createElement('span');
-    st.className = 'state';
-    st.dataset.state = ok ? 'pass' : 'fail';
-    st.textContent = t(ok ? 'ws.val.acc.yes' : 'ws.val.acc.no'); // the column asks “within 2×?”; PASS would claim more
-    td.appendChild(st);
-    tr.appendChild(td);
     tbody.appendChild(tr);
   }
   tbl.append(thead, tbody);
@@ -1843,11 +1833,11 @@ function distributeValidation(d: ValidationSummary): void {
   bench.appendChild(wrap);
   const lim = src.querySelector('.limitations');
   if (lim) bench.appendChild(lim);
-  // the gate of validate:phase4: absorbed dose and dose equivalent both within 2×. The word says that,
-  // not PASS: a model with half the measured dose would meet the same bar.
-  const inBar = within2x(r.ratioH) && within2x(r.ratioD);
-  setGroupState('stateRad', inBar ? 'pass' : 'fail');
-  if (inBar) $('stateRad').textContent = t('ws.state.within2x');
+  // No verdict for the benchmark, only the ratio, in a neutral colour. The 0.5–2.0 range of validate:phase4
+  // catches gross errors only: a model with half the measured dose would meet it.
+  const label = $('stateRad');
+  label.dataset.state = 'bench';
+  label.textContent = tf('ws.state.rad', { r: r.ratioD.toFixed(2) });
   renderValSummary();
 }
 
@@ -1860,6 +1850,12 @@ function renderValSummary(): void {
     const s = $(id);
     const li = document.createElement('li');
     const name = document.createElement('span');
+    if (s.dataset.state === 'bench') { // the benchmark label is a whole sentence, not a state word
+      name.textContent = s.textContent;
+      li.append(name);
+      host.appendChild(li);
+      continue;
+    }
     name.textContent = t(key);
     const st = document.createElement('span');
     st.className = 'state';
@@ -1896,6 +1892,8 @@ function renderStrip(d: ValidationSummary): void {
   $('heroNist').textContent = `${d.nist.maxSolidPct.toFixed(2)}%`;
   $('vsNist').innerHTML = tu(`<span class="vs-ok">${d.nist.maxSolidPct.toFixed(2)}%</span> max error`);
   const r = d.rad;
+  $('heroRadD').textContent = `${r.ratioD.toFixed(2)}×`;
+  $('heroRadH').textContent = `${r.ratioH.toFixed(2)}×`;
   $('vsRad').innerHTML = tu(`${r.model.H.toFixed(2)} vs ${r.measured.H.toFixed(2)} mSv/day · <span class="vs-ok">${r.ratioH.toFixed(2)}×</span>`) + tf('index.strip.radD', { r: r.ratioD.toFixed(2) });
 }
 
