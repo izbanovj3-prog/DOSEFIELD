@@ -8,12 +8,12 @@
  * pass (this is the part the earlier parked version got wrong for heterogeneous stacks).
  *
  * Reduces EXACTLY to computeShieldedDose / computeFragmentedDose for a single-layer stack, so
- * the single-layer path stays the validated one.
+ * the single-layer path stays the one compared with PSTAR and MSL/RAD.
  *
- * VALIDATION NOTE (honest): the single slab is validated vs NIST PSTAR + NASA MSL/RAD. The layered
- * extension uses the same CSDA engine and reduces to that validated single layer, but there is NO
- * NASA layered measurement to check it against — so a multi-layer result is UNVALIDATED beyond the
- * single-layer limit. Labeled, not hidden.
+ * WHAT WAS CHECKED: for one layer, the stopping power agrees with NIST PSTAR, and the dose was compared
+ * with NASA MSL/RAD (absorbed dose 0.58× of the measured one: a benchmark, not a validation). The
+ * layered extension uses the same CSDA engine and reduces to that single layer, but it has not been
+ * compared with any layered measurement — a multi-layer result is UNVALIDATED. Labeled, not hidden.
  *
  * APPROXIMATIONS (labeled): straight-ahead CSDA, sharp interfaces (no interface scattering), no
  * range straggling; fragmentation = the same single-collision Bradt–Peters model as Phase 5, with

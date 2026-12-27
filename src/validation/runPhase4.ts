@@ -1,9 +1,10 @@
 /**
- * DOSEFIELD — Phase 4 console validation: model vs measured MSL/RAD cruise dose.
+ * DOSEFIELD — Phase 4 external benchmark (console): model vs measured MSL/RAD cruise dose.
  *
- * VALIDATION #2 (spec): model GCR dose-equivalent behind representative spacecraft shielding
+ * CHECK #2 (spec): model GCR dose-equivalent behind representative spacecraft shielding
  * vs the MEASURED MSL/RAD cruise value. Acceptance: same order of magnitude, ideally within
- * ~2× for a primary-only model — and state honestly how far off and why (fragmentation).
+ * ~2× for a primary-only model — and state honestly how far off. Meeting the bar is not a validation
+ * of the dose: it is one measurement, and the absorbed dose is several σ below it.
  */
 
 import { computeRadComparison } from '../dose/radComparison.js';
@@ -54,10 +55,10 @@ console.log(
 console.log('     fragmentation, HZE ions are not broken into lower-LET fragments and no low-Q');
 console.log('     secondary protons are added — both of which lower the real ⟨Q⟩.');
 console.log('   • Absorbed dose is the more robust comparison (less sensitive to the LET spectrum).');
-console.log('   • Phase 5 (projectile fragmentation) softens ⟨Q⟩ but LOWERS D; the D gap needs target-side');
-console.log('     secondaries (charged secondaries, target fragments), which this model does not transport.');
+console.log('   • Phase 5 (projectile fragmentation) softens ⟨Q⟩ but LOWERS D. Secondaries made in the shield are not');
+console.log('     transported. Secondary charged particles may contribute substantially; their share is not established.');
 
 const gatePass = within2x(c.ratioH) && within2x(c.ratioD);
-console.log('\n  GATE (order-of-magnitude / within 2×): ' + (gatePass ? 'PASS' : 'FAIL'));
+console.log('\n  GATE (order-of-magnitude / within 2×; a benchmark, not a validation): ' + (gatePass ? 'PASS' : 'FAIL'));
 console.log('='.repeat(80));
 process.exit(gatePass ? 0 : 1);

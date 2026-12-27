@@ -22,7 +22,8 @@ measured on its way to Mars (MSL/RAD).
 
 - Five shield materials, **Single layer** or **Two layers**, areal density 0 to 40 g/cm², solar
   modulation W 0 to 130, mission duration 10 to 1000 days.
-- Proton stopping power within 1.55 % of NIST PSTAR from 10 to 1000 MeV, for all five materials.
+- Proton stopping power within 1.55 % of NIST PSTAR from 10 to 1000 MeV, for all five materials, and within 4.09 % from
+  1 to 1000 MeV (all PSTAR energies; the largest deviation is aluminium at 1.25 MeV).
 - MSL/RAD cruise comparison at W = 47.50 behind 16 g/cm² Al: dose equivalent 1.318 vs
   1.75 mSv/day (0.75×), mean quality factor ⟨Q⟩ 4.995 vs 3.82 (1.31×).
 - Known limitation, shown in the app: secondary particles made in the shield are not transported,
@@ -32,7 +33,7 @@ measured on its way to Mars (MSL/RAD).
 - Russian and English on every page (**EN** / **RU** button; Russian by default, numbers
   formatted the same in both). The Methods page has a full Russian translation, kept in step with
   `METHODS.md` by tests — see «Язык сайта» below.
-- 855 tests (unit, contract, evidence-integrity and translation) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
+- 866 tests (unit, contract, evidence-integrity and translation) and the headless validation scripts run in CI on every push; CI also checks the pre-registration order and the frozen published numbers.
 
 ## Run locally
 
@@ -47,7 +48,7 @@ npm run dev            # Vite dev server at http://localhost:5173
 Other commands, all from `package.json`:
 
 ```bash
-npm test                  # 855 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
+npm test                  # 866 tests (vitest; 2 skipped: Oulu record not yet in data/, slow Рис. 5 rebuild)
 npm run typecheck
 npm run validate:phase1   # PASS/FAIL table vs NIST PSTAR
 npm run validate:phase2   # GCR dose / LET / Q / dose-equivalent report (no pass/fail gate)
@@ -78,6 +79,9 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 ## Paper and code archive
 
 - Paper (SSRN): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7202101 (DOI 10.2139/ssrn.7202101)
+  - The abstract registered for this DOI (Crossref, checked 27 December 2026) gives the numbers of an earlier calculation:
+    absorbed dose 0.308 mGy/day (0.67×), dose equivalent 1.473 mSv/day (0.84×), ⟨Q⟩ 4.78 (1.25×). The current ones are
+    0.264 (0.58×), 1.318 (0.75×) and 4.995 (1.31×).
   - The repository copy (`DOSEFIELD_SSRN_Paper.md`, `.pdf`, `DOSEFIELD_SSRN_abstract.txt`) is an earlier text. It attributes the RAD
     absorbed-dose gap to secondary particles more firmly than the evidence allows and says that the comparison conditions were not
     adjusted afterwards; W was in fact corrected from ≈ 30 to 47.50. Where it differs, this README and [`METHODS.md`](METHODS.md) apply.
@@ -101,11 +105,11 @@ npx tsx scripts/reproduce_paper1.ts   # recomputes the paper's numbers into pape
 | H0 (апостериорная, не прогноз) | D/D_изм < H/H_изм < 1 < ⟨Q⟩/⟨Q⟩_изм | 0,58 < 0,75 < 1 < 1,31 |
 | 01 статистика PSTAR | отклонение убывает с энергией у всех 5 материалов | подтверждён |
 | **П1** ранжирование материалов | порядок H₂ < CH₄ < ПЭ < вода < Al сохраняется ≥ 95 % | **опровергнута**: 82,7 % (ПЭ и вода) |
-| **П2** дефицит D — недостающая физика | ни одна выборка входов/геометрии не даёт D ≥ 0,458 | подтверждена: max 0,424 |
+| **П2** дефицит D — недостающая физика | ни одна выборка входов/геометрии не даёт D ≥ 0,458 | подтверждена: max 0,424. Проверены только неточность входов и геометрия; причина разрыва не установлена |
 | **П3** второе измерение | D-отношение ∈ [0,50; 0,70], ⟨Q⟩-отношение > 1 | нет данных |
 | 04 индексы Соболя | главный вход — поток (S_T > 0,7), ΣS_i = 1,0 ± 0,1 | поток 0,90 / 0,85; ΣS_i 0,725 — эта часть не выполнена |
 | 05 повторяемость | 4 проверки (повтор, seed, N, сетка) | подтверждён |
-| 06 бюджет дефицита | остаток > 50 % дефицита (D_изм = 0,458) | подтверждён: 55,0 % при множителе «кремний → вода» 1,38; при других множителях из литературы, 1,21–1,45, было бы 37–60 % ([раздел F](evidence/free_space_check_2026-12/RESULTS.md)) |
+| 06 бюджет дефицита | остаток > 50 % дефицита (D_изм = 0,458) | подтверждён: 55,0 % при множителе «кремний → вода» 1,38, который принят для RAD. Проверка чувствительности: с множителями 1,21–1,45 из других работ (другие детекторы, поля и условия) было бы 37–60 %; это не доверительный интервал ([раздел F](evidence/free_space_check_2026-12/RESULTS.md)) |
 | 07 скорость | кривая сайта < 1 с | **опровергнут**: 1,04 с |
 
 **Команды.**
@@ -223,13 +227,13 @@ measurement, with no constant fitted to the validation data.**
 ### ▶ Live dosimeter — **https://izbanovj3-prog.github.io/DOSEFIELD/**
 
 [![CI](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml/badge.svg)](https://github.com/izbanovj3-prog/DOSEFIELD/actions/workflows/ci.yml)
-&nbsp; CI runs typecheck · 855 tests · production build · **the five physics-validation scripts (NIST PSTAR + MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
+&nbsp; CI runs typecheck · 866 tests · production build · **the five model-check scripts (comparison with NIST PSTAR and MSL/RAD; four with pass/fail gates, phase 2 report-only)** · and an integrity cross-check that the values the app's code path computes match a frozen snapshot of the published values (7 quantities + 2 direction invariants) — on every push.
 
 > ### The headline
 > **A Mars round trip means a dose equivalent of roughly 0.7 Sv.** From the dose rate NASA's
 > MSL/RAD instrument measured on the one-way cruise to Mars, Zeitlin et al. (*Science* 2013)
-> estimated **0.66 ± 0.12 Sv** of dose equivalent for the shortest round trip. DOSEFIELD
-> reproduces the measured dose-equivalent rate to within ~2× (0.75×)
+> estimated **0.66 ± 0.12 Sv** of dose equivalent for the shortest round trip. For the same cruise DOSEFIELD
+> gives 0.75× the measured dose-equivalent rate and 0.58× the measured absorbed-dose rate,
 > straight from the Bethe stopping-power formula and a parametric GCR spectrum, so you can watch
 > the dose build up in the live app as you change shielding material, thickness, and
 > mission duration.
@@ -239,8 +243,8 @@ measurement, with no constant fitted to the validation data.**
 > equivalent* at a point in water with the ICRP-60 quality factor. The 600 mSv mark in the app shows
 > the scale; it does not show that the limit is exceeded ([`METHODS.md`](METHODS.md) §1.1).
 
-**Proof, not visuals.** The full validation — NIST agreement, the RAD comparison with an honest
-error discussion, and a Limitations section — is the auto-generated report:
+**Proof, not visuals.** The checks — agreement with NIST reference data, the RAD comparison with an honest
+error discussion, and a Limitations section — are in the auto-generated report:
 **[`report/DOSEFIELD_report.md`](report/DOSEFIELD_report.md)**. For the method itself,
 [`METHODS.md`](METHODS.md) — every equation and constant, a worked example you can check by hand,
 the provenance ledger (what is cited vs. implemented here), the validation results, and where this
@@ -290,8 +294,8 @@ a few percent near 1 MeV, where the Bethe formula reaches its low-energy limit. 
 honestly rather than tuning it away. Nuclear (elastic) stopping is excluded — it is <0.1% of
 the total above 1 MeV — so we compare against PSTAR's *electronic* stopping-power column.
 
-**Result:** stopping power **50/50** points within a few % (≤1.55% above 10 MeV, ≤4.03% down to
-1 MeV); CSDA range increment **45/45** (≤2.26% above 10 MeV). Counts are over all five shipped
+**Result:** stopping power **50/50** points within a few % (10 selected energies per material: ≤1.55% at 10–1000 MeV,
+≤4.03% at 1–1000 MeV; over every PSTAR energy the second figure is ≤4.09%, aluminium at 1.25 MeV); CSDA range increment **45/45** (≤2.26% above 10 MeV). Counts are over all five shipped
 materials — `npm run validate:phase1` prints them.
 
 ### Phase 2 — GCR spectrum → dose → LET → Q(LET) → dose-equivalent
@@ -458,7 +462,7 @@ labeled where it matters.
 | Secondary charged particles & target fragments not transported | absorbed dose **under**-predicted | may contribute substantially to the 0.58× RAD gap (0.264 vs 0.458 mGy/day at W = 47.50, computed); neither their share nor the remainder is quantitatively established | this work vs Guo et al. 2015 |
 | Secondary neutrons not transported | dose **under**-predicted | small: 3.8 ± 1.2 µGy/day measured (12–436 MeV); 6 ± 2 µGy/day, 30 ± 10 µSv/day extrapolated to 0.1–1000 MeV — ≈0.8 % / ≈1.3 % of the measured D, ≈2 % / ≈3 % of the D deficit | Köhler et al. 2015 |
 | No fragmentation softening of HZE LET (primaries mode) | ⟨Q⟩ **over**-predicted | 4.995 vs 3.82 measured (1.31×, computed); the fragmentation mode moves it to 4.60 | this work vs Zeitlin et al. 2013 |
-| Shell, Barkas (z³), Bloch (z⁴) corrections omitted | stopping power error grows at low E | ≤1.55% (≥10 MeV), ≤4.03% (all E ≥1 MeV) — computed vs PSTAR every CI run | NIST PSTAR |
+| Shell, Barkas (z³), Bloch (z⁴) corrections omitted | stopping power error grows at low E | ≤1.55% at 10–1000 MeV; at 1–1000 MeV ≤4.03% at the 10 energies checked in every CI run and ≤4.09% over all PSTAR energies (aluminium, 1.25 MeV) | NIST PSTAR |
 | High-Z shield materials excluded | n/a (deliberately not offered) | reproducible as of 2026-08-31: max stopping-power deviation ≥10 MeV is **6.19% for lead (Z=82)** and **2.50% for titanium (Z=22)** vs **1.55% for shipped aluminium (Z=13)**, against a 2.5% gate — lead fails decisively, titanium only marginally. PSTAR tables and the check now ship (`data/pstar/{lead,titanium}.ts`, `test/highZRejection.test.ts`); the far larger percentages quoted historically are **not** what this repo computes. | this work vs NIST PSTAR (matno 082 / 022) |
 | Heavy-ion stopping via z_eff² scaling | few-% level at low E/n | not separately quantified in this work (subsumed in the RAD comparison) | Barkas 1963 convention |
 | Straight-ahead 1-D geometry: one uniform areal density in every direction (spherical shell) | RAD sat behind an anisotropic distribution (most solid angle <10 g/cm²) | H over the 10–20 g/cm² bracket (W = 47.50): 1.48–1.23 mSv/day; three-bin check H 0.81–0.88×, D 0.59–0.61× (computed); D gap survives | Guo et al. 2015 shielding model |
@@ -527,7 +531,7 @@ job and is deliberately out of scope; Phase 5 isolates the ⟨Q⟩-softening and
 
 ### v2.0 — multi-layer shielding, mission presets, cumulative-dose timeline
 
-Three product features built on the same validated CSDA engine — no new physics, no new
+Three product features built on the same CSDA engine — no new physics, no new
 approximations beyond what's already labeled above.
 
 - **Multi-layer shielding** — a shield stack (e.g. an aluminium structural layer plus a
@@ -553,7 +557,7 @@ validation gates.
 
 ```
 src/
-  physics/          energy-loss & nuclear engine (validated first, per build plan)
+  physics/          energy-loss & nuclear engine (compared with NIST PSTAR first)
     constants.ts        CODATA 2018 physical constants
     materials.ts        cited material data (Al / water / PE / liquid H₂ / CH₄; Pb, Ti as references)
     stoppingPower.ts    Bethe–Bloch + Sternheimer density effect      (Phase 1)
@@ -673,8 +677,8 @@ materials were entered by hand from NIST's own output, by the author personally,
 statement; the two high-Z
 reference tables used only to document why lead and titanium are rejected were retrieved by the AI assistant from the same
 NIST form (log §0.1; PSTAR publishes no bulk download either way); and the code behind every number reported on the
-site, in the report and in this README runs on each push in the CI suite — typecheck, 855
-tests, a production build, the five physics-validation scripts, and a cross-check of the app's
+site, in the report and in this README runs on each push in the CI suite — typecheck, 866
+tests, a production build, the five model-check scripts, and a cross-check of the app's
 code path against a frozen snapshot of the published values (the prose itself is not parsed, so
 a number typed into text is checked by re-running `scripts/reproduce_paper1.ts`).
 A number that cannot be reproduced by running the code does not belong in this repository.

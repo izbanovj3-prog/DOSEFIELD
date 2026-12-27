@@ -126,10 +126,13 @@ function renderHypotheses(host: HTMLElement): void {
     idCell.scope = 'row';
     if (h.posthoc) idCell.append(el('span', { cls: 'hyp-posthoc', text: t('evidence.posthoc') }));
     tr.append(idCell);
-    tr.append(cell(head[1]!, el('p', { lang: 'ru', text: h.statement }), el('p', { lang: 'ru', cls: 'hyp-pred', text: h.prediction })));
+    // П2: the registered text names a cause that its test did not check. The text and the verdict stay as
+    // recorded; the notes separate what was tested from what is not established.
+    const notes = (...keys: string[]): Node[] => (h.id === 'P2' ? keys.map((k) => el('p', { cls: 'hyp-note', text: t(k) })) : []);
+    tr.append(cell(head[1]!, el('p', { lang: 'ru', text: h.statement }), ...notes('evidence.P2.text'), el('p', { lang: 'ru', cls: 'hyp-pred', text: h.prediction })));
     tr.append(cell(head[2]!, el('p', { lang: 'ru', text: h.value }), resultSource(h)));
     // post hoc (H0): neutral colour, like on the stand figure 10
-    tr.append(cell(head[3]!, el('span', { cls: `verdict verdict-${h.verdict}${h.posthoc ? ' verdict-posthoc' : ''}`, lang: 'ru', text: h.verdictRu })));
+    tr.append(cell(head[3]!, el('span', { cls: `verdict verdict-${h.verdict}${h.posthoc ? ' verdict-posthoc' : ''}`, lang: 'ru', text: h.verdictRu }), ...notes('evidence.P2.test', 'evidence.P2.cause')));
     tr.append(
       cell(
         head[4]!,

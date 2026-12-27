@@ -7,7 +7,7 @@ import { renderProvenance, REPO_URL } from './provenance.js';
 import { BUILD_INFO } from './buildInfo.js';
 import { MATERIALS } from '../physics/materials.js'; // read-only: cited density, <Z/A>, I for display
 import { beyondHalfInteracted } from '../validation/applicability.js';
-import { renderVersion } from './version.js';
+import { APP_VERSION, renderVersion } from './version.js';
 import { initTheme } from './theme.js';
 import { initStudio } from './studio.js';
 import { publish } from './model.js';
@@ -1632,8 +1632,14 @@ function renderSelfChecks(): void {
         `<span>${selfCheckName(c.name)}</span><span class="vr-detail">${tu(c.detail)}</span></div>`,
     )
     .join('');
-  setGroupState('stateNum', allPass ? 'pass' : 'fail');
+  updateNumericalState();
   renderValSummary();
+}
+
+/** Group B: the live self-checks and the material order, which has no reference outside the model. */
+let orderOk = true;
+function updateNumericalState(): void {
+  if (selfChecks) setGroupState('stateNum', orderOk && selfChecks.every((c) => c.pass) ? 'pass' : 'fail');
 }
 
 // ---- validation states (display only) ------------------------------------------------
@@ -1713,7 +1719,7 @@ function renderValidation(d: ValidationSummary): void {
     check(
       d.nist.maxSolidPct <= PSTAR_UI_TOL_PCT,
       t('index.val.pstar'),
-      `max err ≥10 MeV ${f(d.nist.maxSolidPct)}% · all energies ${f(d.nist.maxAllPct)}%`,
+      `max err ${f(d.nist.maxSolidPct)}% at 10–1000 MeV · ${f(d.nist.maxAllPct)}% at 1–1000 MeV`,
     ) +
     check(
       d.trend.ok,
@@ -1753,9 +1759,10 @@ function renderValidation(d: ValidationSummary): void {
 }
 
 /**
- * Split the rendered suite into the workspace groups: the two physics rows (with their reference,
- * metric and tolerance) into C, the MSL/RAD table and its acceptance check into D. Nodes are moved,
- * not re-rendered, so the numbers on screen are the ones the frozen template above produced.
+ * Split the rendered suite into the groups by the kind of evidence: the material order, whose only
+ * reference is the model itself, into B (numerical verification); the PSTAR row into C (reference
+ * data); the MSL/RAD table and its acceptance check into D (external benchmark). Nodes are moved, not
+ * re-rendered, so the numbers on screen are the ones the frozen template above produced.
  */
 function distributeValidation(d: ValidationSummary): void {
   const src = $('validationResults');
@@ -1768,16 +1775,19 @@ function distributeValidation(d: ValidationSummary): void {
       [t('ws.val.ref'), t('ws.val.pstar.ref')],
       [t('ws.val.metric'), t('ws.val.pstar.metric')],
       [t('ws.val.tol'), tf('ws.val.pstar.tol', { tol: PSTAR_UI_TOL_PCT })],
+      [t('ws.val.pstar.gridK'), t('ws.val.pstar.grid')],
     ]));
   }
   if (rankRow) {
-    phys.append(rankRow, specLine([
+    $('valOrder').replaceChildren(rankRow, specLine([
       [t('ws.val.ref'), t('ws.val.rank.ref')],
       [t('ws.val.metric'), t('ws.val.rank.metric')],
       [t('ws.val.tol'), t('ws.val.rank.tol')],
     ]));
   }
-  setGroupState('statePhys', d.nist.maxSolidPct <= PSTAR_UI_TOL_PCT && d.trend.ok ? 'pass' : 'fail');
+  orderOk = d.trend.ok;
+  updateNumericalState();
+  setGroupState('statePhys', d.nist.maxSolidPct <= PSTAR_UI_TOL_PCT ? 'pass' : 'fail');
 
   const bench = $('valBenchmark');
   bench.replaceChildren();
@@ -1818,7 +1828,7 @@ function distributeValidation(d: ValidationSummary): void {
     const st = document.createElement('span');
     st.className = 'state';
     st.dataset.state = ok ? 'pass' : 'fail';
-    st.textContent = stateLabel(ok ? 'pass' : 'fail');
+    st.textContent = t(ok ? 'ws.val.acc.yes' : 'ws.val.acc.no'); // the column asks “within 2×?”; PASS would claim more
     td.appendChild(st);
     tr.appendChild(td);
     tbody.appendChild(tr);
@@ -1833,21 +1843,24 @@ function distributeValidation(d: ValidationSummary): void {
   bench.appendChild(wrap);
   const lim = src.querySelector('.limitations');
   if (lim) bench.appendChild(lim);
-  // the gate of validate:phase4: absorbed dose and dose equivalent both within 2×
-  setGroupState('stateRad', within2x(r.ratioH) && within2x(r.ratioD) ? 'pass' : 'fail');
+  // the gate of validate:phase4: absorbed dose and dose equivalent both within 2×. The word says that,
+  // not PASS: a model with half the measured dose would meet the same bar.
+  const inBar = within2x(r.ratioH) && within2x(r.ratioD);
+  setGroupState('stateRad', inBar ? 'pass' : 'fail');
+  if (inBar) $('stateRad').textContent = t('ws.state.within2x');
   renderValSummary();
 }
 
-/** Digest of the four validation groups, on the Workspace view. */
+/** Digest of the five evidence groups, on the Workspace view. */
 function renderValSummary(): void {
   const host = document.getElementById('valSummary');
   if (!host) return;
   host.replaceChildren();
-  for (const [id, key] of [['stateSoft', 'ws.val.soft.h'], ['stateNum', 'ws.val.num.h'], ['statePhys', 'ws.val.phys.h'], ['stateRad', 'ws.val.rad.h']] as const) {
+  for (const [id, key] of [['stateSoft', 'ws.val.soft.h'], ['stateNum', 'ws.val.num.h'], ['statePhys', 'ws.val.phys.h'], ['stateRad', 'ws.val.rad.h'], ['stateExp', 'ws.val.exp.h']] as const) {
     const s = $(id);
     const li = document.createElement('li');
     const name = document.createElement('span');
-    name.textContent = id === 'stateRad' ? `${t(key)} · ${t('ws.val.rad.bar')}` : t(key);
+    name.textContent = t(key);
     const st = document.createElement('span');
     st.className = 'state';
     st.dataset.state = s.dataset.state ?? 'notrun';
@@ -1883,7 +1896,7 @@ function renderStrip(d: ValidationSummary): void {
   $('heroNist').textContent = `${d.nist.maxSolidPct.toFixed(2)}%`;
   $('vsNist').innerHTML = tu(`<span class="vs-ok">${d.nist.maxSolidPct.toFixed(2)}%</span> max error`);
   const r = d.rad;
-  $('vsRad').innerHTML = tu(`${r.model.H.toFixed(2)} vs ${r.measured.H.toFixed(2)} mSv/day · <span class="vs-ok">${r.ratioH.toFixed(2)}×</span>`);
+  $('vsRad').innerHTML = tu(`${r.model.H.toFixed(2)} vs ${r.measured.H.toFixed(2)} mSv/day · <span class="vs-ok">${r.ratioH.toFixed(2)}×</span>`) + tf('index.strip.radD', { r: r.ratioD.toFixed(2) });
 }
 
 // ---- mission presets (Feature 2) -------------------------------------------
@@ -2320,6 +2333,7 @@ function buildReportText(): string {
   L.push(`Mission total:    ${(totalMsv / 1000).toFixed(2)} Sv (${totalMsv.toFixed(0)} mSv)`);
   L.push(`Absorbed dose:    ${cur.D.toFixed(3)} mGy/day`);
   L.push(`Mean quality <Q>: ${cur.Q.toFixed(2)}`);
+  if (bandRel > 0) L.push(tf('report.band', { p: (bandRel * 100).toFixed(1) }));
   L.push(`NASA career limit (600 mSv effective): ${((totalMsv / NASA_CAREER_LIMIT_MSV) * 100).toFixed(0)}%`);
   L.push(t('report.limitNote'));
   L.push(rule);
@@ -2340,15 +2354,34 @@ function buildReportText(): string {
   L.push('equivalent (RBE not modeled). Refer to HZETRN/OLTARIS for organ-level planning.');
   L.push(rule);
   L.push('MODEL');
+  L.push(tf('report.version', { v: APP_VERSION, c: BUILD_INFO.commit, d: BUILD_INFO.verifiedAt }));
   L.push('GCR spectrum:     Matthia et al. 2013 (DLR-modified ISO 15390)');
   L.push('Stopping power:   Bethe-Bloch + Sternheimer density effect (CSDA)');
   L.push('Fragmentation:    Bradt-Peters charge-changing (simplified, single-collision)');
   if (lastVal) {
-    L.push(`Validation:       NIST PSTAR max err ${lastVal.nist.maxSolidPct.toFixed(2)}% (>=10 MeV); MSL/RAD H ratio ${lastVal.rad.ratioH.toFixed(2)} (within the ~2x bar)`);
+    L.push(
+      `Compared with:    NIST PSTAR max deviation ${lastVal.nist.maxSolidPct.toFixed(2)}% (protons, 10-1000 MeV); model/RAD ratios: H ${lastVal.rad.ratioH.toFixed(2)}` +
+        `, D ${lastVal.rad.ratioD.toFixed(2)}, <Q> ${lastVal.rad.ratioQ.toFixed(2)} (see the comparison below)`,
+    );
   } else {
-    L.push('Validation:       NIST PSTAR + NASA MSL/RAD (within ~2x) - see the live validation suite');
+    L.push('Compared with:    NIST PSTAR and NASA MSL/RAD - results not computed yet, see the Validation page');
   }
-  if (!state.singleLayer) L.push('Note: the two-layer stack is unvalidated beyond the single-layer limit.');
+  L.push(t('report.missing'));
+  if (!state.singleLayer) L.push('Note: the two-layer stack has not been compared with any measurement.');
+  L.push(rule);
+  L.push(t('report.cmp.h'));
+  if (lastVal) {
+    const { model: m, measured: r, ratioD, ratioH, ratioQ } = lastVal.rad;
+    const sd = lastVal.radSigma;
+    L.push(tf('report.cmp.setup', { w: lastVal.cruiseW.toFixed(2), t: lastVal.cruiseShield }));
+    L.push(tf('report.cmp.D', { m: m.D.toFixed(3), r: r.D.toFixed(3), s: sd.D.toFixed(3), q: ratioD.toFixed(2) }));
+    L.push(tf('report.cmp.H', { m: m.H.toFixed(3), r: r.H.toFixed(2), s: sd.H.toFixed(2), q: ratioH.toFixed(2) }));
+    L.push(tf('report.cmp.Q', { m: m.Q.toFixed(2), r: r.Q.toFixed(2), s: sd.Q.toFixed(2), q: ratioQ.toFixed(2) }));
+    L.push(tf('report.cmp.sigma', { n: ((r.D - m.D) / sd.D).toFixed(1) }));
+    L.push(tf('report.cmp.offset', { q: ratioH.toFixed(2) }));
+    L.push(t('report.cmp.si'));
+  }
+  L.push(t('report.cmp.missing'));
   L.push(rule);
   L.push('DOSEFIELD - https://izbanovj3-prog.github.io/DOSEFIELD/');
   // the lines above are frozen number-format templates; tu() translates the words around them

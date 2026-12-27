@@ -734,8 +734,8 @@ function drawFig03(ctx: Ctx, d: Fig03, top: number): number {
   for (const m of d.mats) for (const q of m.points) dot(ctx, p.X(q.E), p.Y(q.dev), 26, MATERIAL_COLOR[m.m], LINE_COLOR[m.m], 6);
   ctx.restore();
   // annotations of the two maxima
-  const maxAllText = `${pct(d.maxAll, 3)} — максимум |δ| при всех E (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ)`;
-  const maxGe10Text = `${pct(d.maxGe10, 3)} — максимум |δ| при E ≥ 10 МэВ (${MAT_RU[d.maxGe10Mat]}, ${ru(d.maxGe10E, 0)} МэВ)`;
+  const maxAllText = `${pct(d.maxAll, 3)} — макс. |δ| при 1–1000 МэВ (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ)`;
+  const maxGe10Text = `${pct(d.maxGe10, 3)} — макс. |δ| при 10–1000 МэВ (${MAT_RU[d.maxGe10Mat]}, ${ru(d.maxGe10E, 0)} МэВ)`;
   if (PRINT) {
     (
       [
@@ -1324,7 +1324,9 @@ type Fig08 = ReturnType<typeof fig08Data>;
  * depends on that factor. Published factors: 1.38 (RAD, Guo et al. 2015, section 2, used here), 1.33 (CRaTER,
  * Schwadron et al. 2012, eq. B1), 1.30 (LND, Zhang et al. 2020), 1.24 (HERA, George et al. 2024, Methods),
  * 1.21 (Geant4, Matthiä & Berger 2024, Table 3); 1.45 = 0.481 / 0.332, the first published RAD dose over the
- * silicon dose. The terms 2–4 do not change, only the measured D and with it the deficit.
+ * silicon dose. The terms 2–4 do not change, only the measured D and with it the deficit. Only 1.38 belongs to
+ * this comparison; the others come from different studies, detectors, fields and conditions and serve as a
+ * sensitivity check. Their spread is not the uncertainty of the RAD factor.
  */
 const SI_WATER = { used: 1.38, lo: 1.21, hi: 1.45 };
 const residualShareAt = (d: Fig08, factor: number): number => {
@@ -1398,7 +1400,7 @@ function drawFig08(ctx: Ctx, d: Fig08, top: number): number {
   const nx = b.x + cw + (cw - bw) / 2;
   const nw = 4 * cw - (cw - bw);
   const ny = para(ctx, `Все доли — при множителе «кремний → вода» ${ru(SI_WATER.used, 2)} (RAD).`, nx, p.Y(d.steps[0]!.cumulative) + 190, nw, 125, { size: SZ.small, weight: 700, color: PALETTE.ink });
-  para(ctx, `При других множителях из литературы, ${ru(SI_WATER.lo, 2)}–${ru(SI_WATER.hi, 2)}, остаток — ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} дефицита.`, nx, ny + 20, nw, 125, { size: SZ.small, color: PALETTE.text });
+  para(ctx, `Проверка чувствительности: при множителях других работ, ${ru(SI_WATER.lo, 2)}–${ru(SI_WATER.hi, 2)}, остаток — ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} дефицита. Это не доверительный интервал.`, nx, ny + 20, nw, 125, { size: SZ.small, color: PALETTE.text });
   if (PRINT) {
     const names = [...d.steps.map((st) => `${STEP_NO[st.step]} — ${STEP_RU[st.step] ?? st.step}`), '6 — измерено MSL/RAD (±\u00a01σ)'];
     const colW = (W - 2 * M - 120) / 2;
@@ -1896,7 +1898,7 @@ export const FIGURES = [
     name: 'pstar_residuals',
     title: 'Рис. 3. Отклонение тормозной способности от NIST PSTAR',
     caption: (d: Fig03) =>
-      `Отклонение δ(E) для пяти материалов: в рабочей области E ≥ 10 МэВ |δ| не больше ${pct(d.maxGe10, 3)}, при всех E — до ${pct(d.maxAll, 3)} (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ). Штриховая линия — заранее заявленная линейная регрессия δ по ln E; точки на прямой не лежат, линия показывает только знак наклона: у всех материалов δ убывает с энергией.`,
+      `Отклонение δ(E) для пяти материалов на 10 выбранных энергиях: в рабочей области 10–1000 МэВ |δ| не больше ${pct(d.maxGe10, 3)}, при 1–1000 МэВ — до ${pct(d.maxAll, 3)} (${MAT_RU[d.maxAllMat]}, ${ru(d.maxAllE, 0)} МэВ). Штриховая линия — заранее заявленная линейная регрессия δ по ln E; точки на прямой не лежат, линия показывает только знак наклона: у всех материалов δ убывает с энергией.`,
     sources: [
       SRC.r('01_pstar_stats', 'tables.points; summary.maxAbsPct_ge10, maxAbsPct_all, <mat>_slope, <mat>_intercept, <mat>_slopeHi, slopeNegativeAll'),
       SRC.p1('pstar[].dev_pct, nistSummary.maxSolidPct, maxAllPct (сверка)'),
@@ -1963,7 +1965,7 @@ export const FIGURES = [
     unstored: (d: Fig08) =>
       `доля остатка при других множителях «кремний → вода» (${[1.21, 1.24, 1.3, 1.33, 1.45].map((f) => `${ru(f, 2)}: ${pct(100 * residualShareAt(d, f), 1)}`).join(', ')}) — пересчёт ступеней 06 при D = ${ru(d.measured, 3)} × множитель / ${ru(SI_WATER.used, 2)}; источники множителей — \`evidence/free_space_check_2026-12/RESULTS.md\`, раздел F`,
     caption: (d: Fig08) =>
-      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут; остаток ${pct(100 * d.residualShare, 1)} они не объясняют — по методу исключения он совместим с вкладом непереносимых вторичных частиц (сам вклад не рассчитан). Все доли относятся к опубликованной D в воде, то есть к множителю «кремний → вода» ${ru(SI_WATER.used, 2)}; при множителях из литературы от ${ru(SI_WATER.lo, 2)} до ${ru(SI_WATER.hi, 2)} остаток составляет ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} своего дефицита. Если взять измеренную D минус 1σ (${ru(d.variantMinus1.target, 3)}), остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
+      `Нейтроны, неточность входов и геометрия вместе закрывают ${pct(100 * (1 - d.residualShare), 1)} дефицита ${ru(d.deficit, 3)} мГр/сут; остаток ${pct(100 * d.residualShare, 1)} они не объясняют — по методу исключения он совместим с вкладом непереносимых вторичных частиц (сам вклад не рассчитан). Все доли относятся к опубликованной D в воде, то есть к множителю «кремний → вода» ${ru(SI_WATER.used, 2)}, который принят для RAD. Проверка чувствительности: с множителями других работ, от ${ru(SI_WATER.lo, 2)} до ${ru(SI_WATER.hi, 2)} (другие детекторы, поля излучения и условия), остаток составляет ${ru(100 * residualShareAt(d, SI_WATER.lo), 0)}–${pct(100 * residualShareAt(d, SI_WATER.hi), 0)} своего дефицита; это не доверительный интервал. Если взять измеренную D минус 1σ (${ru(d.variantMinus1.target, 3)}), остаток ${ru(d.variantMinus1.residual, 3)} (${pct(100 * d.variantMinus1.share, 1)}), с измеренным вкладом нейтронов ${ru(d.neutronMeasured, 4)} — ${ru(d.variantNeutron.residual, 3)} (${pct(100 * d.variantNeutron.share, 1)}).`,
     sources: [
       SRC.r('06_deficit_budget', 'tables.waterfall; summary.deficit, residualShareOfDeficit, variantMeasuredMinus1Sigma_*, variantNeutronMeasured_*, neutronMeasured, measuredSigma'),
       SRC.r('03_mc_deficit', 'p95D_mc_correlated, maxD_family_primaries, uniform16D_primaries (сверка ступеней)'),

@@ -90,7 +90,7 @@
                 <p class="unc-line" id="uncLine"></p>
                 <div class="kpi-delta" id="deltaH"></div>
                 <span class="calc-state" id="calcState" data-state="busy" role="status" data-i18n="ws.calc.busy">Calculating…</span>
-                <p class="footnote stack-note" id="stackNote" data-i18n="ws.stack.note" hidden>Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).</p>
+                <p class="footnote stack-note" id="stackNote" data-i18n="ws.stack.note" hidden>Two-layer stacks use the same CSDA engine. They are unvalidated: the model has not been compared with any layered measurement.</p>
               </div>
               <div class="figures-aside">
                 <div class="metric"><span class="m-label"><span data-i18n="index.metric.absorbed">Absorbed dose</span> <em>D</em></span><span class="m-val" id="absVal">—</span><span class="m-unit" data-i18n="unit.mGyDay">mGy/day</span><span class="m-delta" id="deltaD"></span></div>
@@ -133,7 +133,7 @@
                 <span class="vs-val" id="vsNist">—</span>
               </div>
               <div class="sb-cell">
-                <span class="sb-label" data-i18n="index.strip.rad">Cruise dose-equivalent vs NASA MSL/RAD</span>
+                <span class="sb-label" data-i18n="index.strip.rad">Cruise dose equivalent and absorbed dose vs NASA MSL/RAD</span>
                 <span class="vs-val" id="vsRad">—</span>
                 <span class="sb-note" data-i18n="index.context.strip">real 2011–2012 conditions; the main readout by default is the worst case</span>
               </div>
@@ -383,7 +383,7 @@
             <div class="sh-text">
               <h2 data-i18n="shield.h">What the picture shows, and what the model sees</h2>
               <p class="only" id="shieldText"></p>
-              <p class="sh-warn" data-i18n="ws.stack.note" data-show="two" hidden>Two-layer stacks use the same CSDA engine; they are unvalidated beyond the single-layer limit (no NASA layered measurement).</p>
+              <p class="sh-warn" data-i18n="ws.stack.note" data-show="two" hidden>Two-layer stacks use the same CSDA engine. They are unvalidated: the model has not been compared with any layered measurement.</p>
             </div>
             <figure class="sh-fig">
               <div class="stage" id="stage">
@@ -667,17 +667,17 @@
                   <button id="runValidation" class="run-btn" data-i18n="index.validation.run">Run validation</button>
                 </div>
               </div>
-              <p class="val-lead" data-i18n="ws.val.lead">Four separate kinds of evidence. Passing one does not imply the others: software tests check the code, numerical checks check internal consistency, physics validation and the benchmark compare with external references.</p>
+              <p class="val-lead" data-i18n="ws.val.lead">Five separate kinds of evidence; passing one does not imply the others. A checks the code. B checks the model against itself; one of its live checks repeats the comparison in C. C compares one ingredient, the proton stopping power, with NIST reference tables. D compares the dose with one published measurement. E, experimental validation of the dose, is not established.</p>
 
               <div class="val-groups">
                 <!-- A · software tests (recorded by the build; not run in the browser) -->
                 <section class="val-group" aria-labelledby="vgSoftH">
-                  <header class="vg-head"><span class="vg-idx">A</span><h3 id="vgSoftH" data-i18n="ws.val.soft.h">Software tests</h3><span class="state" id="stateSoft" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">A</span><h3 id="vgSoftH" data-i18n="ws.val.soft.h">Software verification</h3><span class="state" id="stateSoft" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valSoft"></div>
                   <p class="vg-foot" data-i18n="ws.val.soft.foot">Unit and contract tests (vitest) run in CI and at build time, not in this page. They check that the code behaves as specified — they do not show that the physics is accurate.</p>
                 </section>
 
-                <!-- B · numerical verification: the live self-checks -->
+                <!-- B · numerical verification: the live self-checks and the model's own material order -->
                 <section class="val-group" aria-labelledby="vgNumH">
                   <header class="vg-head"><span class="vg-idx">B</span><h3 id="vgNumH" data-i18n="ws.val.num.h">Numerical verification</h3><span class="state" id="stateNum" data-state="running" data-i18n="ws.state.running">RUNNING</span></header>
                   <details class="selfchecks" open>
@@ -692,21 +692,29 @@
                       only while all five hold.
                     </p>
                   </details>
+                  <div class="vg-body" id="valOrder"></div>
                 </section>
 
-                <!-- C · physics validation vs NIST PSTAR + the shielding trend -->
+                <!-- C · agreement with reference stopping-power data (NIST PSTAR) -->
                 <section class="val-group" aria-labelledby="vgPhysH">
-                  <header class="vg-head"><span class="vg-idx">C</span><h3 id="vgPhysH" data-i18n="ws.val.phys.h">Physics validation</h3><span class="state" id="statePhys" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">C</span><h3 id="vgPhysH" data-i18n="ws.val.phys.h">Agreement with NIST PSTAR reference data</h3><span class="state" id="statePhys" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valPhysics"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
+                  <p class="vg-foot" data-i18n="ws.val.pstar.foot">PSTAR is itself a calculated reference and covers the stopping power only. Agreement with it does not validate the dose.</p>
                 </section>
 
-                <!-- D · NASA MSL/RAD benchmark -->
+                <!-- D · external benchmark: NASA MSL/RAD -->
                 <section class="val-group vg-wide" aria-labelledby="vgRadH">
-                  <header class="vg-head"><span class="vg-idx">D</span><h3 id="vgRadH" data-i18n="ws.val.rad.h">NASA MSL/RAD benchmark</h3><span class="state" id="stateRad" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
+                  <header class="vg-head"><span class="vg-idx">D</span><h3 id="vgRadH" data-i18n="ws.val.rad.h">External benchmark: NASA MSL/RAD</h3><span class="state" id="stateRad" data-state="notrun" data-i18n="ws.state.notrun">NOT RUN</span></header>
                   <div class="vg-body" id="valBenchmark"><p class="val-hint" data-i18n="index.validation.hint">Runs the live physics checks behind this model.</p></div>
                 </section>
+
+                <!-- E · experimental validation: none -->
+                <section class="val-group vg-wide" aria-labelledby="vgExpH">
+                  <header class="vg-head"><span class="vg-idx">E</span><h3 id="vgExpH" data-i18n="ws.val.exp.h">Experimental validation of the dose</h3><span class="state" id="stateExp" data-state="none" data-i18n="ws.state.none">NOT ESTABLISHED</span></header>
+                  <p class="vg-body" id="valExpText"></p>
+                </section>
               </div>
-              <!-- the validation summary is rendered here, then its parts are moved into groups C and D -->
+              <!-- the validation summary is rendered here, then its parts are moved into groups B, C and D -->
               <div id="validationResults" class="val-results" hidden></div>
               <p class="stand-ref" data-i18n-html="index.validation.stand.html">On the printed stand: <a href="./evidence.html#fig-03">Рис. 3</a> (stopping power vs NIST PSTAR) and <a href="./evidence.html#fig-04">Рис. 4</a> (model vs MSL/RAD)</p>
             </section>

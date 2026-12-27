@@ -1,13 +1,13 @@
 /**
- * DOSEFIELD — Phase 1 validation harness (headless).
+ * DOSEFIELD — Phase 1 harness (headless): agreement with reference stopping-power data.
  *
- * Validation gate (project spec): proton electronic stopping power and CSDA range from the
+ * Gate (project spec): proton electronic stopping power and CSDA range from the
  * Bethe–Bloch engine must agree with NIST PSTAR within a few percent BEFORE any dose code.
  *
  * Two checks per material, against PSTAR data pulled on 2026-06-16:
  *   1. Stopping power:   S_model(E)  vs  PSTAR electronic stopping power.
  *   2. Range increment:  ∫_{E0}^{E} dE/S_model  vs  R_PSTAR(E) − R_PSTAR(E0).
- *      (We validate the range *increment* above E0 = 1 MeV because the Bethe formula is
+ *      (We compare the range *increment* above E0 = 1 MeV because the Bethe formula is
  *       not valid below ~1 MeV; the 0→1 MeV part of the absolute range is PSTAR's, not ours.)
  *
  * Exit code 0 if every point passes, 1 otherwise (suitable for CI).
@@ -94,17 +94,17 @@ console.log('\n' + '='.repeat(78));
 console.log('SUMMARY');
 console.log(
   `  Stopping power:  ${spStat.total - spStat.fails}/${spStat.total} pass | ` +
-    `max|err| = ${spStat.maxAbsAll.toFixed(2)}% (all), ` +
+    `max|err| = ${spStat.maxAbsAll.toFixed(2)}% (10 selected energies, 1–1000 MeV), ` +
     `${spStat.maxAbsSolid.toFixed(2)}% (E>=${SOLID_MEV} MeV)`,
 );
 console.log(
   `  Range (ΔR):      ${rgStat.total - rgStat.fails}/${rgStat.total} pass | ` +
-    `max|err| = ${rgStat.maxAbsAll.toFixed(2)}% (all), ` +
+    `max|err| = ${rgStat.maxAbsAll.toFixed(2)}% (same energies), ` +
     `${rgStat.maxAbsSolid.toFixed(2)}% (E>=${SOLID_MEV} MeV)`,
 );
 
 const allPass = spStat.fails === 0 && rgStat.fails === 0;
-console.log('\n  GATE: ' + (allPass ? 'PASS — Phase 1 physics validated against NIST PSTAR.' : 'FAIL'));
+console.log('\n  GATE: ' + (allPass ? 'PASS — stopping power and range agree with the NIST PSTAR reference tables.' : 'FAIL'));
 console.log('='.repeat(78));
 
 process.exit(allPass ? 0 : 1);

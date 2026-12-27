@@ -30,7 +30,7 @@ console.log('Quality factor: ICRP-60 Q(L). Tissue target: liquid water. Primarie
 console.log(`fragmentation). Free space, no shielding. Integration ${E_LO_MEV}–${E_HI_MEV} MeV/n.`);
 
 // ---------------------------------------------------------------------------
-// 1. Demonstrate the per-ion LET / Q step (z_eff² scaling of validated stopping power)
+// 1. Demonstrate the per-ion LET / Q step (z_eff² scaling of the stopping power compared with PSTAR)
 // ---------------------------------------------------------------------------
 console.log('\n' + '-'.repeat(80));
 console.log('  PER-ION CHECK in water:  z_eff, mass stopping power, LET, ICRP-60 Q');
